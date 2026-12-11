@@ -1464,3 +1464,10 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
   có nhãn trên khung hẹp và giữ bảng ở khung rộng.
 - Đã thử Chrome từ 320 đến 1228 px với dữ liệu mẫu, gồm địa chỉ dài,
   đơn chưa thanh toán, liên kết đánh giá và lịch sử chưa có đơn.
+
+## 11/12/2026 — Danh mục và đường dẫn GitHub Pages
+
+- Đức báo bản tĩnh thiếu vật tư, lặp khối tóm tắt tám món cũ và trả 404 khi
+  mở Đặt làm. Codex dùng bản mẫu từ danh mục công khai cho hai nhóm hàng,
+  bỏ khối lặp và chuyển các đường dẫn cũ đến trang trong thư mục `pages/`.
+- Đã kiểm tra danh sách, bộ lọc và thao tác thêm giỏ bằng bộ kiểm thử Node.

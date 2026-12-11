@@ -18,7 +18,7 @@ function makeAddButton(product, cartReady) {
   return add;
 }
 
-function purchaseOptions(product, cartReady, onAdd) {
+function purchaseOptions(product, cartReady, onAdd, sampleMode) {
   const finished = product.variants.find(variant => variant.id === product.variantId && variant.stockQuantity > 0)
     ?? product.variants.find(variant => variant.stockQuantity > 0);
   const materials = getDefaultMaterials(product.id);
@@ -67,7 +67,8 @@ function purchaseOptions(product, cartReady, onAdd) {
   add.textContent = 'Thêm vào giỏ';
   add.disabled = !cartReady || !selected;
   add.addEventListener('click', () => onAdd(selected.items, product.name));
-  actions.append(buy, add);
+  if (!sampleMode) actions.append(buy);
+  actions.append(add);
   fieldset.append(actions);
   return fieldset;
 }
@@ -83,10 +84,12 @@ export function renderProducts(list, {
   detailReady = false,
   emptyMessage = 'Không có sản phẩm phù hợp.',
   onAdd,
+  sampleMode = false,
 } = {}) {
   if (!Array.isArray(list)) throw new TypeError('Danh sách sản phẩm phải là mảng.');
   const container = document.querySelector('[data-products-list]');
   if (!container) throw new Error('Không tìm thấy vùng data-products-list.');
+  const explicitPreview = new URLSearchParams(location.search).get('catalog') === 'static';
   const fragment = document.createDocumentFragment();
   const categories = new Set();
   for (const product of list) {
@@ -120,6 +123,11 @@ export function renderProducts(list, {
       const detail = document.createElement('a');
       detail.className = 'product-card-detail';
       detail.href = detailUrl;
+      if (explicitPreview) {
+        const target = new URL(detailUrl, location.href);
+        target.searchParams.set('catalog', 'static');
+        detail.href = target.href;
+      }
       detail.textContent = product.name;
       name.append(detail);
     } else {
@@ -135,7 +143,7 @@ export function renderProducts(list, {
       content.append(stock);
     }
     if (product.detailFromApi && detailUrl) {
-      content.append(purchaseOptions(product, cartReady, onAdd));
+      content.append(purchaseOptions(product, cartReady, onAdd, sampleMode));
     } else {
       const button = makeAddButton(product, cartReady);
       button.className += ' product-card-action';

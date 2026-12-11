@@ -29,6 +29,14 @@ export async function fetchPurchaseData(path) {
   return payload.data;
 }
 
+export async function fetchPurchaseCatalog() {
+  if (usesSampleCatalog()) {
+    const { sampleCatalog } = await import('./sample-catalog.js');
+    return sampleCatalog;
+  }
+  return fetchPurchaseData(new URL('../api/products', import.meta.url));
+}
+
 export function getPurchaseItem({ productId, variantId }) {
   if (!catalog) {
     const product = getProductById(productId);

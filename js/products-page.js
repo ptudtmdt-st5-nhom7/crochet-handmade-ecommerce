@@ -1,5 +1,5 @@
-import { products } from './products.js';
 import { fetchProductCards } from './product-api.js';
+import { usesSampleCatalog } from './purchase-catalog.js';
 import { renderMaterials, renderProducts } from './product-list.js';
 import { initProductFilters } from './product-filters.js';
 import { addSingleItems, updateCartBadge } from './cart.js';
@@ -21,7 +21,7 @@ export function initProductsPage() {
   // Chỉ khởi tạo một lần; render lại danh sách không gắn thêm sự kiện.
   list.dataset.productsPageReady = 'true';
   const parameters = new URLSearchParams(location.search);
-  const useStaticCatalog = location.hostname.endsWith('.github.io') || parameters.get('catalog') === 'static';
+  const sampleMode = usesSampleCatalog();
   updateCartBadge();
 
   const search = document.querySelector('[data-product-search]');
@@ -34,6 +34,13 @@ export function initProductsPage() {
   const retry = document.querySelector('[data-retry-products]');
   const views = document.querySelector('[data-catalog-views]');
   const groups = document.querySelector('[data-product-groups]');
+  if (parameters.get('catalog') === 'static') {
+    for (const link of views.querySelectorAll('a')) {
+      const target = new URL(link.href);
+      target.searchParams.set('catalog', 'static');
+      link.href = target.href;
+    }
+  }
   let sourceProducts = [];
   let showMaterials = false;
   const initialQuery = parameters.get('q');
@@ -56,6 +63,7 @@ export function initProductsPage() {
   }
 
   function addCategoryButtons(categories) {
+    groups.replaceChildren();
     const buttons = showMaterials
       ? categories
       : [['', { label: 'Tất cả', count: sourceProducts.length }], ...categories];
@@ -106,6 +114,7 @@ export function initProductsPage() {
           ...options,
           sort: sort.value,
           onAdd: addSelection,
+          sampleMode,
           emptyMessage: sourceProducts.length === 0 ? 'Hiện chưa có sản phẩm.' : undefined,
         });
       },
@@ -171,24 +180,13 @@ export function initProductsPage() {
     const initialCategory = parameters.get('category') ?? location.hash.slice(1);
     if (categories.has(initialCategory)) category.value = initialCategory;
     if (categories.size > 0) addCategoryButtons(categories);
-    status.textContent = '';
+    status.textContent = sampleMode ? 'Bạn đang xem dữ liệu sản phẩm mẫu.' : '';
     showProducts();
     renderRecentlyViewed(sourceProducts);
   }
 
-  if (useStaticCatalog) {
-    sourceProducts = products;
-    const initialCategory = parameters.get('category');
-    if (sourceProducts.some(product => product.category === initialCategory)) category.value = initialCategory;
-    if (status) status.textContent = 'Bạn đang xem dữ liệu sản phẩm mẫu.';
-    const summary = document.querySelector('[data-static-product-summary]');
-    if (summary) summary.hidden = false;
-    showProducts();
-    renderRecentlyViewed(sourceProducts);
-  } else {
-    retry.addEventListener('click', loadProducts);
-    return loadProducts();
-  }
+  retry.addEventListener('click', loadProducts);
+  return loadProducts();
 }
 
-initProductsPage();
+await initProductsPage();

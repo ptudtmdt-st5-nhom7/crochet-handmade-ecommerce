@@ -1,4 +1,3 @@
-import { usesSampleCatalog } from './purchase-catalog.js';
 import { giftPackagingRetailCategory } from './gift-packaging.js';
 
 const finishedCategories = [
@@ -122,9 +121,7 @@ export function initProductMenu() {
   }
 
   addBranch({ id: 'finished', label: 'Thành phẩm móc len', categories: finishedCategories });
-  if (!usesSampleCatalog()) {
-    addBranch({ id: 'materials', label: 'Vật tư và dụng cụ', categories: materialCategories, view: 'materials' });
-  }
+  addBranch({ id: 'materials', label: 'Vật tư và dụng cụ', categories: materialCategories, view: 'materials' });
 
   originalLink.replaceWith(dropdown);
   dropdown.append(originalLink, toggle, panel);

@@ -7,7 +7,16 @@ import { usesSampleCatalog } from './purchase-catalog.js';
 // Mỗi trang dùng cùng giỏ và cùng số món, không tạo thêm trạng thái riêng.
 updateCartBadge();
 initProductMenu();
-if (!usesSampleCatalog() && updateAccountShortcut() && !document.querySelector('[data-account]')) {
+const sampleMode = usesSampleCatalog();
+if (sampleMode) {
+  for (const page of ['account-m4', 'custom-m4']) {
+    const target = new URL('../pages/' + page + '.html', import.meta.url);
+    for (const link of document.querySelectorAll(`:is(.site-nav, .order-links) a[href$="${page}.html"]`)) {
+      link.href = target.href;
+    }
+  }
+}
+if (!sampleMode && updateAccountShortcut() && !document.querySelector('[data-account]')) {
   api('/account').then(updateAccountShortcut).catch(() => {});
 }
 

@@ -14,7 +14,7 @@ import {
 import { formatPrice } from './product-utils.js';
 import { saleAmount } from './promotion-price.js';
 import {
-    fetchPurchaseData, getPurchaseItem, purchaseItemsTotal, usePurchaseCatalog, usesSampleCatalog,
+    fetchPurchaseCatalog, getPurchaseItem, purchaseItemsTotal, usePurchaseCatalog, usesSampleCatalog,
 } from './purchase-catalog.js';
 import { appendGiftWorkspaceDraft } from './storage.js';
 import { gramsPerYarnUnit, isMeasuredYarn, minMeasuredYarnGrams, minMeasuredYarnUnits, yarnRollGrams } from './yarn.js';
@@ -422,9 +422,13 @@ function handleCartClick(event) {
 }
 
 try {
-    if (!usesSampleCatalog()) {
-        catalog = await fetchPurchaseData('./api/products');
-        usePurchaseCatalog(catalog);
+    catalog = await fetchPurchaseCatalog();
+    usePurchaseCatalog(catalog);
+    if (usesSampleCatalog()) {
+        const checkoutLink = summaryElement.querySelector('a[href="./checkout.html"]');
+        const note = document.createElement('p');
+        note.textContent = 'Để đặt hàng, hãy mở Lenly trên bản có máy chủ Express.';
+        checkoutLink.replaceWith(note);
     }
     cartLinesElement.addEventListener('click', handleCartClick);
     renderCartPage();

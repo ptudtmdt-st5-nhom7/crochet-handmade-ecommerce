@@ -1,6 +1,6 @@
 import { addSingleItems } from './cart.js';
 import { formatPrice } from './product-utils.js';
-import { getPurchaseItem } from './purchase-catalog.js';
+import { getPurchaseItem, usesSampleCatalog } from './purchase-catalog.js';
 import { diyRecipes } from './diy-recipes.js';
 import { gramsPerYarnUnit, isMeasuredYarn, minMeasuredYarnUnits } from './yarn.js';
 import { buyNowUrl } from './buy-now.js';
@@ -90,6 +90,7 @@ export function initializeDiyPurchase(finishedProduct, initialMode = 'finished')
     const list = form.querySelector('[data-diy-materials-list]');
     const total = form.querySelector('[data-diy-total]');
     const submitButtons = [...form.querySelectorAll('button[type="submit"]')];
+    if (usesSampleCatalog()) form.querySelector('[data-diy-buy-now]').hidden = true;
     const feedback = form.querySelector('[data-diy-feedback]');
     const cartLink = form.querySelector('[data-diy-cart-link]');
     const stockNote = form.querySelector('[data-diy-stock-note]');

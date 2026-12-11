@@ -1,5 +1,6 @@
 import { action, api, areaChoices, createForm, field, find, formatMoney, formatTime, getFields, goToPayment,
     labelFor, node, notice } from './m4-ui.js';
+import { usesSampleCatalog } from './purchase-catalog.js';
 
 const panel = find('[data-custom]');
 const list = find('[data-requests]');
@@ -183,4 +184,4 @@ async function start() {
     if (target.has('id')) await openRequest(target.get('id'));
 }
 
-start().catch(error=>notice(error.message,true));
+if (!usesSampleCatalog()) start().catch(error=>notice(error.message,true));

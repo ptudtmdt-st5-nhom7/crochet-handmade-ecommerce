@@ -1,9 +1,8 @@
 import { giftSets } from './gift-sets.js';
-import { products as sampleProducts } from './products.js';
 import { formatPrice } from './product-utils.js';
 import { saleAmount } from './promotion-price.js';
 import {
-  fetchPurchaseData, getPurchaseItem, getPurchaseVariant, purchaseItemsTotal,
+  fetchPurchaseCatalog, fetchPurchaseData, getPurchaseItem, getPurchaseVariant, purchaseItemsTotal,
   usePurchaseCatalog, usesSampleCatalog,
 } from './purchase-catalog.js';
 import { customGiftName, customGiftSetId, isGiftProduct, maxSuggestedProducts, recommendGiftSets } from './gift-recommendations.js';
@@ -30,25 +29,23 @@ const integer = value => Number.isSafeInteger(value) && value > 0;
 const copy = value => JSON.parse(JSON.stringify(value));
 const sampleCatalog = usesSampleCatalog();
 let templates = giftSets;
-let giftVariants = sampleProducts.map(product => getPurchaseItem({ productId: product.id }));
+let giftVariants = [];
 let packagingOptions = [];
 let catalogError = '';
-if (!sampleCatalog) {
-  message('#recommend-message', 'Đang tải danh mục thành phẩm…');
-  try {
-    const [products, liveTemplates] = await Promise.all([
-      fetchPurchaseData('./api/products'), fetchPurchaseData('./api/order-flow/gift-sets'),
-    ]);
-    usePurchaseCatalog(products);
-    giftVariants = products.filter(isGiftProduct)
-      .flatMap(product => product.variants.map(variant => getPurchaseVariant(variant.id)));
-    packagingOptions = products.filter(isGiftPackaging)
-      .flatMap(product => product.variants.map(variant => getPurchaseVariant(variant.id)));
-    templates = liveTemplates;
-  } catch (error) {
-    templates = [];
-    catalogError = error.message;
-  }
+message('#recommend-message', 'Đang tải danh mục thành phẩm…');
+try {
+  const [products, availableTemplates] = await Promise.all([
+    fetchPurchaseCatalog(), sampleCatalog ? giftSets : fetchPurchaseData('./api/order-flow/gift-sets'),
+  ]);
+  usePurchaseCatalog(products);
+  giftVariants = products.filter(isGiftProduct)
+    .flatMap(product => product.variants.map(variant => getPurchaseVariant(variant.id)));
+  packagingOptions = products.filter(isGiftPackaging)
+    .flatMap(product => product.variants.map(variant => getPurchaseVariant(variant.id)));
+  templates = availableTemplates;
+} catch (error) {
+  templates = [];
+  catalogError = error.message;
 }
 
 function element(tag, className = '', text = '') {

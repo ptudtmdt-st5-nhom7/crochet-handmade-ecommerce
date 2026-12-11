@@ -1,4 +1,4 @@
-import { usePurchaseCatalog } from './purchase-catalog.js';
+import { fetchPurchaseCatalog, usePurchaseCatalog } from './purchase-catalog.js';
 import { saleAmount } from './promotion-price.js';
 
 const validProductId = /^[A-Z]{2}-[0-9]{3}$/;
@@ -51,18 +51,11 @@ function toProductCard(product) {
 }
 
 export async function fetchProductCards() {
-  const response = await fetch('./api/products', {
-    headers: { Accept: 'application/json' },
-    cache: 'no-store',
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) throw new Error('Không tải được sản phẩm.');
-  const payload = await response.json();
-  if (!Array.isArray(payload?.data)) throw new Error('Danh sách API không đúng định dạng.');
-  const cards = payload.data.map(toProductCard);
+  const products = await fetchPurchaseCatalog();
+  const cards = products.map(toProductCard);
   if (new Set(cards.map(card => card.id)).size !== cards.length) {
     throw new Error('Danh sách API có mã sản phẩm trùng.');
   }
-  usePurchaseCatalog(payload.data);
+  usePurchaseCatalog(products);
   return cards;
 }

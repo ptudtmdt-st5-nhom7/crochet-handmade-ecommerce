@@ -1,4 +1,4 @@
-import { categoryLabels, products } from './products.js';
+import { categoryLabels } from './products.js';
 
 /*
  * ======================================================
@@ -29,9 +29,8 @@ import { categoryLabels, products } from './products.js';
 // 0. IMPORT MODULE
 // ======================================================
 
-import { getProductById } from './product-utils.js';
 import { addSingle } from './cart.js';
-import { fetchPurchaseData, getPurchaseItem, usePurchaseCatalog, usesSampleCatalog } from './purchase-catalog.js';
+import { fetchPurchaseCatalog, getPurchaseItem, usePurchaseCatalog, usesSampleCatalog } from './purchase-catalog.js';
 import { initializeDiyPurchase } from './diy-purchase.js';
 import { giftPackagingRetailCategory, isGiftPackaging } from './gift-packaging.js';
 import { recordProductView, renderRecentlyViewed, renderProductShelf } from './product-shelf.js';
@@ -136,6 +135,7 @@ let currentProduct = null;
 const currentUrl = new URL(window.location.href);
 
 const urlParams = currentUrl.searchParams;
+const sampleMode = usesSampleCatalog();
 
 const productId = urlParams.get('id');
 
@@ -1051,50 +1051,48 @@ async function initializeProductDetail() {
     let liveCatalog = [];
     try {
 
-        if (usesSampleCatalog()) currentProduct = getProductById(productId.trim());
-        else {
-            // Các thao tác trên giỏ cần đối chiếu cả những món đã có từ trang khác.
-            liveCatalog = await fetchPurchaseData('./api/products');
-            const data = liveCatalog.find(product => product.id === productId.trim());
-            if (!data) {
-                showProductError('Không tìm thấy sản phẩm đang bán.');
-                return;
-            }
-            if (data.category === 'len-soi') {
-                location.replace('./products.html?view=materials&category=len-soi&q=' + encodeURIComponent(data.id));
-                return;
-            }
-            if (isGiftPackaging(data)) {
-                location.replace(`./products.html?view=materials&category=${giftPackagingRetailCategory}&q=${encodeURIComponent(data.id)}`);
-                return;
-            }
-            usePurchaseCatalog(liveCatalog);
-            currentProduct = getPurchaseItem({ productId:data.id });
-            const picker = document.getElementById('detail-variant-picker');
-            const custom = document.getElementById('detail-order-custom');
-            const offerCustom = () => {
-                custom.hidden = !currentProduct.customEnabled;
-                custom.href = './custom-m4.html?variant=' + encodeURIComponent(currentProduct.variantId);
-            };
-            if (data.variants.length > 1) {
-                const select = picker.querySelector('select');
-                for (const variant of data.variants) {
-                    const label = [variant.name,variant.color,variant.size,variant.stockQuantity > 0 ? '' : 'Hết hàng'].filter(Boolean).join(' · ');
-                    select.add(new Option(label,variant.id));
-                }
-                select.value = currentProduct.variantId;
-                select.addEventListener('change',()=>{
-                    currentProduct = getPurchaseItem({ productId:data.id,variantId:select.value });
-                    elements.productQuantity.value = 1;
-                    clearMessage();
-                    renderProduct(currentProduct);
-                    updateQuantityButtons();
-                    offerCustom();
-                });
-                picker.hidden = false;
-            }
-            offerCustom();
+        // Các thao tác trên giỏ cần đối chiếu cả những món đã có từ trang khác.
+        liveCatalog = await fetchPurchaseCatalog();
+        const data = liveCatalog.find(product => product.id === productId.trim());
+        if (!data) {
+            showProductError('Không tìm thấy sản phẩm đang bán.');
+            return;
         }
+        if (data.category === 'len-soi') {
+            location.replace('./products.html?view=materials&category=len-soi&q=' + encodeURIComponent(data.id));
+            return;
+        }
+        if (isGiftPackaging(data)) {
+            location.replace(`./products.html?view=materials&category=${giftPackagingRetailCategory}&q=${encodeURIComponent(data.id)}`);
+            return;
+        }
+        usePurchaseCatalog(liveCatalog);
+        currentProduct = getPurchaseItem({ productId:data.id });
+        const picker = document.getElementById('detail-variant-picker');
+        const custom = document.getElementById('detail-order-custom');
+        const offerCustom = () => {
+            custom.hidden = !currentProduct.customEnabled;
+            const page = sampleMode ? './pages/custom-m4.html' : './custom-m4.html';
+            custom.href = page + '?variant=' + encodeURIComponent(currentProduct.variantId);
+        };
+        if (data.variants.length > 1) {
+            const select = picker.querySelector('select');
+            for (const variant of data.variants) {
+                const label = [variant.name,variant.color,variant.size,variant.stockQuantity > 0 ? '' : 'Hết hàng'].filter(Boolean).join(' · ');
+                select.add(new Option(label,variant.id));
+            }
+            select.value = currentProduct.variantId;
+            select.addEventListener('change',()=>{
+                currentProduct = getPurchaseItem({ productId:data.id,variantId:select.value });
+                elements.productQuantity.value = 1;
+                clearMessage();
+                renderProduct(currentProduct);
+                updateQuantityButtons();
+                offerCustom();
+            });
+            picker.hidden = false;
+        }
+        offerCustom();
 
     } catch (error) {
 
@@ -1136,8 +1134,8 @@ async function initializeProductDetail() {
     initializeDiyPurchase(currentProduct, purchaseHash === '#diy-materials-form' ? 'materials' : 'finished');
     showRelatedProducts(liveCatalog, currentProduct);
     recordProductView(currentProduct.id);
-    renderRecentlyViewed(usesSampleCatalog() ? products : liveCatalog, currentProduct.id);
-    if (!usesSampleCatalog()) showProductReviewLink(currentProduct.id);
+    renderRecentlyViewed(liveCatalog, currentProduct.id);
+    if (!sampleMode) showProductReviewLink(currentProduct.id);
 
 
     // --------------------------------------------------
@@ -1153,7 +1151,7 @@ async function initializeProductDetail() {
 
     if (elements.addToCartForm) {
         const buyNowButton = document.getElementById('buy-now-button');
-        buyNowButton.hidden = usesSampleCatalog();
+        buyNowButton.hidden = sampleMode;
         buyNowButton.disabled = buyNowButton.hidden;
 
         elements.addToCartForm.addEventListener(
