@@ -1,4 +1,5 @@
-import { getProductById } from './product-utils.js';
+import { usePurchaseCatalog } from './purchase-catalog.js';
+import { saleAmount } from './promotion-price.js';
 
 const validProductId = /^[A-Z]{2}-[0-9]{3}$/;
 const validCategory = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -26,10 +27,7 @@ function toProductCard(product) {
     throw new Error('Biến thể API không đúng định dạng.');
   }
 
-  const legacy = getProductById(product.id);
-  // Chi tiết và giỏ cũ chưa đọc API. Chỉ nối khi cùng mặt hàng và cùng giá.
-  const detailAvailable = Boolean(legacy && variant.id === defaultId
-    && legacy.name === product.name && legacy.price === variant.price);
+  const purchaseVariant = variant.stockQuantity ? variant : product.variants.find(item => item.stockQuantity > 0) ?? variant;
   return {
     id: product.id,
     name: product.name,
@@ -37,9 +35,18 @@ function toProductCard(product) {
     categoryLabel: product.categoryLabel,
     image: product.image,
     price: variant.price,
+    salePrice: saleAmount(purchaseVariant.price, product.promotionPercent),
+    promotionPercent: product.promotionPercent,
     stockDemo: variant.stockQuantity,
-    detailAvailable,
-    cartAvailable: detailAvailable && legacy.stockDemo === variant.stockQuantity,
+    detailFromApi: true,
+    material: product.material,
+    variants: product.variants,
+    color: variant.color,
+    saleUnit: variant.name,
+    customEnabled: product.customEnabled,
+    hasAvailableVariant: product.variants.some(item => item?.stockQuantity > 0),
+    cartAvailable: true,
+    variantId: variant.id,
   };
 }
 
@@ -56,5 +63,6 @@ export async function fetchProductCards() {
   if (new Set(cards.map(card => card.id)).size !== cards.length) {
     throw new Error('Danh sách API có mã sản phẩm trùng.');
   }
+  usePurchaseCatalog(payload.data);
   return cards;
 }

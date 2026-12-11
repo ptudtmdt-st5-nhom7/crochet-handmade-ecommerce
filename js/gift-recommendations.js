@@ -1,110 +1,76 @@
-import { giftSets } from './gift-sets.js';
-import { getItemsTotal, getProductById, formatPrice } from './product-utils.js';
+import { isGiftPackaging } from './gift-packaging.js';
+import { saleAmount } from './promotion-price.js';
 
-/**
- * Gợi ý các bộ quà tặng (gift sets) có tổng giá không vượt quá ngân sách cho MỘT bộ
- * và đủ số lượng hàng mẫu (stockDemo) cho từng sản phẩm trong bộ.
- * Kết quả được sắp xếp theo giá một bộ (unitTotal) tăng dần; nếu cùng giá thì sắp theo mã bộ (giftSetId).
- *
- * @param {number} budget - Ngân sách tối đa cho một bộ (số nguyên dương VND)
- * @returns {Array} Mảng các bộ quà thỏa mãn điều kiện ({ giftSetId, name, items, unitTotal, remainingBudget, ... })
- */
-export function recommendGiftSets(budget) {
-  // Kiểm tra ngân sách hợp lệ: phải là số nguyên dương an toàn
-  if (!Number.isSafeInteger(budget) || budget <= 0) {
-    return [];
+export const customGiftSetId = 'GIFT-TU-CHON';
+export const customGiftName = 'Bộ quà tự chọn';
+export const maxSuggestedProducts = 27;
+const suggestionLimit = 3;
+const craftingCategories = new Set(['len-soi', 'phu-lieu', 'dung-cu']);
+
+export function isGiftProduct(product) {
+  return Boolean(product?.category) && !craftingCategories.has(product.category) && !isGiftPackaging(product);
+}
+
+export function recommendGiftSets({ minimum, maximum, count }, variants, previous = []) {
+  if (![minimum, maximum, count].every(value => Number.isSafeInteger(value) && value > 0)
+    || minimum > maximum || count > maxSuggestedProducts) return [];
+
+  const byProduct = new Map();
+  for (const product of variants) {
+    if (!isGiftProduct(product) || !Number.isSafeInteger(product.stockDemo) || product.stockDemo < 1
+      || !Number.isSafeInteger(product.price)) continue;
+    const price = saleAmount(product.price, product.promotionPercent);
+    if (price > maximum) continue;
+    if (!byProduct.has(product.id)) byProduct.set(product.id, []);
+    byProduct.get(product.id).push({ product, price });
+  }
+  const groups = [...byProduct.values()];
+  if (groups.length < count) return [];
+  for (let index = groups.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [groups[index], groups[swap]] = [groups[swap], groups[index]];
   }
 
-  const recommendations = [];
+  // Mỗi hàng cho biết tổng rẻ nhất và đắt nhất có thể chọn từ phần danh mục còn lại.
+  const bounds = Array.from({ length: groups.length + 1 }, () => [[0, 0]]);
+  for (let index = groups.length - 1; index >= 0; index--) {
+    const prices = groups[index].map(option => option.price);
+    const lowest = Math.min(...prices);
+    const highest = Math.max(...prices);
+    for (let remaining = 1; remaining <= Math.min(count, groups.length - index); remaining++) {
+      const [skipLow, skipHigh] = bounds[index + 1][remaining] ?? [Infinity,-Infinity];
+      const [takeLow, takeHigh] = bounds[index + 1][remaining - 1];
+      bounds[index].push([Math.min(skipLow, lowest + takeLow), Math.max(skipHigh, highest + takeHigh)]);
+    }
+  }
 
-  for (const giftSet of giftSets) {
-    try {
-      if (!giftSet || !Array.isArray(giftSet.items) || giftSet.items.length === 0) {
-        continue;
-      }
-
-      // 1. Tính tổng giá 1 bộ quà sử dụng hàm getItemsTotal từ product-utils.js
-      const unitTotal = getItemsTotal(giftSet.items);
-
-      // 2. Kiểm tra điều kiện giá một bộ không vượt ngân sách
-      if (unitTotal > budget) {
-        continue;
-      }
-
-      // 3. Kiểm tra từng sản phẩm tồn tại và đủ lượng hàng mẫu (stockDemo) cho 1 bộ
-      // (Cộng dồn số lượng theo productId phòng trường hợp một mã xuất hiện nhiều lần trong bộ)
-      const requiredQuantities = new Map();
-      let isValidItems = true;
-
-      for (const item of giftSet.items) {
-        if (
-          !item ||
-          typeof item.productId !== 'string' ||
-          !Number.isSafeInteger(item.quantity) ||
-          item.quantity <= 0
-        ) {
-          isValidItems = false;
-          break;
-        }
-        requiredQuantities.set(
-          item.productId,
-          (requiredQuantities.get(item.productId) ?? 0) + item.quantity
-        );
-      }
-
-      if (!isValidItems) {
-        continue;
-      }
-
-      let hasEnoughStock = true;
-      for (const [productId, requiredQty] of requiredQuantities.entries()) {
-        const product = getProductById(productId);
-        if (
-          !product ||
-          !Number.isSafeInteger(product.stockDemo) ||
-          product.stockDemo < requiredQty
-        ) {
-          hasEnoughStock = false;
-          break;
-        }
-      }
-
-      if (!hasEnoughStock) {
-        continue;
-      }
-
-      const remainingBudget = budget - unitTotal;
-
-      // 4. Đóng gói kết quả theo đúng quy ước tên trường: giftSetId, unitTotal, remainingBudget
-      recommendations.push({
-        giftSetId: giftSet.id,
-        name: giftSet.name,
-        items: giftSet.items.map((item) => ({
-          productId: item.productId,
-          quantity: item.quantity,
-          product: getProductById(item.productId),
-        })),
-        unitTotal,
-        formattedUnitTotal: formatPrice(unitTotal),
-        remainingBudget,
-        formattedRemainingBudget: formatPrice(remainingBudget),
-        allowedProductIds: Array.isArray(giftSet.allowedProductIds)
-          ? [...giftSet.allowedProductIds]
-          : [],
+  const oldKeys = new Set(previous.map(gift => gift.key));
+  const seen = new Set();
+  const fresh = [];
+  const repeated = [];
+  const chosen = [];
+  function collect(index, remaining, total) {
+    const range = bounds[index][remaining];
+    if (!range || total + range[0] > maximum || total + range[1] < minimum) return;
+    if (!remaining) {
+      const key = chosen.map(product => product.id).sort().join('|');
+      if (seen.has(key)) return;
+      seen.add(key);
+      const target = oldKeys.has(key) ? repeated : fresh;
+      if (target.length < suggestionLimit) target.push({
+        key, unitTotal: total,
+        items: chosen.map(product => ({ productId: product.id, variantId: product.variantId, quantity: 1, product })),
       });
-    } catch (err) {
-      // Bỏ qua bộ quà nếu cấu trúc dữ liệu bên trong có lỗi phát sinh
-      console.warn(`[Gift Recommendations] Lỗi khi xử lý bộ quà ${giftSet?.id}:`, err);
+      return;
     }
+    for (const {product,price} of groups[index]) {
+      chosen.push(product);
+      collect(index + 1, remaining - 1, total + price);
+      chosen.pop();
+      if (fresh.length === suggestionLimit) return;
+    }
+    collect(index + 1, remaining, total);
   }
-
-  // 5. Sắp xếp theo giá tăng dần (unitTotal); nếu hai bộ cùng giá thì sắp theo mã bộ (giftSetId)
-  recommendations.sort((a, b) => {
-    if (a.unitTotal !== b.unitTotal) {
-      return a.unitTotal - b.unitTotal;
-    }
-    return String(a.giftSetId).localeCompare(String(b.giftSetId));
-  });
-
-  return recommendations;
+  collect(0, count, 0);
+  return [...fresh,...repeated].slice(0,suggestionLimit);
 }

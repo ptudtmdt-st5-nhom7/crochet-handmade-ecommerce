@@ -1,15 +1,17 @@
-import { getProductById, getItemsTotal } from './product-utils.js';
+import { getProductById } from './product-utils.js';
+import { getPurchaseItem, purchaseItemsTotal } from './purchase-catalog.js';
 import { loadCart, saveCart } from './storage.js';
+import { gramsPerYarnUnit, isMeasuredYarn, maxYarnUnits, minMeasuredYarnGrams, minMeasuredYarnUnits, yarnRollGrams } from './yarn.js';
 
 // storage.js kiểm tra cấu trúc; cart.js đối chiếu mã với catalog hiện tại.
 function restoreAvailableCart() {
     const savedCart = loadCart();
     const lines = savedCart.lines.filter((line) => {
         const items = line.type === 'single'
-            ? [{ productId: line.productId }]
+            ? [line]
             : line.items;
         const missingIds = items
-            .filter((item) => !getProductById(item.productId))
+            .filter((item) => !item.variantId && !getProductById(item.productId))
             .map((item) => item.productId);
 
         if (missingIds.length === 0) return true;
@@ -80,77 +82,40 @@ function isPositiveInteger(value) {
     return Number.isSafeInteger(value) && value > 0;
 }
 
-function addRequiredQuantity(required, productId, quantity) {
-    if (!isPositiveInteger(quantity)) {
-        throw new TypeError('Số lượng sản phẩm phải là số nguyên dương.');
-    }
-
-    const currentQuantity = required.get(productId) ?? 0;
-    const newQuantity = currentQuantity + quantity;
-
-    if (!Number.isSafeInteger(newQuantity)) {
-        throw new RangeError('Tổng số lượng vượt giới hạn an toàn.');
-    }
-
-    required.set(productId, newQuantity);
-}
+const minimumYarnMessage = product => `${product.name} mua tối thiểu ${minMeasuredYarnGrams} g.`;
 
 function validateCartStock(candidateCart) {
     try {
         const required = new Map();
 
         for (const line of candidateCart.lines) {
-            if (line.type === 'single') {
-                addRequiredQuantity(
-                    required,
-                    line.productId,
-                    line.quantity
-                );
-                continue;
+            const items = line.type === 'single' ? [line] : line.items;
+            for (const item of items) {
+                const product = getPurchaseItem(item);
+                if (!product) return { ok: false, code: CART_CODES.NOT_FOUND,
+                    message: `Món ${item.variantId ?? item.productId} đã ngừng bán. Hãy sửa giỏ.` };
+                const previous = required.get(product.variantId)?.quantity ?? 0;
+                const quantity = previous + item.quantity * (line.setQuantity ?? 1);
+                if (!isPositiveInteger(quantity)) throw new RangeError('Tổng số lượng vượt giới hạn an toàn.');
+                required.set(product.variantId, { product, quantity });
             }
-
-            if (line.type === 'gift') {
-                for (const item of line.items) {
-                    const quantityInAllSets =
-                        item.quantity * line.setQuantity;
-
-                    if (!Number.isSafeInteger(quantityInAllSets)) {
-                        throw new RangeError(
-                            'Tổng số lượng trong bộ quà vượt giới hạn an toàn.'
-                        );
-                    }
-
-                    addRequiredQuantity(
-                        required,
-                        item.productId,
-                        quantityInAllSets
-                    );
-                }
-
-                continue;
-            }
-
-            throw new TypeError('Loại dòng giỏ hàng không hợp lệ.');
         }
 
-        for (const [productId, quantity] of required) {
-            const product = getProductById(productId);
-
-            if (!product) {
-                return {
-                    ok: false,
-                    code: CART_CODES.NOT_FOUND,
-                    message: `Không tìm thấy sản phẩm ${productId}.`
-                };
+        for (const { product, quantity } of required.values()) {
+            const measured = isMeasuredYarn(product);
+            const rollSize = yarnRollGrams(product.variantId);
+            const limit = measured ? maxYarnUnits : 99;
+            const name = rollSize ? `${product.name} · cuộn ${rollSize} g` : product.name;
+            const amount = units => measured ? `${units * gramsPerYarnUnit} g` : `${units} ${rollSize ? 'cuộn' : 'đơn vị'}`;
+            if (quantity > limit) {
+                return { ok: false, code: CART_CODES.INVALID_INPUT,
+                    message: `Giỏ hỗ trợ tối đa ${amount(limit)} cho ${name}.` };
             }
-
             if (quantity > product.stockDemo) {
                 return {
                     ok: false,
                     code: CART_CODES.OUT_OF_STOCK,
-                    message:
-                        `${product.name} hiện có thể chọn tối đa ` +
-                        `${product.stockDemo}, nhưng giỏ cần ${quantity}.`
+                    message: `${name} hiện có thể chọn tối đa ${amount(product.stockDemo)}, nhưng giỏ cần ${amount(quantity)}.`
                 };
             }
         }
@@ -168,55 +133,41 @@ function validateCartStock(candidateCart) {
         };
     }
 }
-export function addSingle(productId, quantity = 1) {
-    if (
-        typeof productId !== 'string' ||
-        productId.trim().length === 0 ||
-        !isPositiveInteger(quantity)
-    ) {
-        return createResult(
-            false,
-            CART_CODES.INVALID_INPUT,
-            'Mã sản phẩm và số lượng mua không hợp lệ.'
-        );
+export function addSingle(productId, quantity = 1, variantId) {
+    return addSingleItems([{ productId, variantId, quantity }]);
+}
+
+// Chỉ lưu khi cả nhóm hợp lệ để một món thiếu hàng không làm giỏ đổi dở dang.
+export function addSingleItems(items) {
+    if (!Array.isArray(items) || !items.length) {
+        return createResult(false, CART_CODES.INVALID_INPUT, 'Chọn ít nhất một món để thêm vào giỏ.');
     }
-
-    const product = getProductById(productId);
-
-    if (!product) {
-        return createResult(
-            false,
-            CART_CODES.NOT_FOUND,
-            `Không tìm thấy sản phẩm ${productId}.`
-        );
-    }
-
     const nextCart = copyData(cart);
-    const lineId = `single:${productId}`;
-
-    const existingLine = nextCart.lines.find(
-        (line) => line.lineId === lineId
-    );
-
-    if (existingLine) {
-        const newQuantity = existingLine.quantity + quantity;
-
-        if (!Number.isSafeInteger(newQuantity)) {
-            return createResult(
-                false,
-                CART_CODES.INVALID_INPUT,
-                'Tổng số lượng sản phẩm vượt giới hạn an toàn.'
-            );
+    let productName;
+    for (const item of items) {
+        const { productId, quantity, variantId } = item ?? {};
+        if (typeof productId !== 'string' || !productId.trim() || !isPositiveInteger(quantity)) {
+            return createResult(false, CART_CODES.INVALID_INPUT, 'Mã sản phẩm và số lượng mua không hợp lệ.');
         }
-
-        existingLine.quantity = newQuantity;
-    } else {
-        nextCart.lines.push({
-            lineId,
-            type: 'single',
-            productId,
-            quantity
-        });
+        const product = getPurchaseItem({ productId, variantId });
+        if (!product) {
+            return createResult(false, CART_CODES.NOT_FOUND, `Không tìm thấy sản phẩm ${productId}.`);
+        }
+        productName = product.name;
+        const variantKey = variantId && variantId !== productId + '-DEFAULT' ? variantId : productId;
+        const lineId = `single:${variantKey}`;
+        const existingLine = nextCart.lines.find(line => line.lineId === lineId);
+        const nextQuantity = (existingLine?.quantity ?? 0) + quantity;
+        if (isMeasuredYarn(product) && nextQuantity < minMeasuredYarnUnits) {
+            return createResult(false, CART_CODES.INVALID_INPUT, minimumYarnMessage(product));
+        }
+        if (existingLine) {
+            existingLine.quantity = nextQuantity;
+        } else {
+            nextCart.lines.push({
+                lineId, type: 'single', productId, ...(variantId ? { variantId } : {}), quantity,
+            });
+        }
     }
 
     const stockResult = validateCartStock(nextCart);
@@ -231,7 +182,7 @@ export function addSingle(productId, quantity = 1) {
 
     return commitCart(
         nextCart,
-        `Đã thêm ${product.name} vào giỏ.`
+        items.length === 1 ? `Đã thêm ${productName} vào giỏ.` : `Đã thêm ${items.length} món đã chọn vào giỏ.`
     );
 }
 function normalizeGiftItems(items) {
@@ -243,7 +194,7 @@ function normalizeGiftItems(items) {
     };
   }
 
-  const quantityByProductId = new Map();
+  const byVariant = new Map();
 
   for (const item of items) {
     if (
@@ -259,7 +210,7 @@ function normalizeGiftItems(items) {
       };
     }
 
-    const product = getProductById(item.productId);
+    const product = getPurchaseItem(item);
 
     if (!product) {
       return {
@@ -269,10 +220,7 @@ function normalizeGiftItems(items) {
       };
     }
 
-    const currentQuantity =
-      quantityByProductId.get(item.productId) ?? 0;
-
-    const newQuantity = currentQuantity + item.quantity;
+    const newQuantity = (byVariant.get(product.variantId)?.quantity ?? 0) + item.quantity;
 
     if (!Number.isSafeInteger(newQuantity)) {
       return {
@@ -282,21 +230,11 @@ function normalizeGiftItems(items) {
       };
     }
 
-    quantityByProductId.set(
-      item.productId,
-      newQuantity
-    );
+    byVariant.set(product.variantId, { productId: item.productId,
+      ...(item.variantId ? { variantId: item.variantId } : {}), quantity: newQuantity });
   }
 
-  const normalizedItems = Array.from(
-    quantityByProductId,
-    ([productId, quantity]) => ({
-      productId,
-      quantity
-    })
-  ).sort((firstItem, secondItem) =>
-    firstItem.productId.localeCompare(secondItem.productId)
-  );
+  const normalizedItems = [...byVariant].sort(([a], [b]) => a.localeCompare(b)).map(([, item]) => item);
 
   return {
     ok: true,
@@ -308,7 +246,7 @@ function normalizeGiftItems(items) {
 
 function createGiftLineId(items) {
   const configuration = items
-    .map((item) => `${item.productId}=${item.quantity}`)
+    .map((item) => `${item.variantId && item.variantId !== item.productId + '-DEFAULT' ? item.variantId : item.productId}=${item.quantity}`)
     .join('|');
 
   return `gift:${configuration}`;
@@ -330,6 +268,7 @@ export function addGiftSet(selection) {
     giftSetId,
     name,
     budget,
+    minimumBudget,
     items,
     setQuantity = 1
   } = selection;
@@ -362,7 +301,7 @@ export function addGiftSet(selection) {
   const normalizedItems = normalizedResult.items;
 
   try {
-    getItemsTotal(normalizedItems);
+    purchaseItemsTotal(normalizedItems);
   } catch (error) {
     return createResult(
       false,
@@ -398,6 +337,7 @@ export function addGiftSet(selection) {
       giftSetId,
       name,
       budget,
+      ...(isPositiveInteger(minimumBudget) && minimumBudget <= budget ? { minimumBudget } : {}),
       items: normalizedItems,
       setQuantity
     });
@@ -447,9 +387,14 @@ export function setSingleQuantity(lineId, quantity) {
     );
   }
 
+  const product = getPurchaseItem(line);
+  if (isMeasuredYarn(product) && quantity < minMeasuredYarnUnits) {
+    return createResult(false, CART_CODES.INVALID_INPUT, minimumYarnMessage(product));
+  }
+  const increasing = quantity > line.quantity;
   line.quantity = quantity;
 
-  const stockResult = validateCartStock(nextCart);
+  const stockResult = increasing ? validateCartStock(nextCart) : { ok: true };
 
   if (!stockResult.ok) {
     return createResult(
@@ -494,9 +439,10 @@ export function setGiftQuantity(lineId, setQuantity) {
     );
   }
 
+  const increasing = setQuantity > line.setQuantity;
   line.setQuantity = setQuantity;
 
-  const stockResult = validateCartStock(nextCart);
+  const stockResult = increasing ? validateCartStock(nextCart) : { ok: true };
 
   if (!stockResult.ok) {
     return createResult(
@@ -546,21 +492,17 @@ export function removeCartLine(lineId) {
 }
 export function getCartSummary() {
   let totalQuantity = 0;
-  let totalAmount = 0;
+  const items = [];
   let totalSets = 0;
+  let hasUnavailableItem = false;
 
   for (const line of cart.lines) {
     if (line.type === 'single') {
-      const product = getProductById(line.productId);
+      const product = getPurchaseItem(line);
 
-      if (!product) {
-        throw new Error(
-          `Không tìm thấy sản phẩm ${line.productId}.`
-        );
-      }
-
-      totalQuantity += line.quantity;
-      totalAmount += product.price * line.quantity;
+      totalQuantity += isMeasuredYarn(product) ? 1 : line.quantity;
+      if (product) items.push(line);
+      else hasUnavailableItem = true;
       continue;
     }
 
@@ -570,18 +512,18 @@ export function getCartSummary() {
         0
       );
 
-      const unitAmount = getItemsTotal(line.items);
-
       totalQuantity +=
         itemsPerSet * line.setQuantity;
-
-      totalAmount +=
-        unitAmount * line.setQuantity;
+      if (line.items.every(getPurchaseItem)) {
+        items.push(...line.items.map(item => ({ ...item, quantity: item.quantity * line.setQuantity })));
+      }
+      else hasUnavailableItem = true;
 
       totalSets += line.setQuantity;
     }
   }
 
+  const totalAmount = purchaseItemsTotal(items);
   if (
     !Number.isSafeInteger(totalQuantity) ||
     !Number.isSafeInteger(totalAmount) ||
@@ -594,9 +536,16 @@ export function getCartSummary() {
 
   return {
     totalQuantity,
-    totalAmount,
+    totalAmount: hasUnavailableItem ? null : totalAmount,
     totalSets
   };
+}
+
+export function removePurchasedLines(placedLines) {
+  const latest = restoreAvailableCart();
+  const placedById = new Map(placedLines.map(line => [line.lineId, JSON.stringify(line)]));
+  const lines = latest.lines.filter(line => placedById.get(line.lineId) !== JSON.stringify(line));
+  return commitCart({ ...latest, lines }, 'Đã cập nhật giỏ sau khi đặt COD.');
 }
 
 export function updateCartBadge() {
