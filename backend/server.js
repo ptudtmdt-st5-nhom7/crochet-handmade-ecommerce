@@ -259,13 +259,29 @@ app.use("/api/order-flow", createOrderRouter(pool, { accounts, sendError, isData
 startOrderMail(pool);
 
 // Phục vụ giao diện và API cùng địa chỉ, chỉ phục vụ các tài nguyên công khai.
-const storeRoot = path.resolve(__dirname, "..");
+const storeRoot = path.resolve(__dirname, "..", "frontend");
 for (const directory of ["css", "images", "js", "pages"]) {
   app.use("/" + directory, express.static(path.join(storeRoot, directory), { index: false }));
 }
-app.get("/", (_req, res) => res.sendFile(path.join(storeRoot, "index.html")));
-for (const page of ["index", "products", "product-detail", "cart", "gift-builder", "about", "track-order"]) {
-  app.get("/" + page + ".html", (_req, res) => res.sendFile(path.join(storeRoot, page + ".html")));
+// Trang chủ
+app.get(["/", "/index.html"], (_req, res) => {
+  res.sendFile(path.join(storeRoot, "index.html"));
+});
+
+// Các trang chức năng
+for (const page of [
+  "products",
+  "product-detail",
+  "cart",
+  "gift-builder",
+  "about",
+  "track-order",
+  "product-reviews",
+  "register-m4"
+]) {
+  app.get("/" + page + ".html", (_req, res) => {
+    res.sendFile(path.join(storeRoot, "pages", page + ".html"));
+  });
 }
 app.get("/admin-orders.html", (_req, res) => res.redirect("/admin-m4.html"));
 app.get(/^\/pages\/product-details\/product-([a-z]{2}-\d{3})\.html$/, (req, res) =>
@@ -280,7 +296,7 @@ app.get("/checkout.html", async (req, res) => {
     return res.redirect("/account-m4.html?" + query);
   }
   if (account.role !== "customer") return res.redirect("/admin-m4.html");
-  res.sendFile(path.join(storeRoot, "checkout.html"));
+  res.sendFile(path.join(storeRoot, "pages", "checkout.html"));
 });
 for (const page of ["account-m4", "custom-m4", "admin-m4", "payment-m4"]) {
   app.get("/" + page + ".html", (_req, res) => res.sendFile(path.join(storeRoot, "pages", page + ".html")));
