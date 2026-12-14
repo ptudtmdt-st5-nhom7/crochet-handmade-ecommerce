@@ -44,6 +44,7 @@ function copyCart(cart) {
       const variantId = line.packGrams ? `${line.productId}-ROLL-${line.packGrams}` : line.variantId;
       return { lineId: line.packGrams ? `single:${variantId}` : line.lineId,
         type: 'single', productId: line.productId, ...(variantId ? { variantId } : {}),
+        ...(line.measuredYarn === true && !line.packGrams ? { measuredYarn: true } : {}),
         quantity: line.packGrams ? line.quantity / yarnUnits(line.packGrams) : line.quantity };
     }
     check(line.type === 'gift', 'Loại dòng giỏ không hợp lệ.');

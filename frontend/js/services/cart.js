@@ -1,3 +1,4 @@
+import { sampleCatalog } from '../data/sample-catalog.js';
 import { isGiftPackaging } from './gift-packaging.js';
 import { getPurchaseItem, purchaseItemsTotal } from './purchase-catalog.js';
 import { scopedKey, shopperId } from '../utils/shopper.js';
@@ -149,9 +150,11 @@ export function addSingleItems(items) {
         }
         if (existingLine) {
             existingLine.quantity = nextQuantity;
+            if (isMeasuredYarn(product)) existingLine.measuredYarn = true;
         } else {
             nextCart.lines.push({
                 lineId, type: 'single', productId, ...(variantId ? { variantId } : {}), quantity,
+                ...(isMeasuredYarn(product) ? { measuredYarn: true } : {}),
             });
         }
     }
@@ -476,6 +479,18 @@ export function removeCartLine(lineId) {
     'Đã xóa sản phẩm khỏi giỏ.'
   );
 }
+// Trước khi API trả danh mục, giỏ cũ chưa có dấu hiệu len cân.
+// Chỉ dùng đơn vị mẫu để đếm, không suy ra giá hoặc tồn kho.
+const measuredVariants = new Set(sampleCatalog.flatMap(product => product.variants
+  .filter(variant => isMeasuredYarn({ category: product.category, saleUnit: variant.name }))
+  .map(variant => variant.id)));
+
+function countSingle(line, product) {
+  const measured = product ? isMeasuredYarn(product)
+    : line.measuredYarn || measuredVariants.has(line.variantId ?? line.productId + '-DEFAULT');
+  return measured ? 1 : line.quantity;
+}
+
 export function getCartSummary() {
   cart = loadCart();
   let totalQuantity = 0;
@@ -488,7 +503,7 @@ export function getCartSummary() {
     if (line.type === 'single') {
       const product = getPurchaseItem(line);
 
-      totalQuantity += isMeasuredYarn(product) ? 1 : line.quantity;
+      totalQuantity += countSingle(line, product);
       if (product) items.push(line);
       else hasUnavailableItem = true;
       continue;

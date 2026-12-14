@@ -1618,3 +1618,5 @@ Theo yêu cầu dọn file trùng và kiểm thử trước khi push, gom tài l
 
 - Codex sửa số 0 tạm khi chuyển trang, khởi tạo nhận diện giỏ sớm và kiểm thử các trang có giỏ hàng.
 - Tải sớm module giỏ và giao diện, cache tài nguyên tĩnh trên Render. Không cache API người dùng.
+
+- Codex tái hiện bộ đếm nhảy từ 6 lên 9 khi mua len cân. Giữ đơn vị khi lưu giỏ, kiểm tra giỏ cũ, cuộn, phụ liệu và mua một phần.
