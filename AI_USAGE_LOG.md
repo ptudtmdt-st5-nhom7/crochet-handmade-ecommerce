@@ -1534,3 +1534,7 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 
 - Đức yêu cầu Codex bỏ GIFT-01, GIFT-02 và GIFT-03, giữ Chọn quà theo ngân sách và lịch sử đơn.
 - Đã kiểm tra database mới và database nâng cấp trên PostgreSQL cục bộ. Chạy file 020 hai lần, xác nhận mẫu khác và thông tin đơn cũ được giữ. Chrome thử chọn quà theo ngân sách và thêm vào giỏ. API thử đặt COD và đọc lại bộ quà trong lịch sử.
+
+## 14/12/2026 — Bỏ mục Mẫu bộ quà trong Admin
+
+- Theo yêu cầu của Đức, Codex bỏ mục quản lý mẫu sẵn khỏi menu Admin. Chrome với PostgreSQL cục bộ kiểm tra phần Sản phẩm, lịch sử đơn và gợi ý bộ quà theo ngân sách vẫn hoạt động.
