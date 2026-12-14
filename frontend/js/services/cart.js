@@ -142,7 +142,7 @@ export function addSingleItems(items) {
         }
         productName = product.name;
         const variantKey = variantId && variantId !== productId + '-DEFAULT' ? variantId : productId;
-        const lineId = `single:${variantKey}`;
+        const lineId = (item.diyId?'kit:'+item.diyId+':':'single:')+variantKey;
         const existingLine = nextCart.lines.find(line => line.lineId === lineId);
         const nextQuantity = (existingLine?.quantity ?? 0) + quantity;
         if (isMeasuredYarn(product) && nextQuantity < minMeasuredYarnUnits) {
@@ -153,7 +153,7 @@ export function addSingleItems(items) {
             if (isMeasuredYarn(product)) existingLine.measuredYarn = true;
         } else {
             nextCart.lines.push({
-                lineId, type: 'single', productId, ...(variantId ? { variantId } : {}), quantity,
+                lineId, type: 'single', productId, ...(item.diyId?{diyId:item.diyId}:{}), ...(variantId ? { variantId } : {}), quantity,
                 ...(isMeasuredYarn(product) ? { measuredYarn: true } : {}),
             });
         }

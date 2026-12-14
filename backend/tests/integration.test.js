@@ -180,14 +180,52 @@ test('Đăng ký, đăng nhập, giỏ hàng, COD, giao hàng và thanh toán m�
     assert.equal(order.total,quote.total);
     if (paymentMethod === 'cod') {
       const route = '/admin/orders/'+order.code;
+      const address={recipient:'Người nhận mới',phone:'0900000001',address:'Địa chỉ đã sửa'};
+      await staff(route+'/recipient',address);
+      const edited=await staff(route);
+      assert.equal(edited.recipient,address.recipient);
+      assert.equal(edited.status,'pending');
+      assert.equal(edited.total,quote.total);
       await staff(route+'/confirm',{});
       for (const action of ['preparing','shipping','completed']) {
         await staff(route+'/status',{action,collected:true});
       }
       assert.equal((await staff(route)).status,'completed');
+      await staff(route+'/recipient',address,409);
+      const history = await customer('/account/orders');
+      const completed = history.find(o=>o.code===order.code);
+      assert.equal(completed.status,'completed');
+      const [buyer] = (await staff('/admin/manage/users?q=test%40example.invalid')).filter(r=>r.email===user.email);
+      assert.equal(buyer.purchases,1);
+      const {rows:[stored]} = await pool.query("SELECT estimated_cost,paid_amount, (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date::text AS day FROM cod_orders WHERE code=$1",[order.code]);
+      assert.equal(Number(buyer.spent),stored.paid_amount);
+      assert.ok(stored.estimated_cost>0);
+      const path='/admin/manage/dashboard?from='+stored.day+'&to='+stored.day;
+      const before=(await staff(path)).daily[0];
+      assert.ok(before.missing>0);
+      assert.ok(Number((await staff(path)).buyers)>0);
+      await staff('/admin/manage/costs',{id:order.code,amount:12000});
+      const expense=await staff('/admin/manage/expenses',{day:stored.day,title:'Gói hàng',category:'Vật tư',paid:true,amount:5000});
+      const after=(await staff(path)).daily[0];
+      assert.equal(after.missing,before.missing-1);
+      assert.equal(after.cost,before.cost+12000);
+      assert.equal(after.expense,before.expense+5000);
+      assert.equal(after.revenue,before.revenue);
+      const [product]=(await staff('/admin/manage/products?from='+stored.day+'&to='+stored.day)).filter(r=>r.id==='KC-001');
+      const {rows:[qty]}=await pool.query("SELECT sum(i.quantity)::int sold FROM cod_order_items i JOIN cod_orders o ON i.order_id=o.id JOIN product_variants v ON v.id=i.variant_id WHERE o.status='completed' AND v.product_id='KC-001' AND (o.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date=$1",[stored.day]);
+      assert.equal(product.sold,qty.sold);
+      assert.ok((await staff('/admin/manage/cash')).some(x=>x.id===order.code && x.amount===stored.paid_amount));
+      await staff('/admin/manage/expenses',{id:expense.id,voided:true});
+      assert.equal((await staff(path)).daily[0].expense,before.expense);
       const review = {rating:5, comment:'Đánh giá thử',orderCode:order.code};
       await customer('/products/KC-001/reviews',review,201);
       await customer('/products/KC-001/reviews',review,409);
+      const entry=(await staff('/admin/manage/reviews')).find(r=>r.code===order.code);
+      const reply={id:entry.order_id,productId:'KC-001',reply:'Cảm ơn bạn!',visible:false};
+      await staff('/admin/manage/reviews',reply);
+      assert.ok(!(await customer('/products/KC-001/reviews')).reviews.some(r=>r.comment===review.comment));
+      await staff('/admin/manage/reviews',{...reply,visible:true});
+      assert.ok((await customer('/products/KC-001/reviews')).reviews.some(r=>r.reply===reply.reply));
     } else {
       const payment = await customer('/payments/start',{kind:'ready',code:order.code});
       assert.equal(payment.provider,'demo');
@@ -283,11 +321,21 @@ test('Giữ kho, hủy, giao thất bại, hoàn kho và hoàn tiền một lầ
     const q=await a('/cod/quote',input);
     return a('/cod/orders',{...input,quoteVersion:q.quoteVersion,requestKey:randomUUID()},201);
   }
+  async function compareStock(physical,reserved) {
+    const v=(await s('/admin/manage/variants')).find(row=>row.id===variant.id);
+    const p=(await s('/admin/manage/products')).find(row=>row.id===item.id);
+    assert.deepEqual([v.stock_quantity,v.reserved,v.available,p.available,await stock()],
+        [physical,reserved,physical-reserved,physical-reserved,physical-reserved]);
+    assert.equal(p.sold,0);
+  }
   const one=await place('cod'),two=await place('cod');
+  await compareStock(8,8);
+  await s('/admin/manage/variants',{...variant,stock:9,expectedStock:10},409);
   assert.equal(await stock(),0);
   await s('/admin/manage/variants',{...variant,stock:4},409);
   await a('/account/orders/'+one.code+'/cancel',{reason:'Đổi ý'});
   assert.equal(await stock(),4);
+  await compareStock(8,4);
   const route='/admin/orders/'+two.code;
   await s(route+'/confirm',{});
   for(const action of ['preparing','shipping','delivery_failed','cancelled','return_stock']){
@@ -295,6 +343,7 @@ test('Giữ kho, hủy, giao thất bại, hoàn kho và hoàn tiền một lầ
   }
   await s(route+'/status',{action:'return_stock',checked:true},409);
   assert.equal(await stock(),8);
+  await compareStock(8,0);
   const paid=await place('sandbox');
   const payment=await a('/payments/start',{kind:'ready',code:paid.code});
   const ticket=new URL(payment.url,origin).searchParams.get('ticket');
@@ -308,6 +357,16 @@ test('Giữ kho, hủy, giao thất bại, hoàn kho và hoàn tiền một lầ
   await s('/admin/manage/refunds',refund);
   await s('/admin/manage/refunds',refund,409);
   assert.equal((await s('/admin/orders/'+paid.code)).paymentStatus,'refunded');
+  await compareStock(8,0);
+  const entries=(await s('/admin/manage/cash')).filter(row=>row.id===paid.code);
+  assert.equal(entries.length,2);
+  assert.equal(entries.reduce((total,row)=>total+row.amount,0),0);
+  assert.ok(entries.find(row=>row.kind==='receipt').simulated);
+  const buyer=(await s('/admin/manage/users')).find(row=>String(row.id)===String(user.id));
+  assert.equal(buyer.purchases,0);
+  assert.equal(Number(buyer.spent),0);
+  const orders=await a('/account/orders');
+  assert.equal(orders.find(row=>row.code===paid.code).paymentStatus,'refunded');
   assert.equal(await stock(),8);
 });
 
@@ -359,15 +418,15 @@ test('OTP email có hạn, giới hạn nhập sai, dùng một lần và thu h�
   t.mock.method(require('nodemailer'),'createTransport',()=>({sendMail:async message=>mail.push(message)}));
   const forgot = '/account/forgot-password', reset = '/account/reset-password';
   const {email} = user;
+  await client('/account/register',user,201);
   delete process.env.M3_SMTP_HOST;
   await client(forgot,{email},503);
   process.env.M3_SMTP_HOST = 'localhost';
   process.env.M3_SMTP_FROM = 'demo@example.invalid';
-  await client('/account/register',user,201);
-  const unknown = await client(forgot,{email:'missing@example.invalid'});
+  await client(forgot,{email:'missing@example.invalid'},400);
   assert.equal(mail.length,0);
-  assert.deepEqual(await client(forgot,{email}),unknown);
-  await client(forgot,{email});
+  assert.deepEqual(await client(forgot,{email}),{accepted:true});
+  await client(forgot,{email},429);
   assert.equal(mail.length,1);
   assert.equal(mail[0].to.address,email);
   const codeOf = () => mail.at(-1).text.match(/\d{6}/)[0];
@@ -422,4 +481,65 @@ test('Admin quản lý mẫu bộ quà từ main và giữ đúng số lượng 
   const items = [{variantId:'KC-001-DEFAULT',quantity:2}];
   await api(route,{...body,items});
   assert.deepEqual((await load()).items,items);
+});
+
+test('Địa chỉ mặc định tách theo tài khoản, lưu khi đặt hàng và giữ nguyên đơn cũ',async()=>{
+  const a=session(), b=session();
+  const user=await a('/account/register',{name:'Khách A',email:'book-a@example.invalid',password:randomUUID()},201);
+  await b('/account/register',{name:'Khách B',email:'book-b@example.invalid',password:randomUUID()},201);
+  const entry={recipient:'Khách A',areaId:'province-79',phone:'0900000000',address:'12 Đường A'};
+  const path='/account/addresses';
+  const first=await a(path,entry,201);
+  assert.equal(first.is_default,true);
+  await a(path,entry,201);
+  assert.equal((await a(path)).length,1);
+  assert.deepEqual(await b(path),[]);
+  await b(path,{id:first.id,defaultOnly:true},404);
+  await b(path,{...entry,id:first.id},400);
+  await b(path+'/remove',{id:first.id},404);
+  const body={...entry,address:'34 Đường B',items:[{variantId:'KC-001-DEFAULT',quantity:1}],
+    paymentMethod:'cod',checkoutAccountId:user.id,saveAddress:true,makePrimary:true};
+  const quote=await a('/cod/quote',body);
+  const payload={...body,quoteVersion:quote.quoteVersion,requestKey:randomUUID()};
+  await a('/cod/orders',{...payload,quoteVersion:'0'.repeat(64)},409);
+  assert.equal((await a(path)).length,1);
+  const order=await a('/cod/orders',payload,201);
+  await a('/cod/orders',payload,201);
+  assert.equal((await a(path+'?recent=1'))[0].address,body.address);
+  assert.deepEqual(await b(path+'?recent=1'),[]);
+  const list=await a(path);
+  assert.equal(list.length,2);
+  assert.equal(list[0].address,body.address);
+  assert.equal(list[0].is_default,true);
+  assert.equal(list[1].is_default,false);
+  await a(path,{...entry,address:'99 Đường C',id:list[0].id},201);
+  await a(path,{id:first.id,defaultOnly:true},201);
+  assert.equal((await a(path))[0].id,first.id);
+  await a(path+'/remove',{id:first.id});
+  assert.equal((await a(path))[0].is_default,true);
+  assert.equal((await pool.query('SELECT address FROM cod_orders WHERE code=$1',[order.code])).rows[0].address,body.address);
+  assert.deepEqual(await b(path),[]);
+});
+
+test('Phân quyền ngay cả khi chưa mua, kiểm tra lại quyền trên phiên hiện tại', async () => {
+  const owner=session(), employee=session();
+  await owner('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  await employee('/account/register',{name:'Nhân viên',email:'staff-test@example.invalid',password:randomUUID()},201);
+  const [row]=await owner('/admin/manage/users?q=staff-test');
+  assert.equal(row.purchases,0);
+  assert.equal(row.signed_in,true);
+  const grant=staffRole=>owner('/admin/manage/users',{id:row.id,role:'customer',staffRole,isActive:true});
+  await employee('/admin/access',null,401);
+  await grant('sales');
+  await employee('/admin/orders');
+  await employee('/admin/manage/users',{id:row.id,role:'admin'},403);
+  await employee('/admin/manage/users',null,403);
+  await grant('stock');
+  await employee('/admin/manage/variants');
+  await employee('/admin/orders',null,403);
+  await grant('manager');
+  await employee('/admin/manage/dashboard');
+  await employee('/admin/manage/users',null,403);
+  await grant(null);
+  await employee('/admin/access',null,401);
 });

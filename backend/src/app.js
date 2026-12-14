@@ -14,6 +14,14 @@ function createApp(pool) {
     app.set("trust proxy", proxyHops);
   }
 
+  app.get('/images/studio/:id.webp',async(req,res,next)=>{
+    if(!/^[a-f0-9]{32}$/.test(req.params.id))return next();
+    try{
+      const {rows}=await pool.query('SELECT content FROM studio_images WHERE id=$1',[req.params.id]);
+      if(!rows.length)return res.sendStatus(404);
+      res.set('X-Content-Type-Options','nosniff').type('image/webp').send(rows[0].content);
+    }catch(error){next(error)}
+  });
   const parseJson = express.json();
   app.use((req,res,next) => {
     const customUpload = req.method === "POST"

@@ -12,6 +12,16 @@ const passwordHash = value => createHash("sha256").update(value).digest();
 
 function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable }) {
   const router = express.Router();
+  let revision = randomBytes(12).toString('hex');
+  router.use((req,res,next)=>{
+    if(['POST','PUT','PATCH','DELETE'].includes(req.method))res.once('finish',()=>{
+      if(res.statusCode<400)revision=randomBytes(12).toString('hex');
+    });
+    next();
+  });
+  router.get('/admin/revision',requireAdmin,(req,res)=>{
+    res.set('Cache-Control','no-store').json({data:revision});
+  });
   const orders = createOrdersService(pool);
   const fulfillment = createFulfillment(pool);
   const sessions = new Map();
@@ -24,13 +34,27 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
     return { token, session: sessions.get(token) };
   }
 
+  const sales = ["orders","custom"];
+  const stock = ["products","variants","categories","gifts"];
+  const permissions = { sales, stock, manager: ["dashboard","reviews","costs","expenses","cash", ...sales, ...stock, "vouchers", "promotions", "shipping"] };
+
   async function requireAdmin(req, res, next) {
     const { token, session } = sessionFrom(req);
     if (!session || session.expires <= Date.now()) {
       sessions.delete(token);
       try {
         const account = await accounts.current(req);
-        if (account?.role === "admin") {
+        if (account?.role === "admin" || account?.staffRole) {
+          if (account.role !== "admin") {
+            const allowed = permissions[account.staffRole] || [];
+            const path = req.route.path;
+            const section = path === "/admin/manage/:section" ? req.params.section : path.split("/")[2];
+            const permitted = path === "/admin/revision" || path === "/admin/access" || path === "/admin/logout"
+              || (section === "manage" ? allowed.includes(path.split("/")[3])
+                : allowed.includes(section));
+            if (!permitted) return sendError(res,403,"ADMIN_FORBIDDEN","Bạn chưa có quyền thực hiện thao tác này.");
+            req.allowedSections = allowed;
+          }
           req.adminName = "account:" + account.id;
           return next();
         }
@@ -127,8 +151,12 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
     res.json({ data: { name: adminName } });
   });
 
+  router.get("/admin/access",requireAdmin,(req,res)=>{
+    res.set("Cache-Control","no-store").json({data:{sections:req.allowedSections ?? null}});
+  });
+
   router.post("/admin/logout", requireAdmin, endpoint(async (req, res) => {
-    const clearAccount = (await accounts.current(req))?.role === "admin";
+    const clearAccount = !!req.allowedSections || (await accounts.current(req))?.role === "admin";
     if (clearAccount) await accounts.clear(req,res);
     sessions.delete(sessionFrom(req).token);
     res.clearCookie("lenly_admin", {
@@ -138,6 +166,13 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
     res.json({ data: { signedOut: true, clearAccount } });
   }));
 
+  router.post("/admin/orders/quote",requireAdmin,endpoint(async(req,res)=>{
+    res.json({data:await orders.quote({...req.body,paymentMethod:'cod'})});
+  }));
+  router.post("/admin/orders/new", requireAdmin, endpoint(async(req,res)=>{
+    const data=await orders.create({...req.body,paymentMethod:'cod'},null);
+    res.status(201).json({data});
+  }));
   router.get("/admin/orders", requireAdmin, endpoint(async (req, res) => {
     res.json({ data: await orders.list(req.query) });
   }));
@@ -147,6 +182,17 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
       return sendError(res, 400, "INVALID_ORDER_CODE", "Mã đơn không đúng định dạng.");
     }
     res.json({ data: await orders.detail(req.params.code) });
+  }));
+
+  router.post("/admin/orders/:code/note",requireAdmin,endpoint(async(req,res)=>{
+    const note=req.body?.note;
+    if(typeof note!=='string'||note.length>1000)throw new OrderError(400,'NOTE_INVALID','Ghi chú tối đa 1.000 ký tự.');
+    const saved=await pool.query("WITH changed AS (UPDATE cod_orders SET internal_note=$1 WHERE code=$2 RETURNING code) INSERT INTO shop_admin_events(actor,subject,event) SELECT $3,code,'note' FROM changed",[note.trim(),req.params.code,req.adminName]);
+    if(!saved.rowCount)throw new OrderError(404,'ORDER_NOT_FOUND','Không tìm thấy đơn hàng.');
+    res.json({data:{saved:true}});
+  }));
+  router.post("/admin/orders/:code/recipient",requireAdmin,endpoint(async(req,res)=>{
+    res.json({data:await orders.changeRecipient(req.params.code,req.body,req.adminName)});
   }));
 
   router.post("/admin/orders/:code/confirm", requireAdmin, endpoint(async (req, res) => {

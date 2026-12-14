@@ -6,7 +6,7 @@ module.exports = function accountController(accounts, fulfillment, readyCode) {
     current: req=>req.account,
     profile: req=>accounts.profile(req.account,req.body),
     password: req=>accounts.changePassword(req.account,req),
-    addresses: req=>accounts.addresses(req.account),
+    addresses: req=>accounts.addresses(req.account,req.query.recent === '1'),
     saveAddress: req=>accounts.address(req.account,req.body),
     removeAddress: req=>accounts.deleteAddress(req.account,req.body),
     history: req=>accounts.history(req.account),

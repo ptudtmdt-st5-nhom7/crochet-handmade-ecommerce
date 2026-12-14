@@ -48,7 +48,7 @@ function renderResult(data) {
     const details = node('dl',null,{class:'order-totals payment-details'});
     for (const [label,value] of [
         ['Mã đơn',data.code],['Số tiền giao dịch',formatMoney(data.amount)],
-        ['Phương thức',data.provider === 'demo' ? 'Thanh toán thử nghiệm' : 'VNPay Sandbox'],
+        ['Phương thức',data.provider === 'demo' ? 'Thanh toán trải nghiệm' : 'VNPay Sandbox'],
         ['Trạng thái đơn',labelFor(data.orderStatus)],
     ]) details.append(node('dt',label),node('dd',value));
     const actions = node('div',null,{class:'order-actions payment-actions'});

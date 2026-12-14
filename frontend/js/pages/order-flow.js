@@ -1,13 +1,13 @@
 import { withCartLock, shopperId } from '../utils/shopper.js';
 import { getCart, removePurchasedLines } from '../services/cart.js';
 import { formatPrice } from '../utils/product-utils.js';
-import { getPurchaseItem, purchasePricing, purchaseProductImage, usePurchaseCatalog } from '../services/purchase-catalog.js';
+import { getPurchaseVariant, getPurchaseItem, purchasePricing, purchaseProductImage, usePurchaseCatalog } from '../services/purchase-catalog.js';
 import { saleAmount } from '../services/promotion-price.js';
 import { isGiftPackaging } from '../services/gift-packaging.js';
-import { provinceChoices, streetAddress } from '../utils/delivery-address.js';
+import { provinceLabel, provinceChoices, streetAddress } from '../utils/delivery-address.js';
 import { readBuyNowItems } from '../services/buy-now.js';
 import { goToPayment } from '../api/order-api.js';
-import { formatOrderYarn, gramsPerYarnUnit, isMeasuredYarn, isYarn, maxYarnUnits,
+import { customerYarnQuantity, gramsPerYarnUnit, isMeasuredYarn, isYarn, maxYarnUnits,
     minMeasuredYarnGrams, minMeasuredYarnUnits, yarnRollGrams, yarnUnits } from '../utils/yarn.js';
 
 const find = selector => document.querySelector(selector);
@@ -54,47 +54,105 @@ async function api(path, body) {
     return payload.data;
 }
 
-function totals(element, data) {
+function totals(element, data, shippingHint) {
     const money = amount => Number.isFinite(amount) ? formatPrice(amount) : '—';
     element.replaceChildren();
     for (const [label, text] of [
         ['Tiền hàng', money(data.subtotal)],
         ...(data.productDiscount ? [['Khuyến mãi', '-' + formatPrice(data.productDiscount)]] : []),
         ...(data.voucherDiscount ? [['Voucher', '-' + formatPrice(data.voucherDiscount)]] : []),
-        ['Phí giao', money(data.shippingFee)],
+        ['Phí vận chuyển', money(data.shippingFee)],
         ...(data.redeliveryFee ? [['Phí giao lại', formatPrice(data.redeliveryFee)]] : []),
         ['Tổng thanh toán', money(data.total)],
     ]) {
         element.append(node('dt', label), node('dd', text));
+        if (shippingHint && label === 'Phí vận chuyển') {
+            const note = node('dd');
+            note.className = 'shipping-note';
+            note.append(shippingHint);
+            element.append(note);
+        }
     }
     element.hidden = false;
 }
 
-function fillOrder(element, order, onlineLabel = 'Thanh toán trực tuyến') {
+function receiptImage(item) {
+    const image = node('img');
+    image.alt = '';
+    image.className = 'receipt-thumb';
+    const product = item?.variantId && getPurchaseVariant(item.variantId);
+    const path = product && purchaseProductImage(product);
+    const fallback = './assets/images/brand/logo.png';
+    image.addEventListener('error', () => { image.src = fallback; }, {once:true});
+    image.src = path ? './' + path : fallback;
+    return image;
+}
+
+function receiptStatus(order, onlineLabel) {
+    const group = node('div');
+    group.className = 'receipt-status';
+    const fields = [
+        ['Trạng thái đơn', statuses[order.status], order.status === 'completed'],
+        ['Phương thức', order.paymentMethod === 'sandbox' ? onlineLabel : 'COD', null],
+        ['Thanh toán', paymentLabels[order.paymentStatus], order.paymentStatus === 'paid'],
+    ];
+    for (const [label, value, done] of fields) {
+        const column = node('div');
+        const text = node('strong', value || '—');
+        if (done !== null) text.className = done ? 'is-paid' : 'is-pending';
+        column.append(node('small', label), text);
+        group.append(column);
+    }
+    return group;
+}
+
+function receiptLine(name, variant, quantity, unitPrice, item, yarn = null) {
+    const row = node('li');
+    row.className = 'receipt-line';
+    const info = node('div');
+    info.append(node('strong', name));
+    if (variant) info.append(node('small', variant));
+    if (!yarn) info.append(node('small', quantity + ' × ' + formatPrice(unitPrice)));
+    if (item && document.body.dataset.orderPage === 'checkout') row.append(receiptImage(item));
+    row.append(info, node('strong', formatPrice(quantity * unitPrice)));
+    return row;
+}
+
+function receiptItems(order) {
     const list = node('ul');
-    list.className = 'order-data';
+    list.className = 'receipt-items';
     for (const item of order.singleItems ?? order.items) {
-        list.append(node('li', formatOrderYarn(item)
-            ?? `${item.productName} · ${item.variantName} × ${item.quantity} · ${formatPrice(item.unitPrice)} / món`));
+        const yarn = customerYarnQuantity(item);
+        const detail = yarn ?? item.variantName;
+        list.append(receiptLine(item.productName, detail, item.quantity, item.unitPrice, item, yarn));
     }
     for (const gift of order.giftSets ?? []) {
-        const row = node('li');
-        row.append(node('strong', `${gift.name} × ${gift.setQuantity} bộ · ${formatPrice(gift.unitPrice)}/bộ`));
+        const row = receiptLine(gift.name, 'Bộ quà', gift.setQuantity, gift.unitPrice, gift.items[0]);
         const parts = node('ul');
         for (const item of gift.items) {
-            parts.append(node('li', `${item.productName} · ${item.variantName} × ${item.quantity}/bộ · ${formatPrice(item.unitPrice)}/món`));
+            const detail = customerYarnQuantity(item) ??
+                item.variantName + ' × ' + item.quantity + ' · ' + formatPrice(item.unitPrice) + '/món';
+            const part = node('li', item.productName + ' · ' + detail + ' (mỗi bộ)');
+            if (document.body.dataset.orderPage === 'checkout') part.prepend(receiptImage(item));
+            parts.append(part);
         }
         row.append(parts);
-        if (!gift.hasPackaging) row.append(node('p', 'Gói cơ bản miễn phí cho từng bộ.'));
+        if (!gift.hasPackaging) row.append(node('small', 'Gói cơ bản miễn phí cho từng bộ.'));
         list.append(row);
     }
+    return list;
+}
+
+
+
+function fillOrder(element, order, onlineLabel = 'Thanh toán trực tuyến') {
+    const list = receiptItems(order);
     const prices = node('dl');
     prices.className = 'order-totals';
     totals(prices, order);
     element.replaceChildren(
         node('p', `Mã đơn ${order.code}`),
-        node('p', [statuses[order.status], order.paymentMethod === 'sandbox' ? onlineLabel : 'COD',
-            paymentLabels[order.paymentStatus]].filter(Boolean).join(' · ')),
+        receiptStatus(order, onlineLabel),
         list,
         prices,
     );
@@ -173,11 +231,11 @@ async function checkout() {
     const usingVnpay = payment?.provider === 'vnpay' && payment.enabled;
     const onlineOption = find('[data-online-payment]');
     onlineOption.disabled = !usingDemo && !usingVnpay;
-    onlineOption.textContent = usingDemo ? 'Thanh toán thử nghiệm (mô phỏng local)' : 'VNPay Sandbox';
+    onlineOption.textContent = usingDemo ? 'Thanh toán trải nghiệm' : 'VNPay Sandbox';
     onlineOption.hidden = onlineOption.disabled;
     const paymentNote = find('#payment-mode-note');
     paymentNote.hidden = false;
-    if (usingDemo) paymentNote.textContent = 'Mô phỏng trên máy cá nhân. Bạn có thể thử thành công, thất bại hoặc hủy mà không bị trừ tiền.';
+    if (usingDemo) paymentNote.textContent = 'Giao dịch thử, không trừ tiền. Bạn có thể chọn kết quả ở bước tiếp theo.';
     else if (usingVnpay) paymentNote.textContent = 'VNPay Sandbox dùng thẻ thử nghiệm. Không nhập thông tin thẻ thật.';
     else paymentNote.textContent = payment
         ? 'Hiện cửa hàng chỉ hỗ trợ thanh toán khi giao hàng.'
@@ -218,9 +276,13 @@ async function checkout() {
         syncWards();
         const area = areasById.get(areaSelect.value);
         shippingHint.hidden = !area;
-        shippingHint.textContent = area
-            ? `Phí giao tiêu chuẩn ${formatPrice(area.baseFee)}. Miễn phí từ ${formatPrice(300000)} tiền hàng sau giảm.`
-            : '';
+        shippingHint.replaceChildren();
+        if (area) {
+            shippingHint.append(
+                node('span', 'Giao tiêu chuẩn: ' + formatPrice(area.baseFee)),
+                node('span', 'Miễn phí từ ' + formatPrice(300000) + ' sau giảm giá'),
+            );
+        }
     };
     const updateAreas = () => {
         for (const option of areaSelect.options) {
@@ -230,7 +292,11 @@ async function checkout() {
             option.disabled = Boolean(option.value) && !canShip(savedAddresses.get(option.value)?.area);
         }
         if (areaSelect.selectedOptions[0]?.disabled) areaSelect.value = '';
-        if (saved.selectedOptions[0]?.disabled) saved.value = '';
+        if (saved.selectedOptions[0]?.disabled) {
+            saved.value = '';
+            useSavedAddress();
+            showSelection();
+        }
         updateShippingHint();
     };
     const addressFields = ['recipient', 'phone', 'areaId', 'address'];
@@ -261,23 +327,114 @@ async function checkout() {
     for (const address of addresses) {
         const area = areasById.get(address.area_id) ?? areas.find(item => item.province === address.province);
         const id = String(address.id);
-        const label = [address.recipient, address.address, address.province].filter(Boolean).join(' · ');
+        const label = [address.is_default && "Mặc định", address.recipient, address.address, provinceLabel(address.province)].filter(Boolean).join(' · ');
         savedAddresses.set(id, { address, area });
         const option = new Option(area ? label : label + ' · Chưa hỗ trợ', id);
         saved.append(option);
     }
-    const firstSaved = [...savedAddresses].find(([, entry]) => canShip(entry.area));
+    const card = find('[data-address-card]');
+    const picker = find('[data-saved-address]');
+    const details = find('[data-address-fields]');
+    const save = find('[data-save-address]');
+    const primary = find('[data-primary-address]');
+    function showSelection() {
+        const entry = savedAddresses.get(saved.value);
+        card.hidden = !entry;
+        details.hidden = Boolean(entry);
+        picker.hidden = Boolean(entry) || !savedAddresses.size;
+        save.checked = primary.checked = false;
+        primary.parentElement.hidden = true;
+        if (!entry) return;
+        const {address} = entry;
+        find('[data-address-name]').textContent = address.recipient + ' · ' + address.phone;
+        find('[data-address-default]').hidden = !address.is_default;
+        find('[data-address-line]').textContent = streetAddress(address) + ', ' + provinceLabel(address.province);
+    }
+    find('[data-change-address]').onclick = () => {
+        picker.hidden = !picker.hidden;
+        if (!picker.hidden) saved.focus();
+    };
+    save.onchange = () => {
+        primary.parentElement.hidden = !save.checked || !savedAddresses.size;
+        if (!save.checked) primary.checked = false;
+    };
+    const addressInput = form.elements.address;
+    const suggestions = find('[data-address-suggestions]');
+    const normalize = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('đ','d').trim();
+    const recent = await api('./api/order-flow/account/addresses?recent=1').catch(() => []);
+    const candidates = [];
+    const seen = new Set();
+    for (const address of [...addresses, ...recent]) {
+        const area = areasById.get(address.area_id) ?? areas.find(item => item.province === address.province);
+        if (!area) continue;
+        const street = streetAddress(address);
+        const label = street + ', ' + provinceLabel(area.province);
+        const key = normalize(label + address.recipient + address.phone);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        candidates.push({address, area, street, label});
+    }
+    function suggestAddress() {
+        const search = normalize(addressInput.value);
+        suggestions.replaceChildren();
+        for (const {address, area, street, label} of candidates) {
+            if (!canShip(area) || !normalize(label + ' ' + address.recipient).includes(search)) continue;
+            const option = node('button');
+            option.type = 'button';
+            option.textContent = label;
+            option.title = address.recipient + ' · ' + label;
+            option.addEventListener('mousedown', event => event.preventDefault());
+            option.onclick = () => {
+                form.elements.recipient.value = address.recipient;
+                form.elements.phone.value = address.phone;
+                areaSelect.value = area.id;
+                addressInput.value = street;
+                updateShippingHint();
+                matchWard();
+                save.checked = primary.checked = false;
+                primary.parentElement.hidden = true;
+                suggestions.hidden = true;
+                scheduleQuote();
+            };
+            suggestions.append(option);
+            if (suggestions.childElementCount === 5) break;
+        }
+        suggestions.hidden = !suggestions.childElementCount;
+    }
+    addressInput.addEventListener('focus',suggestAddress);
+    addressInput.addEventListener('click',suggestAddress);
+    addressInput.addEventListener('input',suggestAddress);
+    form.addEventListener('focusout',event => {
+        if (event.relatedTarget !== addressInput && !suggestions.contains(event.relatedTarget)) suggestions.hidden = true;
+    });
+    form.addEventListener('keydown',event => {
+        if (suggestions.hidden || !event.target.closest('.address-anchor')) return;
+        if (event.key === 'Escape') {
+            addressInput.focus();
+            suggestions.hidden = true;
+        } else if (['ArrowDown','ArrowUp'].includes(event.key)) {
+            event.preventDefault();
+            const next = event.key === 'ArrowDown'
+                ? (event.target === addressInput ? suggestions.firstElementChild : event.target.nextElementSibling)
+                : (event.target === addressInput ? suggestions.lastElementChild : event.target.previousElementSibling);
+            (next || addressInput).focus();
+        }
+    });
+    const firstSaved = [...savedAddresses].find(([, entry]) => entry.address.is_default && canShip(entry.area));
     if (firstSaved) {
         saved.value = firstSaved[0];
         useSavedAddress();
     }
+    showSelection();
     saved.addEventListener('change', () => {
         useSavedAddress();
+        if (!saved.value) {
+            form.elements.recipient.value = account.name;
+            form.elements.phone.value = account.phone ?? '';
+        }
+        showSelection();
         scheduleQuote();
     });
-    for (const key of addressFields) {
-        form.elements[key].addEventListener('input', () => { saved.value = ''; });
-    }
     updateAreas();
     areaSelect.addEventListener('change', updateShippingHint);
     const products = new Map(catalog.map(product => [product.id, product]));
@@ -372,7 +529,7 @@ async function checkout() {
         block.append(node('h3', product?.name ?? line.productId), label, quantityLabel);
         if (gramsInput) block.append(node('p', `Mua tối thiểu ${minMeasuredYarnGrams} g mỗi màu.`));
         find('[data-lines]').append(block);
-        controls.push({ select, quantity, gramsInput, variants, productId: line.productId });
+        controls.push({ select, quantity, gramsInput, diyId:line.diyId, variants, productId: line.productId });
     }
     form.hidden = false;
     let formVersion = 0;
@@ -383,7 +540,8 @@ async function checkout() {
     let submitting = false;
 
     function selection() {
-        const items = controls.map(({ select, quantity, gramsInput }) => ({
+        const items = controls.map(({ select, quantity, gramsInput, diyId }) => ({
+            ...(diyId?{diyId}:{}),
             variantId: select.value,
             quantity: gramsInput ? yarnUnits(Number(quantity.value)) : Number(quantity.value),
         }));
@@ -407,7 +565,7 @@ async function checkout() {
         const promise = api('./api/order-flow/cod/quote', input).then(data => {
             if (version !== formVersion) return null;
             currentQuote = { version, data };
-            totals(quoteArea, data);
+            totals(quoteArea, data, shippingHint);
             quoteStatus.textContent = '';
             button.disabled = submitting;
             return data;
@@ -440,7 +598,7 @@ async function checkout() {
             ...giftItems,
             ...input.items.map((item, index) => ({ ...item, productId: controls[index].productId })),
         ]) : {};
-        totals(quoteArea, estimate);
+        totals(quoteArea, estimate, shippingHint);
         quoteStatus.dataset.error = 'false';
         const ready = Boolean(input.areaId) && validItems && giftPriceKnown;
         button.disabled = true;
@@ -483,6 +641,10 @@ async function checkout() {
                 return;
             }
             const body = { ...fields, ...input, quoteVersion: quote.quoteVersion };
+            if (!saved.value && save.checked) {
+                body.saveAddress = true;
+                body.makePrimary = primary.checked;
+            }
             const key = JSON.stringify(body);
             if (attempt?.key !== key) attempt = { key, requestKey: crypto.randomUUID() };
             const order = await api('./api/order-flow/cod/orders', {

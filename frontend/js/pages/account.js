@@ -1,11 +1,66 @@
 import { action, api, createForm, field, find, formatMoney, formatTime, getFields, goToPayment, labelFor, node, notice } from '../api/order-api.js';
 import { switchShopper } from '../utils/shopper.js';
 import { readViewedProductIds, renderRecentlyViewed } from '../components/product-shelf.js';
-import { fetchPurchaseData } from '../services/purchase-catalog.js';
-import { productReviewUrl } from './product-reviews.js';
+import { fetchPurchaseData, purchaseProductImage } from '../services/purchase-catalog.js';
+function orderReviewButton(order,products){
+    const trigger=action('Đánh giá đơn hàng',()=>{
+        const dialog=node('dialog',null,{class:'order-feedback','aria-labelledby':'feedback-title'});
+        const top=node('header');
+        const close=action('×',()=>dialog.close());
+        close.setAttribute('aria-label','Đóng');
+        top.append(node('h2','Đánh giá đơn hàng',{id:'feedback-title'}),close);
+        dialog.append(top,node('small',order.code));
+        for(const product of products){
+            const card=node('section');
+            const label=node('div');
+            const image=purchaseProductImage(product);
+            if(image)label.append(node('img',null,{src:'./'+image,alt:''}));
+            label.append(node('strong',product.name));
+            card.append(label);
+            function showSaved(){
+                const stars=node('p','★'.repeat(product.rating)+'☆'.repeat(5-product.rating),{class:'stars'});
+                card.replaceChildren(label,stars,node('p',product.comment));
+                if(product.reply)card.append(node('p','Lenly phản hồi: '+product.reply));
+            }
+            if(product.reviewed)showSaved();
+            else{
+                const error=node('small',null,{role:'alert'});
+                const form=createForm(async f=>{
+                    const {rating,comment}=getFields(f);
+                    const path=product.grouped?'/account/orders/'+order.code+'/review-groups/'+encodeURIComponent(product.id)
+                        :'/products/'+encodeURIComponent(product.id)+'/reviews';
+                    try{
+                        await api(path,{orderCode:order.code,rating:Number(rating),comment:comment.trim()});
+                        Object.assign(product,{reviewed:true,rating:Number(rating),comment:comment.trim()});
+                        showSaved();
+                        card.append(node('small','Đã gửi đánh giá',{role:'status'}));
+                    }catch(e){error.textContent=e.message}
+                });
+                const stars=node('div',null,{class:'stars',role:'radiogroup','aria-label':'Chọn số sao'});
+                for(let i=1;i<=5;i++){
+                    const star=node('label');
+                    const radio=node('input',null,{type:'radio',name:'rating',value:i,required:'','aria-label':i+' sao'});
+                    radio.onchange=()=>Array.from(stars.children).forEach((s,n)=>s.classList.toggle('lit',n<i));
+                    star.append(radio,node('span','★'));stars.append(star);
+                }
+                form.append(stars,node('textarea',null,{name:'comment',required:'',maxlength:500,rows:3,'aria-label':'Nhận xét',
+                    placeholder:product.grouped?'Bạn thấy cả bộ thế nào?':'Chia sẻ cảm nhận của bạn…'}),error,action('Gửi đánh giá',null,true));
+                card.append(form);
+            }
+            dialog.append(card);
+        }
+        document.body.append(dialog);
+        dialog.onclose=()=>{dialog.remove();trigger.focus()};
+        dialog.showModal();
+    });
+    trigger.classList.add('order-feedback-open');
+    return trigger;
+}
+
+
 import { updateAccountShortcut } from '../components/account-shortcut.js';
-import { formatOrderYarn } from '../utils/yarn.js';
-import { provinceChoices, streetAddress } from '../utils/delivery-address.js';
+import { customerYarnQuantity } from '../utils/yarn.js';
+import { orderAddress, provinceLabel, provinceChoices, streetAddress } from '../utils/delivery-address.js';
 import { renderAuthCard } from './account-auth.js';
 
 const guestPanel = find('[data-account-guest]');
@@ -100,13 +155,41 @@ function renderPasswordForm() {
     find('[data-account-password]').replaceChildren(form);
 }
 
+let productCatalog;
+function loadCatalog() {
+    productCatalog ??= fetchPurchaseData('./api/products').catch(error => {
+        productCatalog = null;
+        throw error;
+    });
+    return productCatalog;
+}
+
 function renderOrderDetails(order) {
-    const list = node('ul', null, { class: 'order-data' });
+    const list = node('ul', null, { class: 'history-items' });
+    const thumbnails = [];
     for (const item of order.items) {
+        const row = node('li');
+        const image = node('img', null, { alt:'', width:56, height:56, loading:'lazy' });
+        const fallback = './assets/images/brand/logo.png';
+        image.src = fallback;
+        image.addEventListener('error', () => { image.src = fallback; }, {once:true});
+        thumbnails.push({image, variantId:item.variantId});
+        const info = node('div');
+        const yarn = customerYarnQuantity(item);
         const variant = item.variantName === 'Mặc định' ? '' : item.variantName;
-        const text = formatOrderYarn(item) ?? [item.productName, variant, '× ' + item.quantity].filter(Boolean).join(' · ');
-        list.append(node('li', text));
+        const detail = yarn ?? [variant, '× ' + item.quantity].filter(Boolean).join(' ');
+        info.append(node('strong', item.productName), node('small', detail));
+        row.append(image, info);
+        list.append(row);
     }
+    loadCatalog().then(products => {
+        const byVariant = new Map(products.flatMap(product =>
+            product.variants.map(variant => [variant.id, purchaseProductImage(product)])));
+        for (const {image, variantId} of thumbnails) {
+            const path = byVariant.get(variantId);
+            if (path) image.src = './' + path;
+        }
+    }).catch(() => {}); // Vẫn đọc được đơn cũ nếu danh mục tạm thời không tải được.
     const cell = node('td', null, { colspan: orderColumns.length, role: 'cell' });
     cell.append(list);
     if (order.status === 'awaiting_payment' && order.paymentMethod === 'sandbox' && Date.parse(order.expiresAt) > Date.now()) {
@@ -166,21 +249,13 @@ function renderOrderHistory(orders) {
         const reviewCell = node('td');
         const products = order.reviewProducts ?? [];
         if (products.length) {
-            const links = node('ul', null, { class: 'account-review-links' });
-            for (const product of products) {
-                const item = node('li');
-                item.append(node('a', (product.reviewed ? 'Xem đánh giá' : 'Viết đánh giá') + ' · ' + product.name, {
-                    href: productReviewUrl(product.id, order.code), class: 'detail-review-link',
-                }));
-                links.append(item);
-            }
-            reviewCell.append(links);
+            reviewCell.append(orderReviewButton(order,products));
         } else {
             reviewCell.textContent = ['pending', 'confirmed', 'preparing', 'shipping', 'awaiting_payment', 'delivery_failed']
                 .includes(order.status) ? 'Sau khi giao hàng' : '—';
         }
         const cells = [codeCell, node('td', formatTime(order.createdAt)),
-            node('td', order.deliveryAddress || '—'), node('td', formatMoney(order.total)),
+            node('td', orderAddress(order.deliveryAddress)), node('td', formatMoney(order.total)),
             node('td', order.status === 'completed' ? 'Đã giao' : labelFor(order.status)),
             node('td', labelFor(order.paymentStatus)), reviewCell];
         for (const [index, [key, label]] of orderColumns.entries()) {
@@ -203,7 +278,7 @@ async function reload() {
     const current = await api('/account').catch(error=>{ if (error.status !== 401) throw error; return null; });
     if (version !== loadVersion) return;
     updateAccountShortcut(current);
-    find('[data-account-admin]').hidden = current?.role !== 'admin';
+    find('[data-account-admin]').hidden = current?.role !== 'admin' && !current?.staffRole;
     find('[data-account-title]').hidden = !current;
     guestPanel.hidden = Boolean(current);
     document.body.classList.toggle('lenly-page', Boolean(current));
@@ -221,7 +296,7 @@ async function reload() {
     }
     guestPanel.replaceChildren();
     if (readViewedProductIds().length) {
-        fetchPurchaseData('./api/products').then(catalog => {
+        loadCatalog().then(catalog => {
             if (version === loadVersion) renderRecentlyViewed(catalog);
         }).catch(() => {});
     }
@@ -243,29 +318,50 @@ async function reload() {
         api('/account/addresses'),api('/shipping-areas?method=sandbox&level=province'),api('/account/orders'),
     ]);
     if (version !== loadVersion) return;
-    const addressForm = createForm(async form => {
-        await api('/account/addresses',getFields(form));
-        await reload();
-    });
-    field(addressForm,'Họ và tên','recipient',{ value:current.name,required:'',maxlength:100,autocomplete:'name' });
-    field(addressForm,'Số điện thoại','phone',{ type:'tel',value:current.phone,required:'',maxlength:24,autocomplete:'tel' });
-    field(addressForm,'Tỉnh/Thành phố','areaId',{ choices:provinceChoices(areas),required:'',autocomplete:'address-level1' });
-    field(addressForm,'Địa chỉ','address',{ required:'',minlength:5,maxlength:250,autocomplete:'street-address',
-        placeholder:'Số nhà, tên đường và thông tin chỉ đường' });
-    addressForm.append(action('Thêm địa chỉ',null,true));
-    const addAddress = node('details', null, { class: 'account-order' });
-    addAddress.append(node('summary', 'Thêm địa chỉ'), addressForm);
-    addressPanel.replaceChildren(addAddress);
-    find('[data-address-tab]').textContent = `Sổ địa chỉ (${addresses.length})`;
+    function addressEditor(address) {
+        const form = createForm(async element => {
+            const fields = getFields(element);
+            await api('/account/addresses', {
+                ...fields, id: address?.id, makePrimary: fields.makePrimary === 'on',
+            });
+            await reload();
+        });
+        field(form,'Họ và tên','recipient',{ value:address?.recipient ?? current.name,required:'',maxlength:100 });
+        field(form,'Số điện thoại','phone',{ type:'tel',value:address?.phone ?? current.phone,required:'',maxlength:24 });
+        const area = areas.find(item => item.id === address?.area_id) ??
+            areas.find(item => item.province === address?.province);
+        field(form,'Tỉnh/Thành phố','areaId',{ choices:provinceChoices(areas),required:'',value:area?.id });
+        field(form,'Địa chỉ','address',{ required:'',minlength:5,maxlength:250,
+            value:address ? streetAddress(address) : '', placeholder:'Số nhà, tên đường, phường/xã' });
+        if (addresses.length && !address?.is_default) {
+            field(form,'Đặt làm địa chỉ mặc định','makePrimary',{type:'checkbox'}).parentElement.className='address-check';
+        }
+        form.append(action(address ? 'Lưu thay đổi' : 'Thêm địa chỉ',null,true));
+        const editor = node('details', null, {class:'account-order'});
+        editor.append(node('summary',address ? 'Chỉnh sửa' : 'Thêm địa chỉ'),form);
+        return editor;
+    }
+    addressPanel.replaceChildren();
+    find('[data-address-tab]').textContent = 'Sổ địa chỉ (' + addresses.length + ')';
     for (const address of addresses) {
-        const box = node('div',null,{ class:'order-line' });
-        box.append(node('p',[address.recipient,address.phone,streetAddress(address),address.province].filter(Boolean).join(' · ')),
-            action('Xóa địa chỉ',async ()=>{
-                await api('/account/addresses/remove',{ id:address.id });
-                await reload();
-            }));
+        const box = node('div',null,{class:'book-card'});
+        box.append(node('strong',address.recipient + ' · ' + address.phone));
+        if (address.is_default) box.append(node('span','Mặc định',{class:'address-badge'}));
+        box.append(node('p',streetAddress(address) + ', ' + provinceLabel(address.province)));
+        const buttons = node('div',null,{class:'book-buttons'});
+        if (!address.is_default) buttons.append(action('Đặt làm mặc định',async()=>{
+            await api('/account/addresses',{id:address.id,defaultOnly:true});
+            await reload();
+        }));
+        buttons.append(action('Xóa địa chỉ',async()=>{
+            if (!confirm('Xóa địa chỉ này khỏi sổ? Các đơn đã đặt vẫn giữ địa chỉ cũ.')) return;
+            await api('/account/addresses/remove',{id:address.id});
+            await reload();
+        }));
+        box.append(buttons,addressEditor(address));
         addressPanel.append(box);
     }
+    addressPanel.append(addressEditor());
     historyOwner = current.id;
     renderOrderHistory(orders);
     showAccountPanel();

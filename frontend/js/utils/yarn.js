@@ -35,3 +35,12 @@ export function formatOrderYarn(item) {
   return [`${item.productName} · ${item.quantity * gramsPerYarnUnit} g`, contents]
     .filter(Boolean).join(' · ');
 }
+
+// Một dòng len cân là tổng khối lượng theo màu, không phải số cuộn.
+export function customerYarnQuantity(item) {
+  const roll = yarnRollGrams(item.variantId);
+  if (roll) return 'Cuộn ' + roll + ' g × ' + item.quantity;
+  if (!item.variantName?.startsWith('Phần 5 g')) return null;
+  const extra = item.variantName.slice('Phần 5 g'.length).replace(/^ · /, '');
+  return [item.quantity * gramsPerYarnUnit + ' g × 1', extra].filter(Boolean).join(' · ');
+}

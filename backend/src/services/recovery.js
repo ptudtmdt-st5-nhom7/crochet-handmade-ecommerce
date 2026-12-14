@@ -22,40 +22,41 @@ function createRecovery(pool, requirePassword, hashForStorage) {
     limit(req.ip);
     const email = emailValue(req.body?.email);
     if (!email) throw new OrderError(400, 'EMAIL_INVALID', 'Hãy nhập địa chỉ email hợp lệ.');
+    const { rows: [account] } = await pool.query(
+      "SELECT id,email,password_hash FROM shop_accounts WHERE email=$1 AND active AND role='customer'", [email]);
+    if (!account) throw new OrderError(400,'EMAIL_NOT_REGISTERED','Email này chưa được đăng ký hoặc tài khoản chưa hoạt động. Vui lòng kiểm tra lại email.');
     const sender = process.env.LENLY_OTP_GMAIL;
     const transport = process.env.LENLY_BREVO_API_KEY
       ? require('./otp-https').brevoTransport(process.env)
       : sender
       ? require('nodemailer').createTransport({
-          host: 'smtp.gmail.com', port: 465, secure: true, connectionTimeout: 10000,
+          host: 'smtp.gmail.com', port: 465, secure: true, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
           auth: {user: sender, pass: process.env.LENLY_OTP_APP_PASSWORD}
         })
       : smtpTransport();
     if (!transport) throw new OrderError(503, 'MAIL_UNAVAILABLE', 'Chưa cấu hình gửi email. Vui lòng liên hệ Lenly.');
-    const { rows: [account] } = await pool.query(
-      "SELECT id,email,password_hash FROM shop_accounts WHERE email=$1 AND active AND role='customer'", [email]);
-    const accepted = { accepted: true };
-    if (!account) return accepted;
     const code = String(randomInt(1000000)).padStart(6,'0');
     const hash = digest(account, code);
     const result = await pool.query(
       "INSERT INTO shop_password_resets(account_id,digest) VALUES($1,$2) " +
       "ON CONFLICT(account_id) DO UPDATE SET digest=$2, attempts=0, requested_at=now() " +
       "WHERE shop_password_resets.requested_at <= now() - interval '60 seconds'", [account.id,hash]);
-    // Cùng phản hồi cho email lạ, yêu cầu gửi lại quá sớm và tài khoản hợp lệ.
-    if (result.rowCount) {
-      transport.sendMail({
+    if (!result.rowCount) throw new OrderError(429,'OTP_COOLDOWN','Mã vừa được yêu cầu. Vui lòng chờ 60 giây trước khi gửi lại.');
+    try {
+      const sent = await transport.sendMail({
         from: sender || process.env.M3_SMTP_FROM, to: {address: account.email},
         subject: 'Lenly Crochet | Mã đặt lại mật khẩu',
         text: 'Mã OTP Lenly của bạn là ' + code + '. Mã dùng một lần và hết hạn sau 5 phút. ' +
           'Không chia sẻ mã này. Nếu bạn không yêu cầu, hãy bỏ qua thư.'
-      }).catch(async () => {
-        console.error('Lenly: không gửi được thư khôi phục.');
-        await pool.query('DELETE FROM shop_password_resets WHERE account_id=$1 AND digest=$2',
-          [account.id, hash]).catch(() => {});
       });
+      if (sent?.rejected?.length) throw Error('Recipient rejected');
+      return { accepted:true };
+    } catch (error) {
+      console.error('Lenly OTP:',error.code || 'SEND_FAILED',error.responseCode || '');
+      await pool.query('DELETE FROM shop_password_resets WHERE account_id=$1 AND digest=$2',
+        [account.id, hash]).catch(() => {});
+      throw new OrderError(503,'MAIL_UNAVAILABLE','Không gửi được mã OTP. Vui lòng thử lại sau.');
     }
-    return accepted;
   }
 
   async function reset(req) {

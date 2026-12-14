@@ -173,3 +173,9 @@ body.lenly-page { background:#fdfaf7; font-family:"Segoe UI",Arial,sans-serif; }
   .page-reviews .review-product img:not([hidden]) { width:160px; }
   .page-reviews.lenly-page main > h1 { padding:20px 20px 150px; background-position:center bottom; background-size:100% 135px; }
 }
+
+.lenly-page .history-items { padding:0; margin:0; list-style:none; }
+.lenly-page .history-items li { display:flex; align-items:center; gap:14px; padding:10px 0; }
+.lenly-page .history-items li + li { border-top:1px solid #eedde1; }
+.lenly-page .history-items img { flex:none; width:56px; height:56px; object-fit:cover; border-radius:10px; background:white; }
+.lenly-page .history-items small { display:block; margin-top:3px; font-size:13px; color:#715762; }

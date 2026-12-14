@@ -7,36 +7,105 @@
   <meta name="theme-color" content="#35252e">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../assets/icons/favicon.svg">
-  <link rel="stylesheet" href="../css/base/style.css">
-  <link rel="stylesheet" href="../css/pages/order-flow.css">
   <link rel="stylesheet" href="../css/pages/admin.css">
 </head>
-<body class="admin-body">
-  <a class="skip-link" href="#main">Đến nội dung chính</a>
-  <header class="admin-header">
-    <div class="container admin-header-inner">
-      <a href="admin.html" class="admin-brand">
-        <img src="../assets/icons/favicon.svg" alt="" width="36" height="36">
-        <span><strong>LENLY</strong><small>STUDIO · QUẢN TRỊ</small></span>
-      </a>
-      <div class="admin-header-actions">
-        <span class="admin-header-caption">Bảng điều khiển · Lenly Crochet</span>
-        <a href="../index.html" class="admin-store-link">Xem cửa hàng <span aria-hidden="true">↗</span></a>
-        <button type="button" class="admin-signout" data-admin-signout hidden>Đăng xuất</button>
+<body>
+  <div data-message id="toast" role="status"></div>
+  <div data-admin-login class="login-panel card" hidden></div>
+  <div id="app" data-admin-layout hidden>
+    <div id="veil"></div>
+    <aside>
+      <div class="brand"><svg viewBox="0 0 50 50" fill="none" stroke="#9e3655" stroke-width="2.4" stroke-linecap="round"><circle cx="22" cy="24" r="17"/><path d="M6 20Q21 17 31 38M9 14Q29 15 35 34M14 10Q30 11 38 29M6 27Q14 21 21 25M9 34Q15 26 25 29M14 39Q18 32 28 33M19 39Q25 36 30 37M24 8Q25 13 21 17M31 10L28 17M36 15L33 21M29 40Q35 36 40 40T49 39"/></svg><div>Lenly<span>STUDIO</span></div></div>
+      <nav data-admin-sections id="admin-menu"></nav>
+      <div class="user">
+        <div class="avatar" data-initial>C</div>
+        <div><b data-name></b><small data-level></small></div>
+        <button data-admin-signout title="Đăng xuất" hidden><svg class="i" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m16 17 5-5-5-5" />
+  <path d="M21 12H9" />
+  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+</svg>
+</button>
       </div>
-    </div>
-  </header>
-  <main id="main" class="container admin-page">
-    <div class="admin-welcome"><div><p class="admin-eyebrow">LENLY CROCHET · ADMINISTRATION</p><h1>Không gian quản trị</h1><p>Quản lý hoạt động kinh doanh, hàng hóa, đơn hàng và trải nghiệm khách hàng trên Lenly Crochet.</p></div><span class="admin-welcome-mark" aria-hidden="true">L</span></div>
-    <p data-message role="status" class="order-message"></p>
-    <section data-admin-login class="order-panel admin-login" hidden></section>
-    <div data-admin-layout class="admin-layout" hidden>
-      <button type="button" class="admin-menu-toggle" data-admin-menu-toggle aria-expanded="false"
-              aria-controls="admin-menu">Mục quản lý</button>
-      <nav id="admin-menu" data-admin-sections class="admin-menu" aria-label="Khu vực quản lý"></nav>
-      <section data-admin-work class="admin-content" aria-labelledby="admin-section-title"></section>
-    </div>
-  </main>
+    </aside>
+    <main>
+      <header>
+        <button data-admin-menu-toggle aria-controls="admin-menu" aria-expanded="false" title="Thu gọn menu"><svg class="i" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" />
+</svg>
+</button>
+        <button class="search" data-search><svg class="i" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</svg>
+Tìm kiếm nhanh… <kbd>Ctrl K</kbd></button>
+        <span class="right"></span>
+        <button class="store" data-store><svg class="i" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 3h6v6" />
+  <path d="M10 14 21 3" />
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+</svg>
+Xem cửa hàng</button>
+        <button class="bell" data-alerts hidden><svg class="i" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+</svg>
+</button>
+        <button class="avatar" data-profile data-initial title="Tài khoản">C</button>
+      </header>
+      <section data-admin-work aria-labelledby="admin-section-title"></section>
+    </main>
+  </div>
   <script type="module" src="../js/pages/admin.js"></script>
-</body>
-</html>
+</body></html>

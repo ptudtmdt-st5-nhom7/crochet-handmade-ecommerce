@@ -1622,3 +1622,59 @@ Theo yêu cầu dọn file trùng và kiểm thử trước khi push, gom tài l
 - Codex tái hiện bộ đếm nhảy từ 6 lên 9 khi mua len cân. Giữ đơn vị khi lưu giỏ, kiểm tra giỏ cũ, cuộn, phụ liệu và mua một phần.
 
 Đối chiếu với main ngày 15/12/2026, Codex khôi phục Mẫu bộ quà trong giao diện quản trị theo commit 0b6978b và thêm kiểm thử phân quyền, tạo và sửa mẫu.
+
+
+### 15/12/2026 · Codex · F09
+- Yêu cầu: chuyển ghi chú phí vận chuyển và trình bày phiếu đặt hàng thành công theo từng món.
+- Kết quả: sửa giao diện checkout, tách dòng hàng lẻ và bộ quà, giữ nguyên tổng từ máy chủ. Chờ nhóm duyệt giao diện.
+
+### 15/12/2026 · Codex · F02 và F09
+- Yêu cầu: lưu địa chỉ theo tài khoản và tự chọn địa chỉ mặc định tại checkout.
+- Kết quả: thêm migration 011, sổ địa chỉ, thẻ giao hàng và kiểm thử tách tài khoản. Chờ nhóm kiểm tra.
+- Gợi ý địa chỉ từ sổ và lịch sử mua của chính tài khoản ở trang đặt hàng.
+
+### 15/12/2026 · Codex · Danh sách và chi tiết sản phẩm
+- Thu gọn thẻ đã xem, bỏ nút đặt làm theo mẫu trên trang chi tiết. Giữ mục chọn mẫu trên trang Đặt làm. Chờ nhóm kiểm tra.
+
+- 15/12/2026 · Codex · Đồng bộ tiền tố Tỉnh và TP. tại lịch sử đơn, sổ địa chỉ và checkout theo phản hồi của nhóm. Chỉ thay đổi cách hiển thị.
+- 15/12/2026 · Codex · Dùng chung kích thước thẻ gợi ý và đã xem ở chi tiết sản phẩm, giữ giới hạn 190px ở danh sách.
+
+- 15/12/2026 · Codex · Hiệu ứng sản phẩm đã xem, gợi ý nổi tại ô địa chỉ, ảnh từng món và trạng thái riêng trong xác nhận đặt hàng.
+
+- 15/12/2026 · Codex · Tách hai dòng ghi chú vận chuyển và hiển thị ảnh theo biến thể trong chi tiết lịch sử đơn hàng.
+
+- 15/12/2026 · Codex · Hiển thị len cân theo tổng gram của một dòng, giữ số cuộn thực tế ở lịch sử và xác nhận đơn.
+
+## 2026-12-15 — Lenly Studio local
+Codex hỗ trợ migration 012, phân quyền nhân viên, thống kê theo tài khoản và kiểm thử trên PostgreSQL riêng. Chưa triển khai lên máy chủ.
+Yêu cầu chính của nhóm là tích hợp Lenly Studio trên main local và đối chiếu dữ liệu khách hàng với quản trị. Codex đã nối báo cáo, kho, đơn hàng, đánh giá và phân quyền với PostgreSQL qua API, thêm migration 013–014. Đã thử luồng mua hàng và phân quyền bằng ba phiên Chrome trên database riêng. Thanh toán dùng môi trường thử. Chờ nhóm duyệt giao diện và quy tắc báo cáo.
+
+### 2026-12-15 — Codex / Lenly Studio
+- Yêu cầu đồng bộ giao diện quản trị trên main local theo Lenly-Studio.html. Áp dụng bố cục, biểu tượng, bảng, dashboard, chi tiết đơn và màn hình phân quyền với API và PostgreSQL hiện có. Không đưa số liệu mẫu vào báo cáo.
+- Kiểm tra 31/31 bài test, so ảnh Chrome với mẫu, đối chiếu PostgreSQL và thử luồng mua hàng, xử lý đơn, tồn kho, cấp và thu hồi quyền trên CSDL tạm. Chưa push hay deploy.
+
+- 15/12/2026 — Codex. Chế độ trình bày tại 3010 qua npm run presentation, ghép lịch sử mẫu chỉ đọc bằng bảng tạm PostgreSQL. Có chọn xem riêng dữ liệu thật. Đã so sánh hai chế độ trên Chrome.
+
+- 15/12/2026 — Codex. Đồng bộ chi tiết đơn, lịch sử, ảnh đại diện và đơn vị kho với bản duyệt. Thêm lọc danh mục, giá, đơn vị, nguồn đơn, số sao, nhóm chi và tháng. Kiểm tra trên Chrome local.
+
+- 15/12/2026 — Codex. Hoàn thiện báo cáo, cài đặt, định mức, thu chi, ghi chú đơn, ảnh sản phẩm, phí theo tỉnh và khách hàng. Migrations 015–017. Kiểm tra npm test, Chrome và PostgreSQL tạm. Không triển khai từ xa.
+
+- 15/12/2026 — Codex. Đồng bộ công cụ, yêu cầu đặt làm, voucher, lọc dòng tiền và phân quyền mẫu trên localhost.
+
+- 15/12/2026 — Codex. Dashboard tách doanh thu chờ giá vốn, hiển thị lãi tạm tính và nhập giá vốn trực tiếp.
+
+- 15/12/2026 — Codex. Dùng chung bộ chọn ngày thả xuống cho Đơn hàng và Sản phẩm.
+
+- 15/12/2026 — Codex. Bổ sung mẫu hoàn tiền, khuyến mãi, định mức và hiển thị phí giao các tỉnh.
+
+- 15/12/2026 — Codex. Tự kiểm tra số liệu Dashboard, phân tách doanh thu thật, đồng bộ báo cáo lãi tạm tính và căn bước giao hàng.
+
+- 15/12/2026 — Codex. Báo cáo theo ngày hoàn thành, giá vốn tự tính theo định mức, dự phòng 44% riêng máy trình bày và ưu tiên giá vốn chốt.
+
+- 15/12/2026 — Codex. Định mức theo công thức DIY, loại bỏ tỷ lệ cố định, cập nhật quản trị sau giao dịch và tách kỳ đặt/giao.
+
+- 15/12/2026 — Codex. Bỏ khung, đổi màu liên kết quên mật khẩu, quay lại và gửi lại OTP.
+
+- 15/12/2026 — Codex. Kiểm tra tài khoản, chờ SMTP, báo lỗi ngay tại form và kiểm thử quên mật khẩu.
+
+- 15/12/2026 — Codex. Đánh giá từ một nút trong lịch sử đơn, lưu bộ DIY và quà riêng, giữ sản phẩm lẻ và phản hồi admin.

@@ -5,7 +5,7 @@ const eligibleOrder = `
     AND (o.account_id = $2 OR (o.account_id IS NULL AND o.code = $3))
     AND ($4::text IS NULL OR o.code = $4)
     AND EXISTS (
-      SELECT 1 FROM cod_order_items i
+      SELECT 1 FROM review_single_items i
       JOIN product_variants v ON v.id = i.variant_id
       WHERE i.order_id = o.id AND v.product_id = $1
     )

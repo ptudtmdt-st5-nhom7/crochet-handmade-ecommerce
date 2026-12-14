@@ -71,6 +71,11 @@ function addStoreRoutes(router, pool, accounts, requireAdmin, endpoint) {
   router.post("/payments/demo",response(req=>payments.demo(req.body)));
   router.get("/payments/vnpay/ipn",endpoint(async (req,res)=>res.json(await payments.ipn(req.query))));
 
+  router.post("/admin/custom/new",requireAdmin,response(async req=>{
+    const {rows:[account]}=await pool.query("SELECT id,email FROM shop_accounts WHERE active AND email=lower($1) AND role='customer'",[String(req.body.email||'').trim()]);
+    if(!account)throw new OrderError(400,'ACCOUNT_REQUIRED','Cần email của tài khoản khách hàng đang hoạt động.');
+    return custom.create(account,{...req.body,kind:'F13',images:[]},req.adminName);
+  },201));
   router.get("/admin/custom",requireAdmin,response(()=>custom.list()));
   router.get("/admin/custom/:id",requireAdmin,response(req=>custom.detail(req.params.id)));
   router.get("/admin/custom/:id/images/:imageId",requireAdmin,attachment(true));

@@ -178,7 +178,7 @@ export function initializeDiyPurchase(finishedProduct, initialMode = 'finished')
     form.addEventListener('submit', async event => {
         event.preventDefault();
         const items = selectedRows().map(({ item, variantId, purchaseQuantity }) => ({
-            productId: item.productId, variantId, quantity: purchaseQuantity,
+            productId: item.productId, variantId, quantity: purchaseQuantity, diyId: finishedProduct.id,
         }));
         if (event.submitter?.hasAttribute('data-diy-buy-now')) {
             if (items.length) location.assign(buyNowUrl(items));

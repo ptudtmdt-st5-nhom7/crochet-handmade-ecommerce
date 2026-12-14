@@ -44,6 +44,11 @@ function reviewItem(review, publicReview = false) {
     item.append(stars, node('strong', publicReview ? `${review.rating}/5 · Khách đã mua` : `${review.rating}/5`),
         node('time', dateFormat.format(new Date(review.createdAt)), { datetime: review.createdAt }),
         node('p', review.comment));
+    if (review.reply) {
+        const response=node('blockquote');
+        response.append(node('strong','Lenly phản hồi'),node('p',review.reply));
+        item.append(response);
+    }
     return item;
 }
 

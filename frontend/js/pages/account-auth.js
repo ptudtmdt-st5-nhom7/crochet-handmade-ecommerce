@@ -42,10 +42,23 @@ function renderRecovery(container, back, initialEmail) {
     cancel.className = 'detail-review-link';
     const request = createForm(async instance => {
         const email = getFields(instance).email.trim();
-        await api('/account/forgot-password', { email });
+        feedback.hidden=true;
+        input.removeAttribute('aria-invalid');
+        try {
+            await api('/account/forgot-password', { email });
+        } catch (error) {
+            if (!instance.isConnected) return;
+            feedback.textContent=error.message;
+            feedback.hidden=false;
+            if (error.status===400) {
+                input.setAttribute('aria-invalid','true');
+                input.focus();
+            }
+            return;
+        }
         if (!instance.isConnected) return;
         heading.textContent = 'Đặt lại mật khẩu';
-        hint.textContent = 'Nếu email ' + email + ' thuộc tài khoản khách hàng, bạn sẽ nhận được mã 6 chữ số có hiệu lực 5 phút. Hãy kiểm tra cả thư rác.';
+        hint.textContent = 'Đã gửi mã OTP 6 chữ số đến ' + email + '. Mã có hiệu lực 5 phút. Hãy kiểm tra cả thư rác.';
         const reset = createForm(async form => {
             const { code, newPassword, repeatPassword } = getFields(form);
             if (newPassword !== repeatPassword) throw new Error('Hai lần nhập mật khẩu mới chưa khớp.');
@@ -59,7 +72,7 @@ function renderRecovery(container, back, initialEmail) {
         reset.append(action('Đặt lại mật khẩu',null,true));
         const resend = action('Gửi lại mã',async () => {
             await api('/account/forgot-password',{email});
-            notice('Đã tiếp nhận yêu cầu gửi lại mã.');
+            notice('Đã gửi lại mã OTP.');
             startTimer();
         });
         resend.className = 'detail-review-link';
@@ -79,7 +92,12 @@ function renderRecovery(container, back, initialEmail) {
         otp.focus();
     });
     const input = field(request,'Email đăng ký','email',{type:'email',value:initialEmail,autocomplete:'email',required:'',maxlength:254});
-    request.append(action('Gửi mã OTP',null,true));
+    const feedback=node('small',null,{role:'alert',id:'recovery-error'});
+    feedback.style.color='#ae1948';
+    feedback.hidden=true;
+    input.setAttribute('aria-describedby','recovery-error');
+    input.oninput=()=>{feedback.hidden=true;input.removeAttribute('aria-invalid')};
+    request.append(feedback,action('Gửi mã OTP',null,true));
     container.replaceChildren(heading,hint,request,cancel);
     input.focus();
 }

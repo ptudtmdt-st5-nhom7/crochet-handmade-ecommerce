@@ -1,3 +1,4 @@
+const { saveAddress } = require('./address-book');
 const { checkReservedStock } = require('./inventory');
 const { transaction, orderItems } = require('../repositories/order.repository');
 const { createHash, randomBytes } = require("node:crypto");
@@ -12,7 +13,7 @@ const yarnRollIdPattern = /-ROLL-(10|20|50|100)$/;
 const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const orderDatePattern = /^[1-9]\d{3}-\d{2}-\d{2}$/;
 const readyShippingRateJoin = `JOIN shop_shipping_rates rate
-  ON rate.region = CASE WHEN area.zone IN ('inner', 'outer') THEN 'hcm' ELSE 'other' END`;
+  ON rate.region = CASE WHEN area.zone IN ('inner', 'outer') THEN 'hcm' ELSE 'other' END LEFT JOIN studio_area_rates special ON special.area_id=area.id`;
 
 function orderFilterDate(value) {
   if (value === undefined || value === "") return null;
@@ -52,7 +53,7 @@ function publicOrder(row, items) {
 async function quote(db, cart) {
   const { areaId, items, gifts } = cart;
   const { rows: [area] } = await db.query(`
-    SELECT area.id, area.province, area.district, area.ward, area.zone, rate.fee
+    SELECT area.id, area.province, area.district, area.ward, area.zone, coalesce(special.fee,rate.fee) AS fee
     FROM cod_shipping_areas area
     ${readyShippingRateJoin}
     WHERE area.id = $1 AND area.is_active AND ($2 = 'sandbox' OR area.cod_enabled)
@@ -138,7 +139,7 @@ function createOrdersService(pool) {
   return {
     async shippingAreas(online = false, byProvince = false) {
       const result = await pool.query(`
-        SELECT area.id, area.province, area.district, area.ward, area.zone, rate.fee, area.cod_enabled AS "codEnabled"
+        SELECT area.id, area.province, area.district, area.ward, area.zone, coalesce(special.fee,rate.fee) AS fee, area.cod_enabled AS "codEnabled"
         FROM cod_shipping_areas area
         ${readyShippingRateJoin}
         WHERE area.is_active AND ($1 OR area.cod_enabled) AND ((area.id ~ '^province-[0-9]{2}$') = $2)
@@ -161,7 +162,8 @@ function createOrdersService(pool) {
         throw new OrderError(400, "INVALID_CHECKOUT", "Vui lòng xem lại đơn trước khi đặt.");
       }
       const requestKey = body.requestKey.toLowerCase();
-      const requestHash = digest({ input, contact, quoteVersion: body.quoteVersion, ...(account ? { account: account.id } : {}) });
+      const kits=body.items.filter(item=>item.diyId).map(({diyId,variantId,quantity})=>({diyId,variantId,quantity}));
+      const requestHash = digest({ input, ...(kits.length?{kits}:{}), contact, quoteVersion: body.quoteVersion, ...(account ? { account: account.id } : {}) });
       return transaction(pool, async db => {
         // Cùng một lần đặt chỉ được tạo một đơn, kể cả khi gửi lại sau mất kết nối.
         await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [requestKey]);
@@ -199,6 +201,7 @@ function createOrdersService(pool) {
           summary.subtotal, summary.shippingFee, JSON.stringify(summary.giftSets ?? []), account?.id ?? null,
           summary.paymentMethod, summary.productDiscount, summary.voucherDiscount, summary.voucherCode,
         ]);
+        await require('./review-groups').saveReviewGroups(db,order.id,kits,summary.giftSets);
         for (const item of summary.items) {
           await db.query(`
             INSERT INTO cod_order_items (order_id, variant_id, product_name, variant_name, quantity, unit_price)
@@ -209,6 +212,11 @@ function createOrdersService(pool) {
           order.id, account ? "customer:" + account.id : "guest",
         ]);
         await db.query("INSERT INTO cod_pending_emails (order_id, recipient_email) VALUES ($1, $2)", [order.id, order.email]);
+        if (account && body.saveAddress === true) {
+          await saveAddress(db, account.id, {
+            ...contact, areaId:input.areaId, makePrimary:body.makePrimary === true,
+          });
+        }
         return publicOrder(order, summary.items);
       });
     },
@@ -267,9 +275,9 @@ function createOrdersService(pool) {
       const status = cleanText(filters.status);
       const code = cleanText(filters.q).toUpperCase();
       const result = await pool.query(`
-        SELECT code, recipient, total, "createdAt", "confirmedAt", status, "needsReminder"
+        SELECT code, recipient, payment_method AS "paymentMethod", total, "createdAt", "confirmedAt", status, "needsReminder"
         FROM (
-          SELECT id, code, recipient,
+          SELECT id, code, recipient, payment_method,
             subtotal + shipping_fee - product_discount - voucher_discount + redelivery_fee AS total,
             created_at AS "createdAt", confirmed_at AS "confirmedAt",
             CASE WHEN status = 'pending' AND expires_at <= now() THEN 'expired' ELSE status END AS status,
@@ -285,6 +293,18 @@ function createOrdersService(pool) {
       return result.rows;
     },
 
+    async changeRecipient(code,body,actor) {
+      return transaction(pool,async db=>{
+        const {rows:[order]}=await db.query("SELECT id,email FROM cod_orders WHERE code=$1 AND status IN ('pending','confirmed','preparing') AND (status<>'pending' OR expires_at>now()) FOR UPDATE",[code]);
+        if(!order)throw new OrderError(409,"ORDER_LOCKED","Đơn đã chuyển trạng thái, không thể sửa người nhận.");
+        const {recipient,phone,address}=contactDetails({...body,email:order.email});
+        if(body.note!==undefined&&(typeof body.note!=='string'||body.note.length>1000))throw new OrderError(400,'NOTE_INVALID','Ghi chú tối đa 1.000 ký tự.');
+        await db.query("UPDATE cod_orders SET recipient=$2,phone=$3,address=$4,internal_note=coalesce($5,internal_note) WHERE id=$1",[order.id,recipient,phone,address,body.note?.trim()]);
+        await db.query("INSERT INTO cod_order_events(order_id,event,actor) VALUES($1,'recipient_updated',$2)",[order.id,actor]);
+        return {code};
+      });
+    },
+
     async detail(code) {
       const result = await pool.query(`
         SELECT *, CASE WHEN status = 'pending' AND expires_at <= now() THEN 'expired' ELSE status END AS actual_status
@@ -294,6 +314,7 @@ function createOrdersService(pool) {
       const order = result.rows[0];
       return {
         ...publicOrder({ ...order, status: order.actual_status }, await orderItems(pool, order.id)),
+        internalNote:order.internal_note,
         recipient: order.recipient,
         email: order.email,
         phone: order.phone,

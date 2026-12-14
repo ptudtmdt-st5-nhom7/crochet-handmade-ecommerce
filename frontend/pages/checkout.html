@@ -70,16 +70,29 @@
         <div class="checkout-main">
           <section class="order-panel">
             <h2>Thông tin nhận hàng</h2>
-            <div class="order-fields">
+            <div data-address-card class="delivery-card" hidden>
+              <div>
+                <strong data-address-name></strong><span class="address-badge" data-address-default>Mặc định</span>
+                <p data-address-line></p>
+              </div>
+              <button type="button" data-change-address>Thay đổi</button>
+            </div>
           <label data-saved-address hidden>Địa chỉ đã lưu<select name="savedAddress"><option value="">Nhập địa chỉ mới</option></select></label>
+            <div data-address-fields>
+            <div class="order-fields">
           <label>Email nhận xác nhận<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
           <label>Họ và tên<input name="recipient" autocomplete="name" required maxlength="100"></label>
           <label>Số điện thoại<input name="phone" type="tel" autocomplete="tel" required maxlength="24"></label>
           <label>Tỉnh/Thành phố<select name="areaId" autocomplete="address-level1" required></select></label>
           <label>Phường/Xã (tùy chọn)<select name="ward" disabled><option value="">Chọn tỉnh/thành phố trước</option></select></label>
-          <label>Địa chỉ chi tiết<input name="address" autocomplete="street-address" placeholder="Số nhà, tên đường và thông tin chỉ đường" required minlength="5" maxlength="250"></label>
-          <p data-shipping-hint role="status" class="shipping-hint" hidden></p>
-        </div>
+          <div class="address-anchor">
+            <label>Địa chỉ chi tiết<input name="address" autocomplete="off" aria-controls="address-options" placeholder="Số nhà, tên đường và thông tin chỉ đường" required minlength="5" maxlength="250"></label>
+            <div id="address-options" class="address-suggestions" data-address-suggestions hidden></div>
+          </div>
+            </div>
+            <label class="address-check"><input type="checkbox" data-save-address> Lưu vào sổ địa chỉ sau khi đặt hàng</label>
+            <label class="address-check" hidden><input type="checkbox" data-primary-address> Đặt làm địa chỉ mặc định</label>
+            </div>
           </section>
           <section class="order-panel">
             <h2>Các món trong đơn</h2>
@@ -100,13 +113,14 @@
         <section class="order-panel checkout-summary" aria-labelledby="summary-title">
           <h2 id="summary-title">Tóm tắt đơn hàng</h2>
           <dl data-quote class="order-totals"></dl>
+          <p data-shipping-hint role="status" class="shipping-hint" hidden></p>
           <p data-quote-status class="quote-status" role="status"></p>
           <button type="button" class="button button-secondary" data-quote-retry hidden>Thử tính lại</button>
           <button type="submit" class="button button-primary" data-checkout-action>Thanh toán khi giao hàng (COD)</button>
         </section>
       </form>
       <section data-order-result class="order-panel" hidden>
-        <h2>Đã đặt hàng</h2>
+        <h2>Lenly đã nhận đơn của bạn</h2>
         <div data-result-content></div>
         <a data-account-order-link class="button button-primary" href="./account.html#lich-su-don">Xem đơn hàng của bạn</a>
       </section>

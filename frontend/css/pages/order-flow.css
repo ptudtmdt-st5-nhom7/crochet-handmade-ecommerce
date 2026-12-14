@@ -139,3 +139,64 @@
     .account-sidebar { padding:0; }
     .account-sidebar nav { display:flex; flex-wrap:wrap; }
 }
+
+.receipt-items { padding: 0; margin: 0; list-style: none; }
+.receipt-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 14px; padding: 13px 0; }
+.receipt-line + .receipt-line { border-top: 1px solid #f0e4e8; }
+.receipt-line > strong { color: var(--lenly-plum); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.receipt-line small { display: block; color: #775e6a; font-size: 13px; margin-top: 3px; }
+.receipt-line > ul, .receipt-line > small { grid-column: 1 / -1; font-size: 13px; }
+.receipt-line > ul { padding-left: 18px; margin: 0; }
+
+/* Sổ địa chỉ và thẻ giao hàng */
+.book-card, .delivery-card { padding:16px; border:1px solid #ebd6dc; border-radius:14px; background:#fffaf9; overflow-wrap:anywhere; }
+.book-card { margin-bottom:14px; }
+.delivery-card { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.delivery-card > div { flex:1; min-width:min(200px,100%); }
+.delivery-card button { background:none; border:0; color:#822749; font-weight:600; cursor:pointer; padding:0; }
+.delivery-card p, .book-card p { margin:6px 0 0; color:#604954; }
+.address-badge { display:inline-block; margin-left:8px; background:#f8e3eb; padding:3px 8px; border-radius:6px; color:#75213e; font-size:12px; }
+.book-buttons { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.book-buttons button.button { font-size:13px; padding:7px 12px; min-height:36px; }
+[data-saved-address] select { display:block; width:100%; max-width:100%; padding:10px; border:1px solid #e5ccd5; border-radius:10px; background:white; }
+[data-address-fields] { display:grid; gap:12px; }
+.order-panel label.address-check { display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; }
+.order-panel label.address-check input { width:17px; height:17px; min-height:0; accent-color:#762946; }
+.order-panel [data-saved-address][hidden], .order-panel .address-check[hidden], .order-panel .address-badge[hidden], .delivery-card[hidden], [data-address-fields][hidden] { display:none; }
+
+
+
+.checkout-page .address-anchor { grid-column: 1 / -1; min-width: 0; position: relative; }
+.checkout-page .address-anchor > label { display: grid; gap: 6px; }
+.checkout-page .address-suggestions {
+  position: absolute; inset: calc(100% + 5px) 0 auto; z-index: 8;
+  max-height: min(230px, 40vh); overflow-y: auto; margin: 0;
+  border: 1px solid #eadbe0; border-radius: 12px; background: white;
+  box-shadow: 0 10px 24px #4623331c;
+}
+.checkout-page .address-suggestions button {
+  display: block; width: 100%; text-align: left; padding: 11px 14px;
+  background: white; border: 0; color: #402a35; font: inherit; font-size: 14px;
+}
+.checkout-page .address-suggestions button + button { border-top: 1px solid #f4edf0; }
+.checkout-page .address-suggestions button:is(:hover,:focus-visible) { background: #faf0f3; color: var(--lenly-plum); }
+.receipt-status { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; padding: 14px 16px; background: #fbf6f4; border-radius: 14px; }
+.receipt-status > div { display: grid; gap: 5px; align-content: start; }
+.receipt-status small { color: #745e69; font-size: 13px; }
+.receipt-status strong { font-size: 14px; color: #48283a; }
+.receipt-status .is-pending { color: #8a510e; }
+.receipt-status .is-paid { color: #17604a; }
+.receipt-status :is(.is-paid,.is-pending)::before { content: ""; display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px; background:currentColor; vertical-align:middle; }
+.receipt-line:has(.receipt-thumb) { grid-template-columns: auto minmax(0,1fr) auto; align-items: center; }
+.receipt-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; background: #faf5f0; }
+
+.receipt-line > ul:has(.receipt-thumb) { padding: 0; }
+.receipt-line > ul li:has(.receipt-thumb) { display:flex; align-items:center; gap:10px; margin:7px 0; }
+.receipt-line li .receipt-thumb { width:40px; height:40px; border-radius:8px; }
+@media (max-width: 560px) {
+  .receipt-status { grid-template-columns: 1fr; gap: 8px; padding: 12px; }
+  .receipt-status > div { display: flex; justify-content: space-between; gap: 10px; }
+  .receipt-status strong { text-align: right; }
+  .receipt-line:has(.receipt-thumb) { gap: 8px; font-size: 14px; }
+  .receipt-thumb { width: 54px; height: 54px; }
+}

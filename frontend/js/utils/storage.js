@@ -43,7 +43,7 @@ function copyCart(cart) {
       // Giỏ bản trước lưu gói dưới dạng số phần 5 g. Đổi thành SKU cuộn khi đọc lại.
       const variantId = line.packGrams ? `${line.productId}-ROLL-${line.packGrams}` : line.variantId;
       return { lineId: line.packGrams ? `single:${variantId}` : line.lineId,
-        type: 'single', productId: line.productId, ...(variantId ? { variantId } : {}),
+        type: 'single', productId: line.productId, ...(line.diyId?{diyId:line.diyId}:{}), ...(variantId ? { variantId } : {}),
         ...(line.measuredYarn === true && !line.packGrams ? { measuredYarn: true } : {}),
         quantity: line.packGrams ? line.quantity / yarnUnits(line.packGrams) : line.quantity };
     }

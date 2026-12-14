@@ -2517,3 +2517,29 @@ html:has(.product-detail-page) { overflow-anchor:none; }
 }
 #gift-set-list .gift-set-card > .warn { color:#962335; font-weight:700; }
 #gift-set-list .gift-photos[hidden] { display:none; }
+
+/* Giữ thẻ đã xem gọn cả khi lịch sử chỉ có một món. */
+main:not(.product-detail-page) [data-recently-viewed] .detail-related-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 190px));
+  gap: 16px;
+  max-width: 100%;
+}
+[data-recently-viewed] .detail-related-card { min-width: 0; align-content: start; }
+[data-recently-viewed] .detail-related-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+@media (max-width: 640px) {
+  main:not(.product-detail-page) [data-recently-viewed] .detail-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 190px));
+    gap: 12px;
+  }
+}
+@media (max-width: 768px) { .product-detail-page .detail-related-card > strong { min-height: 2lh; } }
+
+[data-recently-viewed] .detail-related-card:focus-visible {
+  outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-recently-viewed] .detail-related-card { transition: translate .2s ease, color .2s ease; }
+  [data-recently-viewed] .detail-related-card img { transition: box-shadow .2s ease; }
+  [data-recently-viewed] .detail-related-card:is(:hover,:focus-visible) { translate: 0 -4px; color: var(--primary); }
+  [data-recently-viewed] .detail-related-card:is(:hover,:focus-visible) img { box-shadow: 0 8px 16px #53213724; }
+}

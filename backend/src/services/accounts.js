@@ -1,3 +1,4 @@
+const book = require('./address-book');
 const { findSessionAccount } = require('../repositories/account.repository');
 const { createHash, randomBytes, scrypt, timingSafeEqual } = require("node:crypto");
 const { promisify } = require("node:util");
@@ -10,7 +11,7 @@ const cookieOptions = req => ({
 });
 const tokenHash = token => createHash("sha256").update(token).digest("hex");
 const tokenFrom = req => req.headers.cookie?.match(/(?:^|;\s*)lenly_account=([a-f0-9]{64})(?:;|$)/)?.[1];
-const publicAccount = row => ({ id: row.id, email: row.email, name: row.display_name, role: row.role, phone: row.phone });
+const publicAccount = row => ({ id: row.id, email: row.email, name: row.display_name, role: row.role, staffRole: row.staff_role ?? null, phone: row.phone });
 const adminEmailSuffix = "@admin.lenly.test";
 
 function requirePassword(value) {
@@ -141,15 +142,31 @@ function createAccounts(pool) {
     return { changed: true };
   }
 
-  async function addresses(account) {
+  async function addresses(account, recent = false) {
+    if (recent) {
+      return (await pool.query(`
+        SELECT recipient, phone, address, ward, district, province
+        FROM cod_orders WHERE account_id=$1
+        GROUP BY recipient, phone, address, ward, district, province
+        ORDER BY max(id) DESC LIMIT 10
+      `, [account.id])).rows;
+    }
     return (await pool.query(`
       SELECT a.*, s.province, s.district, s.ward
       FROM shop_addresses a JOIN cod_shipping_areas s ON s.id = a.area_id
-      WHERE a.account_id = $1 ORDER BY a.id
+      WHERE a.account_id = $1 ORDER BY a.is_default DESC, a.id
     `, [account.id])).rows;
   }
 
   async function address(account, body) {
+    const id = body?.id == null ? null : String(body.id);
+    if (id !== null && !/^[1-9][0-9]{0,17}$/.test(id)) throw new OrderError(400,'INVALID_ADDRESS','Mã địa chỉ không hợp lệ.');
+    if (id && body.defaultOnly === true) {
+      return transaction(pool, async db => {
+        await book.lockBook(db,account.id);
+        return book.makeDefault(db,account.id,id);
+      });
+    }
     const areaId = cleanText(body?.areaId);
     const recipient = cleanText(body?.recipient);
     const phone = phoneValue(body?.phone);
@@ -157,21 +174,15 @@ function createAccounts(pool) {
     if (recipient.length < 2 || !phone || addressText.length < 5 || addressText.length > 250 || recipient.length > 100) {
       throw new OrderError(400, "INVALID_ADDRESS", "Vui lòng kiểm tra người nhận và địa chỉ.");
     }
-    const { rows: [row] } = await pool.query(
-      "INSERT INTO shop_addresses(account_id,area_id,recipient,phone,address) "
-      + "SELECT $1,id,$3,$4,$5 FROM cod_shipping_areas WHERE id = $2 AND is_active RETURNING *",
-      [account.id, areaId, recipient, phone, addressText],
-    );
-    if (!row) throw new OrderError(400, "INVALID_AREA", "Khu vực giao không hợp lệ.");
-    return row;
+    return transaction(pool, db => book.saveAddress(db,account.id,{
+      areaId, recipient, phone, address:addressText, id, makePrimary:body.makePrimary === true,
+    }));
   }
 
   async function deleteAddress(account, body) {
     const id = String(body?.id ?? "");
     if (!/^[1-9][0-9]{0,17}$/.test(id)) throw new OrderError(400, "INVALID_ADDRESS", "Mã địa chỉ không hợp lệ.");
-    const result = await pool.query("DELETE FROM shop_addresses WHERE id = $1 AND account_id = $2", [id, account.id]);
-    if (!result.rowCount) throw new OrderError(404, "NOT_FOUND", "Không tìm thấy địa chỉ.");
-    return { deleted: true };
+    return transaction(pool, db => book.removeAddress(db,account.id,id));
   }
 
   async function history(account) {
@@ -180,8 +191,8 @@ function createAccounts(pool) {
     const reviewsByOrder = new Map();
     if (completedIds.length) {
       const { rows: products } = await pool.query(`
-        SELECT DISTINCT i.order_id AS "orderId", p.id, p.name, r.order_id IS NOT NULL AS reviewed
-        FROM cod_order_items i
+        SELECT DISTINCT i.order_id AS "orderId", p.id, p.name,p.image,r.rating,r.comment,r.reply, r.order_id IS NOT NULL AS reviewed
+        FROM review_single_items i
         JOIN product_variants v ON v.id = i.variant_id
         JOIN products p ON p.id = v.product_id AND p.is_active
         LEFT JOIN product_reviews r ON r.order_id = i.order_id AND r.product_id = p.id
@@ -189,7 +200,12 @@ function createAccounts(pool) {
           AND EXISTS (SELECT 1 FROM product_variants live WHERE live.product_id = p.id AND live.is_active)
         ORDER BY p.name, p.id
       `, [completedIds]);
-      for (const { orderId, ...product } of products) {
+      const {rows:groups}=await pool.query(`
+        SELECT order_id AS "orderId",group_key AS id,name,image,rating,comment,reply,
+          true AS grouped,rating IS NOT NULL AS reviewed
+        FROM order_review_groups WHERE order_id=ANY($1::bigint[]) ORDER BY group_key
+      `,[completedIds]);
+      for (const { orderId, ...product } of [...groups,...products]) {
         const list = reviewsByOrder.get(orderId) ?? [];
         list.push(product);
         reviewsByOrder.set(orderId, list);

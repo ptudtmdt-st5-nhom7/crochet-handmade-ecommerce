@@ -99,7 +99,7 @@ function createCustom(pool) {
       + "FROM product_variants v JOIN products p ON p.id=v.product_id WHERE p.is_active AND v.is_active ORDER BY p.display_order,v.name"
     )).rows;
   }
-  async function create(account, body) {
+  async function create(account, body, actor) {
     const kind = body?.kind;
     if (!["F12","F13"].includes(kind)) throw new OrderError(400, "INVALID_CUSTOM_KIND", "Chọn đặt theo mẫu hoặc gửi yêu cầu riêng.");
     const images = imagesFrom(body, kind);
@@ -111,7 +111,7 @@ function createCustom(pool) {
         [id, account.id, kind, data.details, data.date, data.areaId, data.quantity],
       );
       await putImages(db, id, images);
-      await event(db, id, "submitted", "customer:" + account.id);
+      await event(db, id, "submitted", actor || "customer:" + account.id);
       return request;
     });
   }
@@ -141,7 +141,9 @@ function createCustom(pool) {
 
   async function list(account) {
     return (await pool.query(
-      "SELECT r.id,r.kind,r.status,r.details->>'subject' AS subject,r.requested_date::text,r.created_at,o.status AS order_status "
+      "SELECT r.id,r.kind,r.status,r.details->>'subject' AS subject,r.requested_date::text,r.created_at,o.status AS order_status, "
+      + "COALESCE((SELECT a.display_name FROM shop_accounts a WHERE a.id=r.account_id),r.details->'contact'->>'recipient') AS recipient,r.account_id<0 AS \"presentationSample\", "
+      + "(SELECT q.subtotal FROM custom_quotes q WHERE q.request_id=r.id ORDER BY q.version DESC LIMIT 1) AS price "
       + "FROM custom_requests r LEFT JOIN custom_orders o ON o.request_id=r.id "
       + "WHERE ($1::bigint IS NULL OR r.account_id=$1) ORDER BY r.created_at DESC LIMIT 100", [account?.id ?? null],
     )).rows;

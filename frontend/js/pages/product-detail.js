@@ -1327,12 +1327,6 @@ async function initializeProductDetail() {
         currentProduct = getPurchaseItem({productId:data.id,variantId:initial.id});
         if (isYarn(data)) syncRollLinks(currentProduct);
         const picker = document.getElementById('detail-variant-picker');
-        const custom = document.getElementById('detail-order-custom');
-        const offerCustom = () => {
-            custom.hidden = !currentProduct.customEnabled;
-            const page = sampleMode ? './pages/custom.html' : './custom.html';
-            custom.href = page + '?variant=' + encodeURIComponent(currentProduct.variantId);
-        };
         if (variants.length > 1) {
             const select = picker.querySelector('select');
             function fillOptions() {
@@ -1350,7 +1344,6 @@ async function initializeProductDetail() {
                 clearMessage();
                 renderProduct(currentProduct);
                 updateQuantityButtons();
-                offerCustom();
             });
             const choices = document.querySelector('.detail-choices');
             if (isYarn(data)) {
@@ -1408,7 +1401,6 @@ async function initializeProductDetail() {
             sync();
             choices.hidden = false;
         }
-        offerCustom();
 
     } catch (error) {
 

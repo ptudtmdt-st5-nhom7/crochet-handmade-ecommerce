@@ -4,6 +4,7 @@ import { maxYarnUnits } from '../utils/yarn.js';
 export function buyNowUrl(items) {
     const params = new URLSearchParams();
     for (const { variantId, quantity } of items) params.append('item', variantId + ':' + quantity);
+    if(items[0]?.diyId)params.set('diy',items[0].diyId);
     return './checkout.html?' + params;
 }
 
@@ -18,7 +19,7 @@ export function readBuyNowItems(params) {
         const quantity = Number(count);
         const variant = getPurchaseVariant(variantId);
         if (!variant || quantity > maxYarnUnits) return null;
-        items.push({ productId: variant.id, variantId, quantity });
+        items.push({ productId: variant.id, variantId, quantity, ...(params.has('diy')?{diyId:params.get('diy')}:{}) });
     }
     return items;
 }

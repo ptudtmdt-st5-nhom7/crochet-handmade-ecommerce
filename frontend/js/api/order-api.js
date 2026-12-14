@@ -30,6 +30,15 @@ export function notice(text = '', error = false) {
     const status = find('[data-message]');
     status.textContent = text;
     status.dataset.error = String(error);
+    const modal=document.querySelector('dialog[open]:last-of-type');
+    if(modal?.closest('[data-admin-work]')){
+        modal.querySelector('.form-error')?.remove();
+        if(text&&error){
+            const warning=node('div',text,{class:'form-error',role:'alert'});
+            modal.append(warning);
+            warning.scrollIntoView({block:'nearest'});
+        }
+    }
 }
 
 export async function api(path, data) {

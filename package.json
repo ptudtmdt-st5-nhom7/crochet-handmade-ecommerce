@@ -6,6 +6,7 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "presentation": "node scripts/presentation.cjs",
     "start": "npm start --workspace=backend",
     "dev": "npm run dev --workspace=backend",
     "check": "node scripts/check-env.js",

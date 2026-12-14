@@ -23,10 +23,10 @@ function addReviewRoutes(router, pool, orders, accounts, endpoint) {
     const code = requestedOrder(req.query.order);
     const account = await accounts.current(req);
     const { rows } = await pool.query(`
-      SELECT rating, comment, created_at AS "createdAt",
+      SELECT rating, comment, reply, created_at AS "createdAt",
         count(*) OVER ()::integer AS count, avg(rating) OVER ()::double precision AS average
       FROM product_reviews
-      WHERE product_id = $1
+      WHERE product_id = $1 AND visible
       ORDER BY created_at DESC, order_id DESC
       LIMIT 20
     `, [id]);
@@ -35,7 +35,7 @@ function addReviewRoutes(router, pool, orders, accounts, endpoint) {
     res.json({ data: {
       count: rows[0]?.count ?? 0,
       average: rows[0]?.average ?? null,
-      reviews: rows.map(({ rating, comment, createdAt }) => ({ rating, comment, createdAt })),
+      reviews: rows.map(({ rating, comment, createdAt, reply }) => ({ rating, comment, createdAt, reply })),
       canReview,
     } });
   }));
@@ -61,6 +61,18 @@ function addReviewRoutes(router, pool, orders, accounts, endpoint) {
     res.json({ data: { signedIn: true, canReview: eligible.rowCount > 0, review: own.rows[0] ?? null } });
   }));
 
+  router.post('/account/orders/:code/review-groups/:id',endpoint(async(req,res)=>{
+    const account=await accounts.current(req);
+    if(account?.role!=='customer')throw new OrderError(401,'CUSTOMER_REQUIRED','Vui lòng đăng nhập.');
+    const rating=req.body?.rating, comment=cleanText(req.body?.comment);
+    if(!Number.isInteger(rating)||rating<1||rating>5||!comment||comment.length>500)
+      throw new OrderError(400,'INVALID_REVIEW','Chọn số sao và nhập nhận xét tối đa 500 ký tự.');
+    const result=await pool.query(`UPDATE order_review_groups g SET rating=$4,comment=$5,created_at=now()
+      FROM cod_orders o WHERE o.id=g.order_id AND o.account_id=$1 AND o.code=$2 AND o.status='completed'
+      AND g.group_key=$3 AND g.rating IS NULL`,[account.id,requestedOrder(req.params.code),req.params.id,rating,comment]);
+    if(!result.rowCount)throw new OrderError(409,'REVIEW_NOT_ELIGIBLE','Bộ này đã được đánh giá hoặc không thuộc đơn đã giao.');
+    res.status(201).json({data:{saved:true}});
+  }));
   router.post("/products/:id/reviews", endpoint(async (req, res) => {
     const id = productId(req);
     const rating = req.body?.rating;
