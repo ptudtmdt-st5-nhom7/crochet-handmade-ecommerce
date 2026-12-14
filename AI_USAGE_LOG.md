@@ -1615,3 +1615,6 @@ Theo yêu cầu dọn file trùng và kiểm thử trước khi push, gom tài l
 
 - Codex bỏ khóa theo số lần sai ở đăng nhập quản trị bằng mật khẩu riêng theo yêu cầu nhóm. Giữ độ trễ cho phản hồi sai và thêm kiểm thử đăng nhập lại.
 - Áp dụng cùng thay đổi cho đăng nhập khách hàng, giữ giới hạn đổi mật khẩu và OTP.
+
+- Codex sửa số 0 tạm khi chuyển trang, khởi tạo nhận diện giỏ sớm và kiểm thử các trang có giỏ hàng.
+- Tải sớm module giỏ và giao diện, cache tài nguyên tĩnh trên Render. Không cache API người dùng.

@@ -4,14 +4,18 @@ const path = require("node:path");
 // Chỉ công khai các trang đã liệt kê. Checkout kiểm tra phiên trước khi trả HTML.
 module.exports = function mountPages(app, accounts) {
   const storeRoot = path.resolve(__dirname, '../../../frontend');
+  // Chỉ lưu tài nguyên tĩnh trên Render. Dev local luôn kiểm tra bản mới.
+  const onRender = process.env.RENDER === 'true';
+  const images = { index: false, maxAge: onRender ? '1h' : 0 };
+  const code = { index: false, maxAge: onRender ? '2m' : 0 };
   for (const directory of ['css', 'assets', 'js']) {
-    app.use('/' + directory, express.static(path.join(storeRoot, directory), { index: false }));
+    app.use('/' + directory, express.static(path.join(storeRoot, directory), directory === 'assets' ? images : code));
   }
   // Giữ đường dẫn ảnh đã lưu trong PostgreSQL.
   const assets = path.join(storeRoot, 'assets');
-  app.use('/images/catalog-materials', express.static(path.join(assets, 'images/materials')));
+  app.use('/images/catalog-materials', express.static(path.join(assets, 'images/materials'), images));
   for (const dir of ['images/products', 'images/brand', 'images/banners', 'icons']) {
-    app.use('/images', express.static(path.join(assets, dir)));
+    app.use('/images', express.static(path.join(assets, dir), images));
   }
   app.get(/^\/pages\/([\w-]+)\.html$/, (req, res) => {
     const search = new URL(req.originalUrl, 'http://localhost').search;

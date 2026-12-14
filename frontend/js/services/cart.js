@@ -1,6 +1,6 @@
 import { isGiftPackaging } from './gift-packaging.js';
 import { getPurchaseItem, purchaseItemsTotal } from './purchase-catalog.js';
-import { scopedKey } from '../utils/shopper.js';
+import { scopedKey, shopperId } from '../utils/shopper.js';
 import { CART_STORAGE_KEY, loadCart, saveCart } from '../utils/storage.js';
 import { gramsPerYarnUnit, isMeasuredYarn, maxYarnUnits, minMeasuredYarnGrams, minMeasuredYarnUnits, yarnRollGrams } from '../utils/yarn.js';
 
@@ -570,7 +570,7 @@ export function updateCartBadge() {
   );
 
   for (const badge of badges) {
-    badge.textContent = String(totalQuantity);
+    badge.textContent = shopperId() === null ? '' : String(totalQuantity);
   }
 
   return totalQuantity;

@@ -349,3 +349,6 @@
 @media (prefers-reduced-motion: reduce) {
   .home-header .site-nav a { transition: none; }
 }
+
+/* Giữ chỗ trong lúc xác định giỏ của người dùng. */
+.cart-badge[data-cart-count]:empty { visibility: hidden; }

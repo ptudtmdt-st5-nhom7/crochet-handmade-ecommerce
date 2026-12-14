@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="css/components/footer.css">
   <link rel="stylesheet" href="css/components/effects.css">
   <link rel="stylesheet" href="css/pages/catalog.css">
+<script type="module" async src="js/utils/shopper.js"></script>
+<link rel="modulepreload" href="js/services/cart.js">
+<link rel="modulepreload" href="js/components/site.js">
 </head>
 <body>
   <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
@@ -38,7 +41,7 @@
     </div>
     <div class="header-actions">
       <a class="account-shortcut" data-account-shortcut href="account.html"><span class="account-shortcut-icon" aria-hidden="true"></span><span class="sr-only">Tài khoản</span></a>
-      <a class="header-cart" href="cart.html" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="home-header-cart-label">Giỏ hàng</span><span class="cart-badge" data-cart-count>0</span></a>
+      <a class="header-cart" href="cart.html" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="home-header-cart-label">Giỏ hàng</span><span class="cart-badge" data-cart-count></span></a>
     </div>
   </div>
 </header>

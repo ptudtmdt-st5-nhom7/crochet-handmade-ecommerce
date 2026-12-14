@@ -71,3 +71,17 @@ test('Hai tab, giỏ riêng từng tài khoản, mua một phần và đổi bi�
   assert.equal(a.getCartSummary().totalQuantity,7);
   switchShopper(null);
 });
+
+test('Trang có giỏ hàng giữ trống số lượng đến khi xác định được người dùng', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.resolve(__dirname, '../../frontend');
+  const pages = ['index.html', ...fs.readdirSync(path.join(root, 'pages'))
+    .filter(file => file.endsWith('.html') && file !== 'admin.html')
+    .map(file => 'pages/' + file)];
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    assert.ok(html.includes('data-cart-count></span>'), page);
+    assert.ok(html.split('</head>')[0].includes('js/utils/shopper.js'), page);
+  }
+});
