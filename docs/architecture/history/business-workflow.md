@@ -220,9 +220,9 @@
 <p>Sơ đồ dưới đây mô tả quy trình mua sản phẩm làm sẵn, bao gồm trường hợp khách tạo giỏ quà theo ngân sách.</p>
 
 <p align="center">
-  <a href="images/sơ đồ quy trình mua sản phẩm làm sẵn.jpg" target="_blank">
+  <a href="../../images/sơ đồ quy trình mua sản phẩm làm sẵn.jpg" target="_blank">
     <img
-      src="images/sơ đồ quy trình mua sản phẩm làm sẵn.jpg"
+      src="../../images/sơ đồ quy trình mua sản phẩm làm sẵn.jpg"
       alt="Sơ đồ quy trình mua sản phẩm làm sẵn hoặc tạo giỏ quà theo ngân sách"
       width="100%"
       style="max-width: 100%; height: auto;"
@@ -545,9 +545,9 @@
 <p>Sơ đồ mô tả đầy đủ các bước từ lúc khách gửi yêu cầu đặt làm đến khi sản phẩm được giao. Các nhánh bổ sung thông tin, cửa hàng từ chối, khách không chấp nhận báo giá, thanh toán thất bại, yêu cầu hủy và giao hàng không thành công được thể hiện riêng để tránh nhầm lẫn với luồng xử lý thành công.</p>
 
 <p align="center">
-  <a href="images/sơ đồ quy trình custom order.jpg" target="_blank">
+  <a href="../../images/sơ đồ quy trình custom order.jpg" target="_blank">
     <img
-      src="images/sơ đồ quy trình custom order.jpg"
+      src="../../images/sơ đồ quy trình custom order.jpg"
       alt="Sơ đồ quy trình đặt làm theo mẫu hoặc cá nhân hóa Custom Order"
       width="100%"
       style="max-width: 100%; height: auto;"

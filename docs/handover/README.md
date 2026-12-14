@@ -20,7 +20,7 @@ Các tài liệu bàn giao, ảnh minh chứng và kết quả kiểm thử đã
 
 ## Bảng quy tắc và bản thử M3
 
-[Bảng tổng hợp quy tắc Lenly](docs/bang-tong-hop-quy-tac-lenly.md) ghi nghiệp vụ, nguồn quyết định và tình trạng từng phần. Bản M3 có đặt COD vãng lai, tra cứu và Admin xác nhận trên Express/PostgreSQL. Xem [hướng dẫn backend](backend/README.md) để nạp SQL và mở các trang thử.
+[Bảng tổng hợp quy tắc Lenly](../architecture/history/bang-tong-hop-quy-tac-lenly.md) ghi nghiệp vụ, nguồn quyết định và tình trạng từng phần. Bản M3 có đặt COD vãng lai, tra cứu và Admin xác nhận trên Express/PostgreSQL. Xem [hướng dẫn backend](../../backend/README.md) để nạp SQL và mở các trang thử.
 
 ## Hồ sơ kết nối PostgreSQL của DA05
 
@@ -31,14 +31,14 @@ Mở dự án qua Express để thử DA05.2. Trang danh sách lấy tên, ảnh
 3. Chạy `npm ci` rồi `npm start` trong `backend`. Trên Windows có thể dùng `npm.cmd ci` và `npm.cmd start`.
 4. Mở [trang danh sách](http://127.0.0.1:3000/products.html). Có thể đối chiếu tại [API sản phẩm](http://127.0.0.1:3000/api/products) và [kiểm tra database](http://127.0.0.1:3000/health/db).
 
-Xem [hướng dẫn backend](backend/README.md) và [kiểm thử, bàn giao DA05](docs/ban-giao-da05.md). GitHub Pages tiếp tục dùng dữ liệu minh họa. Trang chi tiết, giỏ và bộ quà vẫn dùng dữ liệu Buổi 3 và bộ nhớ của trình duyệt.
+Xem [hướng dẫn backend](../../backend/README.md) và [kiểm thử, bàn giao DA05](history/ban-giao-da05.md). GitHub Pages tiếp tục dùng dữ liệu minh họa. Trang chi tiết, giỏ và bộ quà vẫn dùng dữ liệu Buổi 3 và bộ nhớ của trình duyệt.
 
 ## Bản tích hợp chức năng Buổi 3
 
 Website dùng HTML/CSS và JavaScript thuần, lưu giỏ/bản soạn trong localStorage. Đã nối tìm kiếm, lọc và sắp xếp danh sách; chi tiết động theo mã; thêm sản phẩm lẻ; bộ quà theo ngân sách; giỏ hàng và nhân bản bộ quà. Ngân sách áp dụng cho tiền sản phẩm của một bộ, không gồm đóng gói/vận chuyển. Bộ hợp lệ vượt ngân sách sau điều chỉnh được cảnh báo và vẫn có thể thêm giỏ.
 
 - [Xem website](https://ptudtmdt-st5-nhom7.github.io/crochet-handmade-ecommerce/).
-- [Bàn giao bản tích hợp cho Quyến](docs/ban-giao-tich-hop-buoi3.md): nội dung đã ghép, cách kiểm tra và phần giao diện cần làm tiếp.
+- [Bàn giao bản tích hợp cho Quyến](history/ban-giao-tich-hop-buoi3.md): nội dung đã ghép, cách kiểm tra và phần giao diện cần làm tiếp.
 - Các trang chính: `index.html`, `products.html`, `product-detail.html?id=KC-001`, `about.html`, `cart.html`, `gift-builder.html`.
 - **Xem bản tĩnh qua HTTP:** dùng GitHub Pages hoặc VS Code Live Server. Khi dùng Live Server, mở `products.html?catalog=static` để xem danh sách từ dữ liệu minh họa. Giữ cùng host/cổng để dùng chung localStorage và mở các trang qua HTTP.
 - **Kiểm thử bản M5:** dùng các ca kiểm thử trên trình duyệt ở đầu README.
@@ -50,9 +50,9 @@ Chọn một hoặc nhiều mẫu ở mục 2 để tạo các khung độc lậ
 
 Mục 4 tổng kết từng khung và có nút **Thêm bộ này vào giỏ** riêng. Các khung đang soạn vẫn được giữ sau khi thêm; chúng không tự cập nhật những bộ đã nằm trong giỏ. Cùng cấu hình sản phẩm/số lượng thì giỏ tăng số bộ; khác cấu hình thì tách dòng. Tải lại hoặc đi xem chi tiết vẫn giữ các bộ đang soạn trên cùng trình duyệt/địa chỉ web.
 
-- [Hướng dẫn và kiểm thử soạn nhiều bộ](docs/chon-nhieu-bo-qua.md).
+- [Hướng dẫn và kiểm thử soạn nhiều bộ](../architecture/history/chon-nhieu-bo-qua.md).
 
-Các phần Buổi 1–2 dưới đây là hồ sơ của các giai đoạn trước. [Hướng dẫn lưu trữ](docs/ban-giao-ban-nen-buoi3.md) và [quy ước chung](docs/quy-uoc.md) được giữ để đối chiếu hợp đồng dữ liệu.
+Các phần Buổi 1–2 dưới đây là hồ sơ của các giai đoạn trước. [Hướng dẫn lưu trữ](history/ban-giao-ban-nen-buoi3.md) và [quy ước chung](../project/quy-uoc.md) được giữ để đối chiếu hợp đồng dữ liệu.
 
 ## 1. Phiên bản giao diện Buổi 2
 
@@ -74,7 +74,7 @@ Các trang chính đặt ở thư mục gốc. Buổi 2 dùng các trang chi ti�
 | `product-detail.html` | Chi tiết TL-001 — Thú len thỏ, gồm hình ảnh, giá, mô tả, thuộc tính và nút mua minh họa. |
 | `about.html` | Giới thiệu cửa hàng, khách hàng mục tiêu, điểm nổi bật, hình ảnh và liên hệ. |
 
-Các địa chỉ chi tiết tĩnh cũ được Express chuyển sang trang chi tiết hiện tại. Ảnh của bản Buổi 2 vẫn có trong `docs/minh-chung-buoi2/`.
+Các địa chỉ chi tiết tĩnh cũ được Express chuyển sang trang chi tiết hiện tại. Ảnh của bản Buổi 2 vẫn có trong `docs/evidence/minh-chung-buoi2/`.
 
 ### Phạm vi bản Buổi 2
 
@@ -102,7 +102,7 @@ crochet-handmade-ecommerce/
 └── AI_USAGE_LOG.md
 ```
 
-`docs/header-mau.html` và `docs/footer-mau.html` là các đoạn HTML để chép vào trang ở thư mục gốc, không phải trang độc lập để mở trực tiếp. Cách sử dụng được ghi trong [quy ước chung](docs/quy-uoc.md).
+`docs/archive/templates/header-mau.html` và `docs/archive/templates/footer-mau.html` là các đoạn HTML để chép vào trang ở thư mục gốc, không phải trang độc lập để mở trực tiếp. Cách sử dụng được ghi trong [quy ước chung](../project/quy-uoc.md).
 
 ## 3. Cách mở và kiểm tra website
 
@@ -116,11 +116,11 @@ Các lỗi đã xử lý gồm liên kết thiếu đích, CSS ảnh hưởng ch
 
 | Hồ sơ | Vị trí |
 | --- | --- |
-| Báo cáo kiểm thử và ảnh responsive, hover/focus | [Báo cáo kiểm thử](docs/kiem-thu-tich-hop-buoi2.md), [bộ ảnh](docs/minh-chung-buoi2/). |
-| Hai ví dụ đánh giá AI và minh chứng trước/sau | [Báo cáo 9B](docs/buoc9b-danh-gia-ai.md), [ảnh sửa CSS](docs/minh-chung-9b/). |
-| Đối chiếu sản phẩm phải nộp | [Hồ sơ 9C](docs/buoc9c-ban-giao.md). |
-| Quy ước mã nguồn và dữ liệu | [Quy ước](docs/quy-uoc.md), [tám sản phẩm](docs/products-data.md). |
-| Nhật ký sử dụng AI | [AI_USAGE_LOG.md](AI_USAGE_LOG.md). |
+| Báo cáo kiểm thử và ảnh responsive, hover/focus | [Báo cáo kiểm thử](../testing/history/kiem-thu-tich-hop-buoi2.md), [bộ ảnh](../evidence/minh-chung-buoi2). |
+| Hai ví dụ đánh giá AI và minh chứng trước/sau | [Báo cáo 9B](../testing/history/buoc9b-danh-gia-ai.md), [ảnh sửa CSS](../evidence/minh-chung-9b). |
+| Đối chiếu sản phẩm phải nộp | [Hồ sơ 9C](history/buoc9c-ban-giao.md). |
+| Quy ước mã nguồn và dữ liệu | [Quy ước](../project/quy-uoc.md), [tám sản phẩm](../api/history/products-data.md). |
+| Nhật ký sử dụng AI | [AI_USAGE_LOG.md](../../AI_USAGE_LOG.md). |
 
 Đã có đủ phần trả lời Bước 10 của **7/7 thành viên**, mỗi người sáu câu, trong tài liệu chung. Trưởng nhóm tổng hợp bản báo cáo và trực tiếp nộp LMS; repository không dùng để xác nhận rằng bài đã được nộp.
 
@@ -150,7 +150,7 @@ Mỗi thành viên tự trả lời sáu câu Bước 10 và cần giải thích
 | Công cụ | VS Code, npm, Git, GitHub Issues và Pull Request. |
 | Triển khai | Chưa chốt nhà cung cấp database và nền tảng chạy backend. |
 
-Bản nền phát triển cục bộ đã có Express, PostgreSQL và API danh sách, chi tiết sản phẩm. Nhà cung cấp để triển khai backend vẫn đang được chọn. Xem [kế hoạch triển khai](docs/ke-hoach-trien-khai.md).
+Bản nền phát triển cục bộ đã có Express, PostgreSQL và API danh sách, chi tiết sản phẩm. Nhà cung cấp để triển khai backend vẫn đang được chọn. Xem [kế hoạch triển khai](../project/ke-hoach-trien-khai.md).
 
 Tài liệu kết nối PostgreSQL từ Node.js: [node-postgres](https://node-postgres.com/).
 
@@ -158,13 +158,13 @@ Các chức năng mua hàng có sẵn, bộ quà theo ngân sách, đặt làm, 
 
 | Tài liệu | Nội dung |
 | --- | --- |
-| [REQUIREMENTS.md](REQUIREMENTS.md) | Yêu cầu chức năng, mức ưu tiên và tiêu chí nghiệm thu. |
-| [PROJECT_PLAN.md](PROJECT_PLAN.md) | Vai trò, công việc, các giai đoạn, mốc và rủi ro toàn đồ án. |
-| [AGENTS.md](AGENTS.md) | Phạm vi hỗ trợ AI, quy tắc mã nguồn và bảo mật. |
-| [Khảo sát website](docs/competitor-analysis.md) | Khảo sát các website tham khảo ở Buổi 1. |
-| [Quy trình nghiệp vụ](docs/business-workflow.md) | Mô tả và sơ đồ nghiệp vụ mua sẵn, bộ quà, đặt làm. |
+| [REQUIREMENTS.md](../project/REQUIREMENTS.md) | Yêu cầu chức năng, mức ưu tiên và tiêu chí nghiệm thu. |
+| [PROJECT_PLAN.md](../project/PROJECT_PLAN.md) | Vai trò, công việc, các giai đoạn, mốc và rủi ro toàn đồ án. |
+| [AGENTS.md](../../AGENTS.md) | Phạm vi hỗ trợ AI, quy tắc mã nguồn và bảo mật. |
+| [Khảo sát website](../project/competitor-analysis.md) | Khảo sát các website tham khảo ở Buổi 1. |
+| [Quy trình nghiệp vụ](../architecture/history/business-workflow.md) | Mô tả và sơ đồ nghiệp vụ mua sẵn, bộ quà, đặt làm. |
 
-Báo cáo [Bước 4](docs/bai-lam-4.md) và ảnh trong `docs/minh-chung-buoc4/` được giữ làm hồ sơ giai đoạn trang chủ; chúng không thay thế báo cáo và bộ ảnh bản tích hợp Buổi 2.
+Báo cáo [Bước 4](../project/bai-lam-4.md) và ảnh trong `docs/evidence/minh-chung-buoc4/` được giữ làm hồ sơ giai đoạn trang chủ; chúng không thay thế báo cáo và bộ ảnh bản tích hợp Buổi 2.
 
 ### Cập nhật nội dung và header 11/11
 

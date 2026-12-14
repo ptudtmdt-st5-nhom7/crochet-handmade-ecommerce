@@ -21,7 +21,7 @@
 
 ## Chạy lại từ ZIP
 
-- Bật PostgreSQL và mở Terminal VS Code để chạy Node.js theo [hướng dẫn demo](../HUONG-DAN-CHAY.txt). Lần đầu cần Internet để cài thư viện từ `backend/package-lock.json`.
+- Bật PostgreSQL và mở Terminal VS Code để chạy Node.js theo [hướng dẫn demo](../../HUONG-DAN-CHAY.txt). Lần đầu cần Internet để cài thư viện từ `backend/package-lock.json`.
 - Nếu dùng PostgreSQL riêng đã cấu hình, giữ bản .env đang dùng trên máy. Với thư mục mới, tạo backend/.env từ backend/.env.example và điền cấu hình của bạn. Có thể cài thư viện trong backend bằng npm.cmd ci.
 - Nếu cần tạo database cục bộ tên lenly_crochet, lệnh tạo là CREATE DATABASE lenly_crochet; rồi thực hiện các bước nạp SQL theo hướng dẫn của dự án. Tránh chạy lại lệnh tạo nếu database đã tồn tại.
 - ZIP bỏ backend/.env, backend/node_modules và file SQL lẻ chỉ chứa lệnh tạo database. Các SQL nghiệp vụ trong backend/sql được giữ nguyên.

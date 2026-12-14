@@ -3,7 +3,7 @@ Người phụ trách: Nguyễn Thanh Nam. Ngày chuẩn bị: 09/11/2026.
 Phạm vi: Bước 2A theo TO DO LIST, không gộp phần kết nối 2B hạn 21h.
 
 ## File đã triển khai
-- js/products.js: tám mã, tên, giá số, danh mục, ảnh, mô tả, stockDemo và thuộc tính màu/kích thước/chất liệu từ docs/products-data.md.
+- js/products.js: tám mã, tên, giá số, danh mục, ảnh, mô tả, stockDemo và thuộc tính màu/kích thước/chất liệu từ docs/api/history/products-data.md.
 - js/gift-sets.js: ba bộ tham chiếu sản phẩm và allowedProductIds, không lưu giá bộ riêng.
 - js/product-utils.js: getProductById, getItemsTotal, formatPrice; getProductDetailUrl giữ link chi tiết đang hoạt động trước khi nối trang động.
 - js/product-list.js: renderProducts(list), dùng DOM/textContent, trạng thái rỗng và đường dẫn đúng mã.
@@ -43,7 +43,7 @@ Món mặc định đều thuộc allowedProductIds. Châu sao chép items trư�
 
 ## Kết quả đã chạy khi chuẩn bị
 Lệnh tại gốc: node --test tests/products.test.mjs tests/storage.test.mjs
-Kết quả: 30 kiểm thử đạt, 0 lỗi; gồm 7 kiểm thử dữ liệu/tính giá mới và 23 kiểm thử lưu trữ có sẵn. Log tại docs/minh-chung-2a/ket-qua-node.txt.
+Kết quả: 30 kiểm thử đạt, 0 lỗi; gồm 7 kiểm thử dữ liệu/tính giá mới và 23 kiểm thử lưu trữ có sẵn. Log tại docs/evidence/minh-chung-2a/ket-qua-node.txt.
 Đã kiểm tra cú pháp các module mới và đối chiếu dữ liệu/đường dẫn ảnh với file nguồn. Việc chạy bộ lưu trữ cũ chỉ kiểm tra hồi quy, không nhận là phần Nam viết.
 Ở lượt chuẩn bị ban đầu, trình duyệt trong môi trường hỗ trợ chưa khởi động được do hạn chế socket. Sau đó Nam đã bổ sung ba ảnh và ghi kết quả tự thử trong AI_USAGE_LOG.md; kết quả review mới nhất bằng công cụ được ghi riêng ở cuối tài liệu này.
 
@@ -51,7 +51,7 @@ Kết quả: 30 kiểm thử đạt, 0 lỗi; gồm 7 kiểm thử dữ liệu/t
 1. Mở thư mục dự án bằng VS Code, chạy Live Server với products.html. Không mở HTML bằng nhấp đúp.
 2. Kiểm tra tám thẻ và ảnh, tên/giá; F12 Console không có lỗi import. Nút thêm giỏ và điều khiển lọc đang disabled đúng phạm vi 2A.
 3. Mở docs/kiem-tra-2a.html cùng host/cổng. Trang tự kiểm tra dữ liệu, ba tổng tiền, mã/số lượng sai, render rỗng, render lặp và tám ảnh. Kết quả ĐẠT/LỖI là từ lần mở thật.
-4. Bấm Thử danh sách rỗng rồi Hiện lại tám sản phẩm. Chụp ảnh trang thử và danh sách để bổ sung docs/minh-chung-2a/.
+4. Bấm Thử danh sách rỗng rồi Hiện lại tám sản phẩm. Chụp ảnh trang thử và danh sách để bổ sung docs/evidence/minh-chung-2a/.
 5. Gửi Đức/Tuấn/Khanh/Bảo/Châu nhánh/commit và file này. Người nhận gọi ví dụ để xác nhận trước khi ghép.
 
 ## Phần chờ kết nối 2B

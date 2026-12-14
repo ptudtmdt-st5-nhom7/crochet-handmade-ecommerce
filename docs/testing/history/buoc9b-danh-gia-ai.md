@@ -39,9 +39,9 @@ Không đổi class trong HTML và không sửa quy tắc `.product-content` c�
 
 Codex mở mã qua HTTP cục bộ và kiểm tra bốn trang chính ở 1366, 768, 390 px. Tại ba độ rộng, cả tám vùng nội dung đều nhận `display: flex`, `flex: 1 1 0%` và `padding: 16px`. Lưới sản phẩm lần lượt có 4/2/1 cột; không phát hiện tràn ngang trong 12 tổ hợp trang/kích thước. Phép kiểm tra này xác nhận bộ chọn mới được áp dụng và không làm hỏng bố cục đã kiểm tra.
 
-- [Ảnh trước sửa tên lớp](minh-chung-9b/products-before-selector.jpg).
-- [Ảnh sau sửa ở 1366 px](minh-chung-9b/products-after-selector-1366.jpg).
-- [Ảnh sau sửa ở 390 px](minh-chung-9b/products-after-selector-390.jpg).
+- [Ảnh trước sửa tên lớp](../../evidence/minh-chung-9b/products-before-selector.jpg).
+- [Ảnh sau sửa ở 1366 px](../../evidence/minh-chung-9b/products-after-selector-1366.jpg).
+- [Ảnh sau sửa ở 390 px](../../evidence/minh-chung-9b/products-after-selector-390.jpg).
 
 ## 3. Ví dụ 2 — Gộp hai quy tắc cùng bộ chọn thẻ sản phẩm
 

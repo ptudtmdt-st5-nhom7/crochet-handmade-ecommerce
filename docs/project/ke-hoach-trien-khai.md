@@ -52,9 +52,9 @@ F18 đánh giá cơ bản là **Nên có**; F27 yêu thích là **Phát triển 
 - Dùng [bảng phân công](https://docs.google.com/spreadsheets/d/1UIP27nPdW2n_PZR36gXBxR1aO9nti8mK8NYxyOvS_0s/edit) và [GitHub Issues](https://github.com/ptudtmdt-st5-nhom7/crochet-handmade-ecommerce/issues) cho task chi tiết: mã, một PIC, người hỗ trợ, đầu ra, phụ thuộc, deadline, trạng thái và link bàn giao. Khi tạo đợt mới, đối chiếu các Issue Chương 1 còn mở với minh chứng, không suy ra tiến độ chỉ từ trạng thái cũ.
 - Trạng thái dùng chung: **Chưa bắt đầu → Đang thực hiện → Chờ kiểm tra → Hoàn thành**. Task bị vướng ghi rõ đang chờ ai/đầu vào nào. Chỉ hoàn thành khi có đầu ra và kết quả kiểm tra; có giao diện chưa có nghĩa đã xong backend.
 - Lấy `main` mới → làm trên branch riêng → tự thử → commit/push → mở PR → kiểm tra chéo → sửa góp ý → merge → thử lại bản chung. Đức điều phối bản cuối, Nam hỗ trợ ghép; người viết chịu trách nhiệm phần đã bàn giao.
-- Mỗi PIC cập nhật tài liệu, nguồn và thông tin AI thực tế của mình; Châu tổng hợp [AI_USAGE_LOG.md](../AI_USAGE_LOG.md). Kiểm tra công cụ được phân biệt với thao tác cá nhân; mỗi người chuẩn bị giải thích mã khi demo.
+- Mỗi PIC cập nhật tài liệu, nguồn và thông tin AI thực tế của mình; Châu tổng hợp [AI_USAGE_LOG.md](../../AI_USAGE_LOG.md). Kiểm tra công cụ được phân biệt với thao tác cá nhân; mỗi người chuẩn bị giải thích mã khi demo.
 - Các quyết định thay đổi quy tắc, API, vai trò hoặc deadline cần ghi lại và cập nhật tài liệu liên quan trước khi bên nhận tiếp tục.
 
-Hồ sơ kế thừa: [README và hướng dẫn chạy](../README.md), [phân công Chương 1](phan-cong-chuong1.md), [tích hợp Buổi 3](ban-giao-tich-hop-buoi3.md), [soạn nhiều bộ quà](chon-nhieu-bo-qua.md).
+Hồ sơ kế thừa: [README và hướng dẫn chạy](../../README.md), [phân công Chương 1](phan-cong-chuong1.md), [tích hợp Buổi 3](../handover/history/ban-giao-tich-hop-buoi3.md), [soạn nhiều bộ quà](../architecture/history/chon-nhieu-bo-qua.md).
 
-[Kế hoạch tổng thể](../PROJECT_PLAN.md)
+[Kế hoạch tổng thể](PROJECT_PLAN.md)

@@ -174,12 +174,14 @@ async function checkout() {
     const onlineOption = find('[data-online-payment]');
     onlineOption.disabled = !usingDemo && !usingVnpay;
     onlineOption.textContent = usingDemo ? 'Thanh toán thử nghiệm (mô phỏng local)' : 'VNPay Sandbox';
-    find('[data-vnpay-unavailable]').hidden = !usingDemo;
+    onlineOption.hidden = onlineOption.disabled;
     const paymentNote = find('#payment-mode-note');
-    paymentNote.hidden = Boolean(usingVnpay);
-    paymentNote.textContent = usingDemo
-        ? 'Bạn có thể thử luồng thanh toán bằng mô phỏng local. VNPay Sandbox cần cấu hình cổng và địa chỉ HTTPS nhận kết quả.'
-        : 'VNPay Sandbox chưa được cấu hình. Bạn có thể chọn thanh toán khi giao hàng.';
+    paymentNote.hidden = false;
+    if (usingDemo) paymentNote.textContent = 'Mô phỏng trên máy cá nhân. Bạn có thể thử thành công, thất bại hoặc hủy mà không bị trừ tiền.';
+    else if (usingVnpay) paymentNote.textContent = 'VNPay Sandbox dùng thẻ thử nghiệm. Không nhập thông tin thẻ thật.';
+    else paymentNote.textContent = payment
+        ? 'Hiện cửa hàng chỉ hỗ trợ thanh toán khi giao hàng.'
+        : 'Chưa tải được phương thức trực tuyến. Bạn có thể tải lại trang hoặc chọn thanh toán khi giao hàng.';
     if (!areas.length) {
         show('Shop chưa cấu hình khu vực giao COD.', true);
         return;

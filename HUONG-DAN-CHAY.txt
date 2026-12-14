@@ -2,7 +2,7 @@
 
 ## 1 · Mở đúng dự án
 
-Cài Git, Node.js 24 kèm npm, PostgreSQL 18 kèm pgAdmin 4 và VS Code. Ghi nhớ mật khẩu đã tự đặt cho PostgreSQL. Mở GitHub Desktop → File → Clone repository → chọn repo và thư mục lưu → Clone. Chọn nhánh chứa cấu trúc mới, bấm Open in Visual Studio Code. Nếu chỉ tải ZIP, giải nén rồi dùng File → Open Folder. Muốn thực hành pull và push hãy dùng bản clone.
+Cài Git, Node.js 24 kèm npm, PostgreSQL 18 kèm pgAdmin 4 và VS Code. Ghi nhớ mật khẩu đã tự đặt cho PostgreSQL. Mở GitHub Desktop → File → Clone repository → chọn repo và thư mục lưu → Clone. Chọn nhánh refactor/project-structure, bấm Open in Visual Studio Code. Nếu chỉ tải ZIP, giải nén rồi dùng File → Open Folder. Muốn thực hành pull và push hãy dùng bản clone.
 
 Chọn Terminal → New Terminal. Thư mục hiện tại phải có frontend, backend, database và package.json. Kiểm tra node -v, npm -v và git --version. Nếu PowerShell chặn npm.ps1, dùng npm.cmd thay cho npm hoặc mở terminal Command Prompt.
 
@@ -12,7 +12,6 @@ Trong pgAdmin, mở Servers → PostgreSQL → Databases → chuột phải → 
 
 Trong VS Code chọn backend/.env.example, Ctrl+C, Ctrl+V trong cùng thư mục. Đổi tên bản sao thành .env. Điền các dòng sau bằng thông tin máy mình, giữ lại các dòng khác của mẫu rồi Ctrl+S.
 
-dotenv
 PORT=3000
 HOST=127.0.0.1
 PGHOST=127.0.0.1
@@ -41,11 +40,12 @@ M4_PAYMENT_MODE=demo
 
 Tại pgAdmin, chọn đúng database → Schemas → public → Tables → Refresh. Mở Query Tool của database đó và nhấn F5 với truy vấn sau.
 
-sql
 SELECT current_database(), count(*) AS so_san_pham FROM public.products;
 
 
 Bản demo mới có 42 sản phẩm trong SQL. Trang thành phẩm chỉ hiển thị 15, vật tư và dụng cụ hiển thị 18 mục vì nhiều màu len được gom lại. Mở http://127.0.0.1:3000/health/db để đối chiếu tên database, rồi /api/products và /products.html. Dùng đúng cổng trong Terminal. Mở /register.html để đăng ký tài khoản khách với email thử và mật khẩu ít nhất 10 ký tự. Đăng nhập, thêm một sản phẩm, chọn địa chỉ và đặt COD. Kiểm tra đơn theo docs/testing/huong-dan-thuc-hanh.md.
+
+Bản local dùng thanh toán mô phỏng. Xem docs/deployment/local.md để phân biệt với VNPay Sandbox trên Render.
 
 ## 4 · Khi gặp lỗi
 

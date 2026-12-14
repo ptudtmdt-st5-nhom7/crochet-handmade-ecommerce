@@ -1600,3 +1600,15 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 Điều chỉnh scripts/setup-gmail.js để báo độ dài và cho nhập lại khi sai định dạng, giữ kín mật khẩu.
 - Đã nhận thư Gmail thật trên local, đặt lại mật khẩu và đăng nhập thành công. Render dùng 0.0.0.0 và PORT do nền tảng cấp.
 - Render Free chặn SMTP. Bổ sung tùy chọn Brevo HTTPS khi có cấu hình riêng. Kiểm thử giả lập HTTP 201, 401 và thiếu cấu hình, chưa xác nhận gửi thật từ Render.
+
+## 14/12/2026 · Codex
+
+Yêu cầu của Nam: gom tài liệu và thử cài từ GitHub. Đã phân nhóm tài liệu, cập nhật liên kết và thử bản 60649d3 với PostgreSQL 18 riêng. Qua 20/20 kiểm thử, API trả 42 sản phẩm. Nhóm chưa xác nhận trên máy thứ hai.
+
+- Codex hỗ trợ Nam chuẩn bị bản local trước khi push. Tách route trang và cấu hình thanh toán, kiểm tra admin local, phân loại bản vá, bổ sung kiểm thử VNPay với IPN giả lập. Thành viên nhóm cần tự rà soát trước khi commit.
+
+## 14/12/2026 · Codex
+
+Theo yêu cầu dọn file trùng và kiểm thử trước khi push, gom tài liệu dự án, bỏ bản vá cũ, dùng chung 7 file SQL và dẫn xuất giá, tồn dự phòng từ danh mục mẫu. Thêm kiểm thử ưu tiên dữ liệu máy chủ. Nhóm duyệt lại trước khi commit.
+
+- Codex chuyển bộ SQL cũ vào backend/tests/fixtures/legacy theo đề nghị của nhóm, cập nhật đường dẫn và giữ kiểm tra SHA-256 cho cả 20 bước.

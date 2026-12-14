@@ -19,3 +19,7 @@ Trong backend/src, `app.js` gắn `routes/products.js` với `controllers/produc
 `middlewares/auth.js` kiểm tra phiên khách. Quyền Admin được kiểm tra trong routes/orders.js. `validators/order.js` kiểm tra đầu vào. `middlewares/error.js` xử lý lỗi chung. Trình duyệt chỉ nhận tài nguyên công khai từ frontend và kết quả API.
 
 Local chạy Express và PostgreSQL trên cùng máy, hai cổng khác nhau. pgAdmin là công cụ quản trị. Trên môi trường nhóm, GitHub chứa code, Render phục vụ web và Neon lưu dữ liệu. Push mã nguồn không sao chép database local.
+
+## Trang web và thanh toán
+
+Trong `backend/src/`, `routes/pages.js` phục vụ trang và tài nguyên, giữ các URL cũ và kiểm tra phiên trước khi mở checkout. `config/payment.js` xác định chế độ. `services/payments.js` tạo giao dịch, xác minh phản hồi và cập nhật đơn. `integrations/vnpay-query.js` truy vấn kết quả Sandbox khi cần đối soát.

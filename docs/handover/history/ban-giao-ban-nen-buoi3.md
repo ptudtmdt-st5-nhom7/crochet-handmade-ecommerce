@@ -19,7 +19,7 @@ Giữ nguyên địa chỉ và cổng khi thử: `localhost:5513` khác `127.0.0
 | `js/storage.js` | Đã triển khai năm hàm đọc/lưu/xóa, chạy độc lập với sản phẩm và giỏ; Đức phụ trách. |
 | `docs/kiem-tra-storage.html`, `js/storage-demo.js` | Trang thử kỹ thuật với dữ liệu mẫu; không phải giỏ/chọn quà của cửa hàng. |
 | `tests/storage.test.mjs`, `package.json` | Kiểm thử tự động của module lưu; `npm run test:storage`, không cần `npm install`. Node chỉ dùng chạy kiểm thử, không có backend mới. |
-| `docs/quy-uoc.md` | Tên file/hàm/dữ liệu và cách nối hiện hành; bản này thay quy ước phân công cũ. |
+| `docs/project/quy-uoc.md` | Tên file/hàm/dữ liệu và cách nối hiện hành; bản này thay quy ước phân công cũ. |
 | Dữ liệu và danh sách | Nam viết `products.js`, `gift-sets.js`, `product-utils.js`, `product-list.js`, `products-page.js`; kế thừa tám sản phẩm/ảnh Buổi 2. Không lấy dữ liệu trang thử làm một catalog mới. |
 | Tìm kiếm và gợi ý | Tuấn viết `product-filters.js`, `gift-recommendations.js`. |
 | Giỏ và chi tiết | Bảo viết `cart.js`, `cart-page.js`, `cart.html`; Khanh làm `product-detail.js` và sửa trang chi tiết. |

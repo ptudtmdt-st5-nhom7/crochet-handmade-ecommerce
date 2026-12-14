@@ -21,9 +21,9 @@ vì giỏ cũ chưa đọc được tồn mới. Tồn mẫu chỉ dùng thử.
 
 1. Lấy nhánh của PR và mở dự án. Cài Node.js/npm và PostgreSQL nếu máy chưa có.
 2. Tạo database `crochet_dev` trong pgAdmin. Với database trống, chạy
-   [schema](../backend/sql/001_schema.sql) rồi [dữ liệu mẫu](../backend/sql/002_seed.sql).
+   [schema](../../../backend/tests/fixtures/legacy/001_schema.sql) rồi [dữ liệu mẫu](../../../backend/tests/fixtures/legacy/002_seed.sql).
    Bỏ qua chạy lại script nếu đã tạo bảng và nạp mẫu.
-3. Tạo `backend/.env` theo [file mẫu](../backend/.env.example), giữ mật khẩu
+3. Tạo `backend/.env` theo [file mẫu](../../../backend/.env.example), giữ mật khẩu
    trên máy và điền đúng cổng PostgreSQL.
 4. Trong `backend`, chạy `npm ci` rồi `npm start`. Windows có thể dùng
    `npm.cmd ci` và `npm.cmd start`.
@@ -32,7 +32,7 @@ vì giỏ cũ chưa đọc được tồn mới. Tồn mẫu chỉ dùng thử.
    [trạng thái database](http://127.0.0.1:3000/health/db).
 
 Đổi URL theo `PORT` nếu không dùng 3000. Dùng cùng host và cổng khi thử giỏ
-để trình duyệt đọc cùng bộ nhớ localStorage. Xem thêm [hướng dẫn backend](../backend/README.md).
+để trình duyệt đọc cùng bộ nhớ localStorage. Xem thêm [hướng dẫn backend](../../../backend/README.md).
 
 ## 3. Kết quả kiểm thử trên bản kết nối (DA05.3)
 

@@ -4,7 +4,7 @@ import { isYarnPackSize, yarnUnits } from './yarn.js';
 /**
  * Lưu trữ dùng chung Buổi 3 — Đức phụ trách.
  * Chỉ lưu/đọc dữ liệu, không sửa HTML, tính giá hoặc kiểm tra tồn kho.
- * Cách dùng và dữ liệu mẫu: docs/ban-giao-ban-nen-buoi3.md.
+ * Cách dùng và dữ liệu mẫu: docs/handover/history/ban-giao-ban-nen-buoi3.md.
  */
 export const CART_STORAGE_KEY = 'lenly.cart.v1';
 export const GIFT_DRAFT_STORAGE_KEY = 'lenly.giftDraft.v1';

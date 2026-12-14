@@ -10,7 +10,7 @@ Nội dung sử dụng: Bài làm 1 và Bài làm 3 trong [tài liệu nhóm](ht
 
 ## 2. Kết quả xây dựng giao diện
 
-Trang chủ [`index.html`](../index.html) có header, banner, bốn danh mục, bốn sản phẩm nổi bật, giới thiệu bộ quà theo ngân sách, đặt làm theo yêu cầu, giới thiệu ngắn và footer dùng chung. CSS đặt tại [`css/style.css`](../css/style.css); logo và ảnh đặt trong `images/`.
+Trang chủ [`index.html`](../../frontend/index.html) có header, banner, bốn danh mục, bốn sản phẩm nổi bật, giới thiệu bộ quà theo ngân sách, đặt làm theo yêu cầu, giới thiệu ngắn và footer dùng chung. CSS đặt tại [`css/style.css`](../../frontend/css/base/style.css); logo và ảnh đặt trong `images/`.
 
 Header chứa logo liên kết về trang chủ, menu ba mục Trang chủ, Sản phẩm, Giới thiệu và ô tìm kiếm có nhãn. Thuộc tính `aria-current="page"` đánh dấu trang hiện tại. Tìm kiếm chỉ là giao diện, có ghi chú và nút `disabled`.
 
@@ -42,11 +42,11 @@ Trang chủ được kiểm tra trên Chromium qua HTTP cục bộ, tại ba đ�
 
 `scrollWidth` bằng `clientWidth`, lần lượt 1351, 753 và 375 px trong môi trường kiểm tra. Không phát hiện ảnh lỗi trên trang chủ sau khi tải. Menu có vùng bấm cao 44 px. Nút “Tìm hiểu bộ quà” dẫn đúng khu vực; skip link nhận Tab và có viền focus.
 
-Ảnh minh chứng: [1366 px](minh-chung-buoc4/home-1366.png), [768 px](minh-chung-buoc4/home-768.png), [390 px](minh-chung-buoc4/home-390.png), [focus bàn phím](minh-chung-buoc4/focus-ban-phim.png).
+Ảnh minh chứng: [1366 px](../evidence/minh-chung-buoc4/home-1366.png), [768 px](../evidence/minh-chung-buoc4/home-768.png), [390 px](../evidence/minh-chung-buoc4/home-390.png), [focus bàn phím](../evidence/minh-chung-buoc4/focus-ban-phim.png).
 
 ## 5. Sản phẩm bàn giao và phạm vi tích hợp
 
-Kết quả gồm `index.html`, `css/style.css`, tài nguyên trang chủ và mẫu [`docs/header-mau.html`](header-mau.html). Mẫu [`docs/footer-mau.html`](footer-mau.html) dùng chung theo Bước 2. Cách sử dụng thành phần chung được ghi trong [quy ước mã nguồn](quy-uoc.md).
+Kết quả gồm `index.html`, `css/style.css`, tài nguyên trang chủ và mẫu [`docs/archive/templates/header-mau.html`](../archive/templates/header-mau.html). Mẫu [`docs/archive/templates/footer-mau.html`](../archive/templates/footer-mau.html) dùng chung theo Bước 2. Cách sử dụng thành phần chung được ghi trong [quy ước mã nguồn](quy-uoc.md).
 
 Các liên kết sử dụng đúng tên bốn file HTML theo thiết kế. Nội dung trên `products.html`, `product-detail.html`, `about.html` và các id danh mục, thông tin nhanh, đặt làm thuộc phần triển khai các trang tương ứng; kiểm thử nội dung đích được thực hiện khi tích hợp. Kết quả kiểm tra ở đây áp dụng riêng trang chủ. Buổi 2 chưa triển khai xử lý tìm kiếm, tính ngân sách hoặc đặt hàng.
 
@@ -54,7 +54,7 @@ Các liên kết sử dụng đúng tên bốn file HTML theo thiết kế. Nộ
 
 OpenAI Codex hỗ trợ xây dựng và kiểm tra HTML/CSS trang chủ; Google Gemini hỗ trợ tích hợp logo, footer và chuẩn bị báo cáo. Kết quả được đối chiếu với thiết kế, dữ liệu sản phẩm, cấu trúc HTML semantic, đường dẫn tài nguyên và bố cục tại ba kích thước.
 
-Phương án phù hợp về nội dung và nhận diện được giữ lại. Tổ chức file được điều chỉnh theo cấu trúc chung; các bản sao trùng được loại bỏ. Nguồn tài nguyên, mục đích sử dụng AI, kết quả kiểm tra và cách xử lý được ghi trong [nhật ký AI](../AI_USAGE_LOG.md).
+Phương án phù hợp về nội dung và nhận diện được giữ lại. Tổ chức file được điều chỉnh theo cấu trúc chung; các bản sao trùng được loại bỏ. Nguồn tài nguyên, mục đích sử dụng AI, kết quả kiểm tra và cách xử lý được ghi trong [nhật ký AI](../../AI_USAGE_LOG.md).
 
 ## 7. Trả lời câu hỏi kiểm tra kiến thức
 

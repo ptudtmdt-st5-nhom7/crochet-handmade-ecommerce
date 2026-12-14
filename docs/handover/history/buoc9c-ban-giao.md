@@ -13,11 +13,11 @@ Hồ sơ tập hợp mã nguồn, tài nguyên, báo cáo kiểm thử, đánh g
 | Danh sách ít nhất tám sản phẩm | `products.html` | Tám sản phẩm có ảnh, tên, giá và liên kết. |
 | Trang chi tiết sản phẩm | `product-detail.html` và bảy file chi tiết bổ sung | Có hình ảnh, tên, giá, mô tả và thuộc tính. |
 | Trang giới thiệu | `about.html` | Có thông tin, hình ảnh và liên hệ. |
-| Ảnh responsive | [Bộ ảnh Buổi 2](minh-chung-buoi2/) | Bốn trang chính tại 1366, 768 và 390 px. |
+| Ảnh responsive | [Bộ ảnh Buổi 2](../../evidence/minh-chung-buoi2) | Bốn trang chính tại 1366, 768 và 390 px. |
 | Hover và focus | `css/style.css`; ảnh tương tác | Có mã và minh chứng kiểm tra. |
-| Báo cáo kiểm thử | [Báo cáo kiểm thử](kiem-thu-tich-hop-buoi2.md) | Có lỗi, cách xử lý, kết quả và phạm vi kiểm tra. |
-| Báo cáo sử dụng AI | [Báo cáo 9B](buoc9b-danh-gia-ai.md) | Hai ví dụ có mã, phân tích, quyết định và minh chứng. |
-| README | [README](../README.md) | Giới thiệu, cấu trúc, trang, công nghệ, cách chạy và giới hạn. |
+| Báo cáo kiểm thử | [Báo cáo kiểm thử](../../testing/history/kiem-thu-tich-hop-buoi2.md) | Có lỗi, cách xử lý, kết quả và phạm vi kiểm tra. |
+| Báo cáo sử dụng AI | [Báo cáo 9B](../../testing/history/buoc9b-danh-gia-ai.md) | Hai ví dụ có mã, phân tích, quyết định và minh chứng. |
+| README | [README](../../../README.md) | Giới thiệu, cấu trúc, trang, công nghệ, cách chạy và giới hạn. |
 | Bảng phân công | README và bảng tiến độ của nhóm | Có nhiệm vụ của cả bảy thành viên. |
 | Mỗi người trả lời sáu câu | [Bài làm 10](https://docs.google.com/document/d/1uIoFsaHZOZoELrRm6Y9PIP3tNZ9jMsXwfM6cFZjABJ8/edit?tab=t.ndz8ebldwwq9) và bản Word tổng hợp | Đủ 7/7 thành viên, mỗi người sáu câu. |
 
@@ -46,8 +46,8 @@ Phần tổng hợp giữ nội dung theo tác giả. Kết quả kiểm thử d
 ## 4. Liên kết hồ sơ
 
 - [Website Lenly Crochet](https://ptudtmdt-st5-nhom7.github.io/crochet-handmade-ecommerce/).
-- [README và hướng dẫn chạy](../README.md).
-- [Báo cáo kiểm thử](kiem-thu-tich-hop-buoi2.md), [bộ ảnh minh chứng](minh-chung-buoi2/).
-- [Đánh giá AI 9B](buoc9b-danh-gia-ai.md), [ảnh trước và sau sửa](minh-chung-9b/).
+- [README và hướng dẫn chạy](../../../README.md).
+- [Báo cáo kiểm thử](../../testing/history/kiem-thu-tich-hop-buoi2.md), [bộ ảnh minh chứng](../../evidence/minh-chung-buoi2).
+- [Đánh giá AI 9B](../../testing/history/buoc9b-danh-gia-ai.md), [ảnh trước và sau sửa](../../evidence/minh-chung-9b).
 - [Bài làm chung](https://docs.google.com/document/d/1uIoFsaHZOZoELrRm6Y9PIP3tNZ9jMsXwfM6cFZjABJ8/edit).
 - [Phân công và tiến độ](https://docs.google.com/spreadsheets/d/1UIP27nPdW2n_PZR36gXBxR1aO9nti8mK8NYxyOvS_0s/edit?gid=0#gid=0).

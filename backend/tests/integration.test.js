@@ -1,6 +1,6 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { randomUUID } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 const { once } = require('node:events');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -117,6 +117,51 @@ test('Quản trị thêm, sửa, xóa danh mục và kiểm tra quyền', async 
   assert.equal((await pool.query('SELECT id FROM categories WHERE id=$1',[body.id])).rowCount,0);
 });
 
+test('VNPay Sandbox: tạo liên kết, kiểm tra IPN và ghi nhận một lần trên đơn thử', async t => {
+  const { createHmac } = require('node:crypto');
+  const settings = {
+    M4_PAYMENT_MODE: 'vnpay', M4_PUBLIC_ORIGIN: 'https://lenly.example.invalid',
+    M4_VNPAY_TMN_CODE: 'TEST0001', M4_VNPAY_HASH_SECRET: randomUUID()
+  };
+  for (const [key, value] of Object.entries(settings)) {
+    const before = process.env[key];
+    process.env[key] = value;
+    t.after(() => {
+      if (before === undefined) delete process.env[key];
+      else process.env[key] = before;
+    });
+  }
+  const customer = session(), staff = session();
+  assert.deepEqual(await customer('/payments/config'), { enabled:true, provider:'vnpay' });
+  await customer('/account/register',{name:'Khách thử',email:'sandbox@example.invalid',password:randomUUID()},201);
+  await staff('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  const body = { items:[{variantId:'KC-002-DEFAULT',quantity:1}], areaId:'province-79',
+    recipient:'Khách thử', phone:'0900000000', address:'Địa chỉ mẫu', paymentMethod:'sandbox' };
+  const quote = await customer('/cod/quote',body);
+  const order = await customer('/cod/orders',{...body,quoteVersion:quote.quoteVersion,requestKey:randomUUID()},201);
+  const payment = await customer('/payments/start',{kind:'ready',code:order.code});
+  const link = new URL(payment.url);
+  assert.equal(link.origin,'https://sandbox.vnpaytest.vn');
+  assert.equal(link.searchParams.get('vnp_ReturnUrl'), settings.M4_PUBLIC_ORIGIN + '/payment.html');
+  assert.equal(link.searchParams.get('vnp_Amount'),String(order.total * 100));
+  // Callback giả lập dùng khóa tạm. Không gửi yêu cầu ra ngoài máy.
+  const params = new URLSearchParams({
+    vnp_Amount:String(order.total * 100),vnp_ResponseCode:'00',vnp_TmnCode:settings.M4_VNPAY_TMN_CODE,
+    vnp_TransactionNo:'100001',vnp_TransactionStatus:'00',vnp_TxnRef:link.searchParams.get('vnp_TxnRef')
+  });
+  async function notify(hash) {
+    const response = await fetch(origin+'/api/order-flow/payments/vnpay/ipn?'+params+'&vnp_SecureHash='+hash);
+    return (await response.json()).RspCode;
+  }
+  assert.equal(await notify('0'.repeat(128)),'97');
+  assert.notEqual((await staff('/admin/orders/'+order.code)).paymentStatus,'paid');
+  const signature = createHmac('sha512',settings.M4_VNPAY_HASH_SECRET).update(params.toString()).digest('hex');
+  assert.equal(await notify(signature),'00');
+  assert.equal(await notify(signature),'02');
+  assert.equal((await staff('/admin/orders/'+order.code)).paymentStatus,'paid');
+  assert.equal((await customer('/payments/result?id='+payment.id)).status,'paid');
+});
+
 test('Đăng ký, đăng nhập, giỏ hàng, COD, giao hàng và thanh toán mô phỏng', async () => {
   const customer = session(), staff = session();
   const user = {name:'Khách mẫu',email:'test@example.invalid',password:randomUUID()};
@@ -124,6 +169,7 @@ test('Đăng ký, đăng nhập, giỏ hàng, COD, giao hàng và thanh toán m�
   await customer('/account/logout',{});
   await customer('/account/login',user);
   await staff('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  assert.deepEqual(await customer('/payments/config'), {enabled:true, provider:'demo'});
   const item = {variantId:'KC-001-DEFAULT',quantity:1};
   const cart = {items:[item],areaId:'province-79',recipient:user.name,phone:'0900000000',address:'Địa chỉ mẫu'};
   await customer('/cod/quote',{...cart,items:[{...item,quantity:99}]},409);
@@ -144,6 +190,7 @@ test('Đăng ký, đăng nhập, giỏ hàng, COD, giao hàng và thanh toán m�
       await customer('/products/KC-001/reviews',review,409);
     } else {
       const payment = await customer('/payments/start',{kind:'ready',code:order.code});
+      assert.equal(payment.provider,'demo');
       const ticket = new URL(payment.url,origin).searchParams.get('ticket');
       await customer('/payments/demo',{id:payment.id,ticket,outcome:'paid'});
       assert.equal((await staff('/admin/orders/'+order.code)).paymentStatus,'paid');
@@ -167,9 +214,14 @@ test('SQL cũ phải có xác nhận, lỗi hoàn tác và giữ nguyên sản p
   await admin.query('CREATE DATABASE ' + oldName);
   const old = new Pool({database:oldName});
   try {
-    const dir = path.resolve(__dirname,'../../database/legacy');
-    const scripts = fs.readdirSync(dir).filter(f=>f.endsWith('.sql')).sort();
-    for (const f of scripts) await old.query(fs.readFileSync(path.join(dir,f),'utf8'));
+    const dir = path.resolve(__dirname, '../..');
+    const scripts = require('./fixtures/legacy/scripts.json');
+    assert.equal(scripts.length, 20);
+    // Giữ nguyên dữ liệu kiểm thử cũ kể cả khi dùng chung SQL với bản hiện tại.
+    const sql = scripts.map(file => fs.readFileSync(path.join(dir, file), 'utf8').replaceAll('\r\n', '\n'));
+    const digest = createHash('sha256').update(JSON.stringify(sql)).digest('hex');
+    assert.equal(digest, '8524ba6df59b15a046cb71fab002b83964e34549d2d2ececb222f955b53eeb1e', 'Bộ SQL cũ đã thay đổi. Kiểm tra các file dùng chung.');
+    for (const statement of sql) await old.query(statement);
     const products = async () => (await old.query('SELECT * FROM products ORDER BY id')).rows;
     const initial = await products();
     assert.ok(initial.length);

@@ -68,7 +68,7 @@ Frontend và backend triển khai song song sau khi thống nhất dữ liệu v
 
 **Công nghệ:** HTML/CSS/JavaScript, Tailwind CSS; Node.js/Express; PostgreSQL, kết nối bằng `pg`; Git/GitHub. Nam phụ trách schema SQL và dữ liệu mẫu; Khanh phối hợp kết nối database. Nhà cung cấp triển khai chưa chốt.
 
-Công việc, người phụ trách, đầu ra và thứ tự bàn giao được ghi trong [kế hoạch triển khai](docs/ke-hoach-trien-khai.md). Giữ các mã DA01–DA24 để theo dõi từ chuẩn bị hệ thống đến nộp và bảo vệ.
+Công việc, người phụ trách, đầu ra và thứ tự bàn giao được ghi trong [kế hoạch triển khai](ke-hoach-trien-khai.md). Giữ các mã DA01–DA24 để theo dõi từ chuẩn bị hệ thống đến nộp và bảo vệ.
 
 Đợt M2 gồm chuẩn bị môi trường, chốt nghiệp vụ, thiết kế dữ liệu/API, hoàn thiện thiết kế màn hình, chạy thử kết nối và lập ca kiểm thử. Thanh toán sandbox được thử kết nối kỹ thuật sớm trước khi hoàn thiện các luồng giao dịch.
 
@@ -80,7 +80,7 @@ Quy trình bàn giao: **Lấy main mới → phát triển trên branch → tự
 
 Phạm vi và mức ưu tiên theo [REQUIREMENTS.md](REQUIREMENTS.md). Đánh giá cơ bản F18 là phần nên có; danh sách yêu thích F27 triển khai sau các chức năng bắt buộc. Thay đổi nghiệp vụ, API, vai trò hoặc thời hạn cần được thống nhất và ghi lại.
 
-Phân công Chương 1 được lưu trong [hồ sơ T01–T11](docs/phan-cong-chuong1.md). Mỗi thành viên cung cấp tài liệu, minh chứng và thông tin sử dụng AI thực tế; Châu tổng hợp [nhật ký AI](AI_USAGE_LOG.md), Đức tổng hợp báo cáo.
+Phân công Chương 1 được lưu trong [hồ sơ T01–T11](phan-cong-chuong1.md). Mỗi thành viên cung cấp tài liệu, minh chứng và thông tin sử dụng AI thực tế; Châu tổng hợp [nhật ký AI](../../AI_USAGE_LOG.md), Đức tổng hợp báo cáo.
 
 ## 4. Rủi ro
 

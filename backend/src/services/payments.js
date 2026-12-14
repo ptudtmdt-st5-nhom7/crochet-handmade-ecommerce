@@ -5,6 +5,8 @@ const { customEvent } = require("../services/custom");
 const { requestRefund } = require("../services/refunds");
 const { querySuccessfulPayment, vietnamTime } = require("../integrations/vnpay-query");
 
+const { demoEnabled, sandboxSettings, paymentConfig } = require("../config/payment");
+
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const compactRef = /^([0-9a-f]{8})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{12})$/i;
 const noPayment = () => new OrderError(404, "PAYMENT_NOT_FOUND", "Không tìm thấy giao dịch phù hợp.");
@@ -14,14 +16,9 @@ const demoSecret = randomBytes(32);
 const demoToken = id => createHmac("sha256", demoSecret).update(id).digest("hex");
 
 function vnpSettings() {
-  const merchant = process.env.M4_VNPAY_TMN_CODE?.trim();
-  const secret = process.env.M4_VNPAY_HASH_SECRET?.trim();
-  const url = process.env.M4_PUBLIC_ORIGIN;
-  if (!/^[a-z0-9]{8}$/i.test(merchant ?? "") || !secret || /^(vnp_HashSecret|M4_VNPAY_HASH_SECRET)$/i.test(secret)
-    || !url || !/^https:\/\/[^/]+\/?$/.test(url)) {
-    throw new OrderError(503, "VNPAY_NOT_CONFIGURED", "Chưa cấu hình tài khoản VNPay Sandbox và URL HTTPS.");
-  }
-  return { merchant, secret, url: url.replace(/\/$/, "") };
+  const config = sandboxSettings();
+  if (!config) throw new OrderError(503, "VNPAY_NOT_CONFIGURED", "Chưa cấu hình tài khoản VNPay Sandbox và URL HTTPS.");
+  return config;
 }
 
 function canonical(params) {
@@ -49,9 +46,7 @@ function paymentLink(payment, ip) {
 }
 
 function availablePayments() {
-  if (process.env.M4_PAYMENT_MODE === "demo") return { enabled:true, provider:"demo" };
-  try { vnpSettings(); return { enabled:true, provider:"vnpay" }; }
-  catch { return { enabled:false, provider:null }; }
+  return paymentConfig();
 }
 
 async function orderLock(db, readyId, customId) {
@@ -123,7 +118,7 @@ function createPayments(pool) {
   async function start(body, account, ip) {
     const kind = body?.kind;
     if (!["ready","deposit","balance"].includes(kind)) throw noPayment();
-    const provider = process.env.M4_PAYMENT_MODE === "demo" ? "demo" : "vnpay";
+    const provider = demoEnabled() ? "demo" : "vnpay";
     if (provider === "vnpay") vnpSettings();
     return transaction(pool, async db => {
       let readyId;
@@ -221,7 +216,7 @@ function createPayments(pool) {
   }
 
   async function demo(body) {
-    if (process.env.M4_PAYMENT_MODE !== "demo" || !uuid.test(body?.id ?? "")
+    if (!demoEnabled() || !uuid.test(body?.id ?? "")
       || !/^[a-f0-9]{64}$/.test(body.ticket ?? "") || !checkedSignature(body.ticket, demoToken(body.id))
       || !["paid","failed","cancelled"].includes(body.outcome)) {
       throw noPayment();

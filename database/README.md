@@ -1,6 +1,6 @@
 # PostgreSQL local
 
-Chạy các lệnh ở gốc repo. `db:migrate` đọc migrations, `db:seed` đọc seeds/required, `db:demo` đọc seeds/demo. Các file SQL trong legacy lưu lại bộ 001–020 ban đầu để đối chiếu và kiểm thử. Không chạy xen kẽ hai bộ. Mẫu quà cũ đã bỏ nên số demo có khoảng trống.
+Chạy các lệnh ở gốc repo. `db:migrate` đọc migrations, `db:seed` đọc seeds/required, `db:demo` đọc seeds/demo. [Danh sách kiểm thử](../backend/tests/fixtures/legacy/scripts.json) giữ thứ tự 001–020, gồm 13 file cũ và 7 file giống hệt dùng chung với migrations và seeds. Khi cần sửa SQL dùng chung, giữ bản cũ cho kiểm thử và viết migration mới. Không chạy xen kẽ hai bộ. Mẫu quà cũ đã bỏ nên số demo có khoảng trống.
 
 ## Database mới
 

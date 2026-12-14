@@ -3,7 +3,7 @@
 Phần này được tách từ PROJECT_PLAN.md ngày 14/11/2026 để lưu lại phân công T01–T11. Thời hạn và trạng thái bên dưới là nội dung lịch sử của bản kế hoạch trước khi tổ chức lại; không dùng làm bảng tiến độ hiện tại.
 
 - [Bản kế hoạch trước khi tách](https://github.com/ptudtmdt-st5-nhom7/crochet-handmade-ecommerce/blob/5992a4f47dad49b4941fb52ad2279c518f856c8d/PROJECT_PLAN.md).
-- [Kế hoạch tổng thể hiện hành](../PROJECT_PLAN.md).
+- [Kế hoạch tổng thể hiện hành](PROJECT_PLAN.md).
 - [GitHub Issues](https://github.com/ptudtmdt-st5-nhom7/crochet-handmade-ecommerce/issues) và [bảng phân công](https://docs.google.com/spreadsheets/d/1UIP27nPdW2n_PZR36gXBxR1aO9nti8mK8NYxyOvS_0s/edit) giữ công việc và minh chứng chi tiết.
 
 ### 3.1. Công việc Chương 1
@@ -24,7 +24,7 @@ Các thời hạn dưới đây kế thừa bảng phân công đang dùng; đâ
 
 **PIC và phối hợp:** Quyến; Nam hỗ trợ cập nhật
 
-**Kết quả cần đạt:** docs/competitor-analysis.md có URL, so sánh và lý do áp dụng
+**Kết quả cần đạt:** docs/project/competitor-analysis.md có URL, so sánh và lý do áp dụng
 
 **Thời hạn:** 17:00 20/10/2026
 
@@ -64,7 +64,7 @@ Các thời hạn dưới đây kế thừa bảng phân công đang dùng; đâ
 
 **PIC và phối hợp:** Khanh
 
-**Kết quả cần đạt:** docs/business-workflow.md khớp vai trò, mã và thanh toán tại T05
+**Kết quả cần đạt:** docs/architecture/history/business-workflow.md khớp vai trò, mã và thanh toán tại T05
 
 **Thời hạn:** 22:00 20/10/2026
 

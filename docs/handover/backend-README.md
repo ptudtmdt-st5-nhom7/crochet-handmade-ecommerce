@@ -2,7 +2,7 @@ Bản lưu trước khi tách thư mục. Lệnh và đường dẫn dưới đ�
 
 # Backend Lenly Crochet
 
-Để chạy bản M5 đầy đủ trong VS Code, xem [hướng dẫn bật PostgreSQL, nạp 20 file SQL và chạy Node.js](../HUONG-DAN-CHAY.txt). Các bước cài đặt theo DA05, M3 và M4 bên dưới ghi lại quá trình phát triển trước đó.
+Để chạy bản M5 đầy đủ trong VS Code, xem [hướng dẫn bật PostgreSQL, chạy migration và seed và chạy Node.js](../../HUONG-DAN-CHAY.txt). Các bước cài đặt theo DA05, M3 và M4 bên dưới ghi lại quá trình phát triển trước đó.
 
 ## Phạm vi
 
@@ -29,12 +29,12 @@ copy .env.example .env
 Nếu đã có file .env, giữ cấu hình đang dùng, không ghi đè.
 
 Trong pgAdmin, tạo database `crochet_dev` nếu chưa có. Trên database trống,
-chạy lần lượt [001_schema.sql](sql/001_schema.sql) và [002_seed.sql](sql/002_seed.sql).
+chạy lần lượt [001_schema.sql](../../backend/tests/fixtures/legacy/001_schema.sql) và [002_seed.sql](../../backend/tests/fixtures/legacy/002_seed.sql).
 Nếu database đã có bảng và dữ liệu DA03, bỏ qua bước nạp lại.
-Trên nhánh M3, chạy tiếp [003_guest_cod_orders.sql](sql/003_guest_cod_orders.sql)
-và [004_demo_shipping.sql](sql/004_demo_shipping.sql). Script `003` bổ sung bảng
+Trên nhánh M3, chạy tiếp [003_guest_cod_orders.sql](../../backend/tests/fixtures/legacy/003_guest_cod_orders.sql)
+và [004_demo_shipping.sql](../../backend/tests/fixtures/legacy/004_demo_shipping.sql). Script `003` bổ sung bảng
 đơn mua lẻ, trạng thái và lưu vết. Script `004` nạp các vùng giao để thử phí COD.
-Trên nhánh M4.2, chạy thêm [005_gift_checkout.sql](sql/005_gift_checkout.sql) một
+Trên nhánh M4.2, chạy thêm [005_gift_checkout.sql](../../backend/tests/fixtures/legacy/005_gift_checkout.sql) một
 lần sau `004`. Nâng cấp database M3 có sẵn chỉ cần chạy `005`.
 Mở `.env` và điền thông tin PostgreSQL trên máy:
 
@@ -51,7 +51,7 @@ Thay mật khẩu mẫu bằng mật khẩu PostgreSQL của người chạy.
 Không commit .env hoặc thư mục node_modules.
 
 Khi dùng Neon, đặt chuỗi kết nối có TLS vào biến `DATABASE_URL` trên Render.
-Với database đã nạp đến file 019, chạy riêng [020_retire_legacy_gift_templates.sql](sql/020_retire_legacy_gift_templates.sql)
+Với database đã nạp đến file 019, chạy riêng [020_retire_legacy_gift_templates.sql](../../backend/tests/fixtures/legacy/020_retire_legacy_gift_templates.sql)
 trên PostgreSQL đang dùng. Triển khai lại mã nguồn trên Render không tự chạy file SQL này.
 Khi biến này trống, backend dùng các biến `PG*` như ví dụ cục bộ ở trên.
 
@@ -118,7 +118,7 @@ không kết nối được PostgreSQL.
 - [API danh sách](http://127.0.0.1:3000/api/products) trả `{ "data": [...] }` với 8 sản phẩm sau khi nạp dữ liệu mẫu.
 - [API chi tiết KC-001](http://127.0.0.1:3000/api/products/KC-001) trả một sản phẩm và các biến thể đang bán.
 - [Trang danh sách](http://127.0.0.1:3000/products.html) gọi API cùng địa chỉ. Thử tìm theo tên hoặc mã, lọc danh mục và sắp xếp theo giá.
-- Kết quả của bản kết nối được ghi ở [báo cáo DA05](../docs/ban-giao-da05.md).
+- Kết quả của bản kết nối được ghi ở [báo cáo DA05](history/ban-giao-da05.md).
 
 ### Kiểm tra luồng COD M3
 
@@ -127,7 +127,7 @@ Mở [giỏ hàng](http://127.0.0.1:3000/cart.html) sau khi thêm hàng lẻ, ho
 Kiểm tra đơn mới trong [Tài khoản](http://127.0.0.1:3000/account-m4.html)
 và [Đơn hàng trong Admin](http://127.0.0.1:3000/admin-m4.html).
 Quy tắc và giới hạn hiện tại nằm trong
-[bảng tổng hợp quy tắc Lenly](../docs/bang-tong-hop-quy-tac-lenly.md).
+[bảng tổng hợp quy tắc Lenly](../architecture/history/bang-tong-hop-quy-tac-lenly.md).
 
 ### Kiểm tra checkout chung M4.2
 
@@ -139,21 +139,21 @@ Quy tắc và giới hạn hiện tại nằm trong
   `allowedVariantIds`. Báo phí và đặt COD giữ `items` cho hàng lẻ và nhận thêm
   `gifts` với `giftSetId`, `setQuantity` và `items` theo biến thể. Đơn hỗn hợp trả
   `singleItems`, `giftSets` và `items` là tổng nhu cầu theo biến thể.
-- Xem [các ca kiểm thử thủ công](../README.md#chạy-và-kiểm-thử-bản-m5) để kiểm tra bản hiện tại.
+- Xem [các ca kiểm thử thủ công](../../README.md) để kiểm tra bản hiện tại.
 
 ### Chạy bản chức năng M4 trước khi thiết kế M5
 
-Nạp thêm [006_m4_functions.sql](sql/006_m4_functions.sql) một lần sau 005.
-Sau 006, nạp lần lượt [013_product_reviews.sql](sql/013_product_reviews.sql),
-[014_shipping_provinces.sql](sql/014_shipping_provinces.sql) và
-[015_account_phone.sql](sql/015_account_phone.sql), rồi
-[017_shipping_rates.sql](sql/017_shipping_rates.sql) để bật hai mức phí giao
-và [018_admin_product_removal.sql](sql/018_admin_product_removal.sql) để hỗ trợ xóa sản phẩm trong Admin.
+Nạp thêm [006_m4_functions.sql](../../backend/tests/fixtures/legacy/006_m4_functions.sql) một lần sau 005.
+Sau 006, nạp lần lượt [013_product_reviews.sql](../../database/migrations/005_product_reviews.sql),
+[014_shipping_provinces.sql](../../database/seeds/required/002_shipping_provinces.sql) và
+[015_account_phone.sql](../../database/migrations/006_account_phone.sql), rồi
+[017_shipping_rates.sql](../../backend/tests/fixtures/legacy/017_shipping_rates.sql) để bật hai mức phí giao
+và [018_admin_product_removal.sql](../../backend/tests/fixtures/legacy/018_admin_product_removal.sql) để hỗ trợ xóa sản phẩm trong Admin.
 Quản lý Lenly lưu hai mức phí cho TP. Hồ Chí Minh và các tỉnh/thành khác.
-Mở [bàn giao M4](../docs/ban-giao-m4-chuc-nang.md) để thử ba luồng trên trình duyệt.
+Mở [bàn giao M4](history/ban-giao-m4-chuc-nang.md) để thử ba luồng trên trình duyệt.
 
 Với database M5 đã nạp đủ 19 file SQL, mở `/product-detail.html?id=TL-001` để thử
-mua vật tư Thú len thỏ. [016_demo_product_promotions.sql](sql/016_demo_product_promotions.sql)
+mua vật tư Thú len thỏ. [016_demo_product_promotions.sql](../../backend/tests/fixtures/legacy/016_demo_product_promotions.sql)
 bổ sung khuyến mãi mẫu cho bốn thành phẩm.
 Mở `/products.html` để chọn mẫu hoặc `/products.html?view=materials` để xem
 len sợi, phụ liệu và dụng cụ. Mỗi mẫu có lựa chọn mua thành phẩm hoặc mua vật tư.
@@ -192,7 +192,7 @@ nơ và thiệp. Tồn cần giữ là tổng số mua lẻ và số món có tr
 - Khởi động bằng npm start: đã chạy được.
 - GET /health: trả về status ok và service crochet-backend.
 - GET /health/db: trả về status ok và database crochet_dev.
-- Minh chứng được lưu tại ../docs/minh-chung-da01/.
+- Minh chứng được lưu tại ../docs/evidence/minh-chung-da01/.
 
 Đã chạy thử npm run dev thành công; backend tự khởi động lại khi lưu thay đổi server.js.
 

@@ -23,8 +23,13 @@ async function check(pool) {
     (SELECT count(*) FROM shop_shipping_rates) rates`);
   console.log(counts, 'Demo:', demo.filter(f => applied.has(f.name)).length + '/' + demo.length);
   if (!Number(counts.categories) || !Number(counts.provinces) || !Number(counts.rates)) throw Error('Thiếu dữ liệu nền.');
-  if ((process.env.M3_ADMIN_PASSWORD || '').length < 12) console.warn('Chưa cấu hình mật khẩu Admin demo từ 12 ký tự.');
-  if (process.env.M4_PAYMENT_MODE !== 'demo') console.warn('Để mô phỏng thanh toán đặt M4_PAYMENT_MODE=demo.');
+  const length = (process.env.M3_ADMIN_PASSWORD || '').length;
+  if (length < 12 || length > 256) console.warn('Đặt M3_ADMIN_PASSWORD từ 12 đến 256 ký tự để đăng nhập /admin.html.');
+  const { provider } = require('../backend/src/config/payment').paymentConfig();
+  if (provider === 'demo') console.log('Thanh toán: COD và mô phỏng local, không trừ tiền.');
+  else if (provider === 'vnpay') console.log('Thanh toán: COD và VNPay Sandbox. Chưa xác minh khóa với cổng.');
+  else console.warn('Chỉ có COD. Để thử thanh toán trên máy cá nhân, đặt M4_PAYMENT_MODE=demo và khởi động lại.');
+
   await new Promise((resolve, reject) => {
     const socket = net.createServer().once('error', async error => {
       if (error.code !== 'EADDRINUSE') return reject(error);

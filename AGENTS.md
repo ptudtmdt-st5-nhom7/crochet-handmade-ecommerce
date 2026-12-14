@@ -11,16 +11,16 @@ và tạo giỏ quà theo ngân sách.
 ## 2. Phạm vi
 
 Chỉ triển khai các chức năng đã được nhóm thống nhất
-trong REQUIREMENTS.md.
+trong docs/project/REQUIREMENTS.md.
 
-Các nội dung chưa được ghi là yêu cầu đã chốt trong REQUIREMENTS.md
+Các nội dung chưa được ghi là yêu cầu đã chốt trong docs/project/REQUIREMENTS.md
 không được tự ý triển khai.
 Không tự ý thêm chức năng hoặc chọn công nghệ thay nhóm.
 
 Công nghệ đã thống nhất: Frontend (HTML5, CSS3, JavaScript thuần,
 Tailwind CSS), Backend (Node.js, Express.js), cơ sở dữ liệu
 (PostgreSQL, thư viện `pg`), quản lý mã nguồn (Git, GitHub).
-Xem REQUIREMENTS.md, mục 6.
+Xem docs/project/REQUIREMENTS.md, mục 6.
 
 ### Phạm vi riêng của bài tập Buổi 2
 
@@ -36,7 +36,7 @@ giới hạn trong README.
 
 Buổi 3 kế thừa giao diện Buổi 2 và bổ sung JavaScript thuần/localStorage
 theo đề, cùng luồng giỏ quà theo ngân sách đã được trưởng nhóm yêu cầu.
-Đọc phần Buổi 3 trong `docs/quy-uoc.md` và nhiệm vụ hiện hành trước khi
+Đọc phần Buổi 3 trong `docs/project/quy-uoc.md` và nhiệm vụ hiện hành trước khi
 sửa mã liên quan. Giới hạn không JavaScript ở mục Buổi 2 là ngữ cảnh
 lịch sử, không phải lệnh cấm triển khai bài Buổi 3.
 

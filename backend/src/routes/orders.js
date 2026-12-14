@@ -19,7 +19,7 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
   const rejectedLogins = new Map();
   const adminName = process.env.M3_ADMIN_NAME?.trim() || "admin";
   const password = process.env.M3_ADMIN_PASSWORD;
-  const expectedPassword = password && password.length >= 12 ? passwordHash(password) : null;
+  const expectedPassword = password && password.length >= 12 && password.length <= 256 ? passwordHash(password) : null;
 
   function sessionFrom(req) {
     const token = req.headers.cookie?.match(/(?:^|;\s*)lenly_admin=([a-f0-9]{64})(?:;|$)/)?.[1];
@@ -106,7 +106,7 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
 
   router.post("/admin/login", (req, res) => {
     if (!expectedPassword) {
-      return sendError(res, 503, "ADMIN_NOT_CONFIGURED", "Chưa cấu hình tài khoản quản trị M3.");
+      return sendError(res, 503, "ADMIN_NOT_CONFIGURED", "Đăng nhập quản trị bằng mật khẩu riêng chưa được cấu hình. Hãy dùng tài khoản Lenly có quyền quản trị.");
     }
     const now = Date.now();
     let entry = rejectedLogins.get(req.ip);

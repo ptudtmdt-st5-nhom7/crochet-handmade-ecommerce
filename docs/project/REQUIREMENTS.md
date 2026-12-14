@@ -1,6 +1,6 @@
 # Requirements
 
-[Bảng tổng hợp quy tắc Lenly](docs/bang-tong-hop-quy-tac-lenly.md) ghi các quyết định
+[Bảng tổng hợp quy tắc Lenly](../architecture/history/bang-tong-hop-quy-tac-lenly.md) ghi các quyết định
 DA02.4, điểm thay đổi so với hồ sơ ban đầu và tình trạng triển khai theo từng luồng.
 
 ## 1. Mục tiêu dự án
