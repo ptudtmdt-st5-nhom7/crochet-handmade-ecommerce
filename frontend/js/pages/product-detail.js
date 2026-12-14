@@ -553,29 +553,7 @@ function setupPhotoMotion(image) {
     close.onclick = () => viewer.close();
     viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
     viewer.className = 'photo-viewer';
-    const views = document.querySelector('.detail-views').cloneNode(true);
-    views.hidden = false;
-    viewer.append(views);
-    function selectPhoto(view) {
-        scale = view ? 1.85 : 1;
-        x = [0, .01, -.12][view] * photo.offsetWidth * (scale - 1);
-        y = [0, .12, -.22][view] * photo.offsetHeight * (scale - 1);
-        Array.from(views.children).forEach((button, index) => {
-            button.setAttribute('aria-pressed', String(index === view));
-        });
-        draw();
-    }
-    Array.from(views.children).forEach((button, index) => {
-        button.addEventListener('click', () => selectPhoto(index));
-    });
     let previousOverflow;
-    viewer.addEventListener('keydown', event => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        event.preventDefault();
-        const buttons = [...views.children];
-        const current = buttons.findIndex(b => b.getAttribute('aria-pressed') === 'true');
-        selectPhoto((current + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length);
-    });
     viewer.onclose = () => {
         pointers.clear();
         document.documentElement.style.overflow = previousOverflow;
@@ -589,8 +567,9 @@ function setupPhotoMotion(image) {
         previousOverflow = document.documentElement.style.overflow;
         document.documentElement.style.overflow = 'hidden';
         viewer.showModal();
-        views.querySelectorAll('img').forEach(thumb => { thumb.src = photo.src; });
-        selectPhoto(Number(frame.dataset.view) || 0);
+        scale = 1;
+        x = y = 0;
+        draw();
         window.addEventListener('resize', draw);
         if (!reduce.matches) viewer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
     };
@@ -615,7 +594,7 @@ function animateProductPage() {
             observer.unobserve(node);
             const siblings = [...node.parentElement.children];
             const index = siblings.indexOf(node);
-            const thumbnail = node.matches('.detail-views button,.detail-related-card');
+            const thumbnail = node.matches('.detail-related-card');
             const frames = node.matches('.detail-frame')
                 ? [{ clipPath:'inset(8% 47% round 24px)', opacity:0 }, { clipPath:'inset(0% round 24px)', opacity:1 }]
                 : thumbnail || node.matches('.detail-price') ? pop : rise;
@@ -626,7 +605,7 @@ function animateProductPage() {
             node.addEventListener('pointerdown', () => anim.cancel(), {once:true});
         }
     });
-    document.querySelectorAll('.detail-frame,.detail-views button,.detail-information > :is(h1,.eyebrow,.detail-meta,.detail-price),.detail-overview > div,.detail-reviews,.detail-related-card')
+    document.querySelectorAll('.detail-frame,.detail-information > :is(h1,.eyebrow,.detail-meta,.detail-price),.detail-overview > div,.detail-reviews,.detail-related-card')
         .forEach(node => observer.observe(node));
     const pulse = node => node.animate([{ opacity:.5, translate:'0 4px' }, { opacity:1, translate:'0 0' }], {duration:230});
     const total = document.querySelector('[data-diy-total]');
@@ -753,21 +732,7 @@ function renderProduct(product) {
     if (image) {
         const placeholder = document.querySelector('[data-detail-image-placeholder]');
         const imagePath = typeof product.image === 'string' ? product.image.trim() : '';
-        const views = document.querySelector('.detail-views');
-        const frame = image.parentElement;
-        const selectView = index => {
-            frame.dataset.view = index;
-            resetPhotoMotion();
-            [...views.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-        };
-        selectView(isYarn(product) ? Number(frame.dataset.view || 0) : 0);
-        views.hidden = !imagePath;
-        if (imagePath) [...views.children].forEach((button, i) => {
-            button.querySelector('img').src = imagePath;
-            button.onclick = () => selectView(i);
-        });
         const showMissingImage = () => {
-            views.hidden = true;
             image.hidden = true;
             resetPhotoMotion();
             if (placeholder) placeholder.hidden = false;

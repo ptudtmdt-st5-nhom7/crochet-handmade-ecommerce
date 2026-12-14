@@ -2,7 +2,7 @@ import { withCartLock } from '../utils/shopper.js';
 import { fetchProductCards } from '../api/product-api.js';
 import { usesSampleCatalog } from '../services/purchase-catalog.js';
 import { renderMaterials, renderProducts } from '../components/product-list.js';
-import { initProductFilters } from '../utils/product-filters.js';
+import { filterAndSortProducts, initProductFilters } from '../utils/product-filters.js';
 import { addSingleItems, updateCartBadge } from '../services/cart.js';
 import { groupRetailYarn, isYarn } from '../utils/yarn.js';
 import { giftPackagingRetailCategory, isGiftPackaging } from '../services/gift-packaging.js';
@@ -44,12 +44,27 @@ export function initProductsPage() {
   }
   let sourceProducts = [];
   let showMaterials = false;
+  let otherProducts = [];
+  function matches(items, query) {
+    return filterAndSortProducts(items, { query }).length > 0;
+  }
   const initialQuery = parameters.get('q');
   if (initialQuery !== null) search.value = initialQuery;
   if (siteSearch) siteSearch.value = search.value;
 
   const applySiteSearch = () => {
-    search.value = siteSearch.value;
+    const query = siteSearch.value.trim();
+    if (query && !matches(sourceProducts, query) && matches(otherProducts, query)) {
+      const target = new URL(location.href);
+      target.hash = '';
+      target.searchParams.delete('category');
+      target.searchParams.set('q', query);
+      if (showMaterials) target.searchParams.delete('view');
+      else target.searchParams.set('view', 'materials');
+      location.assign(target.href);
+      return;
+    }
+    search.value = query;
     search.dispatchEvent(new Event('input', { bubbles: true }));
   };
   if (siteSearch && searchButton) {
@@ -145,6 +160,12 @@ export function initProductsPage() {
       materialCategories.has(parameters.get('category') ?? location.hash.slice(1));
     if (materials.length > 0 || showMaterials) {
       const finished = sourceProducts.filter(product => !materialCategories.has(product.category));
+      if (initialQuery?.trim() && !parameters.has('category') && !location.hash &&
+          !matches(showMaterials ? materials : finished, initialQuery) &&
+          matches(showMaterials ? finished : materials, initialQuery)) {
+        showMaterials = !showMaterials;
+      }
+      otherProducts = showMaterials ? finished : materials;
       sourceProducts = showMaterials ? materials : finished;
       const finishedLink = views.querySelector('[data-catalog-finished]');
       const materialsLink = views.querySelector('[data-catalog-materials]');

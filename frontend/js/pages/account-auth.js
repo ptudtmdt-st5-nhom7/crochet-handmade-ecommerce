@@ -5,6 +5,18 @@ import { enterAccount } from '../utils/storage.js';
 
 const storeUrl = new URL('../../', import.meta.url);
 
+// Chrome chuyển tên miền quốc tế sang ASCII ở ô email lúc đăng ký.
+function loginIdentifier(value) {
+    const input = value.trim();
+    const match = /^([^@\s]+)@([\p{L}\p{M}\p{N}.-]+)$/u.exec(input);
+    if (!match || !/[^\x00-\x7f]/.test(match[2])) return input;
+    try {
+        return match[1] + '@' + new URL('https://' + match[2]).hostname;
+    } catch {
+        return input;
+    }
+}
+
 function passwordField(form, label, name, register) {
     const input = field(form, label, name, {
         type: 'password', required: '', maxlength: 128,
@@ -39,7 +51,7 @@ export function renderAuthCard(container, { register = false, returnTo, onLogin 
         if (register && data.password !== data.confirmPassword) throw new Error('Hai lần nhập mật khẩu chưa khớp.');
         const account = await api(register ? '/account/register' : '/account/login', register
             ? { name: data.name, email: data.email, phone: data.phone, password: data.password }
-            : { identifier: data.identifier, password: data.password, remember: instance.elements.remember.checked });
+            : { identifier: loginIdentifier(data.identifier), password: data.password, remember: instance.elements.remember.checked });
         await withCartLock(() => enterAccount(account));
         if (account.role === 'admin') {
             location.assign(new URL('admin.html', storeUrl).href);

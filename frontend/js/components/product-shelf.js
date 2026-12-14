@@ -4,7 +4,7 @@ import { materialImagePath } from '../services/purchase-catalog.js';
 
 import { scopedKey, shopperId } from '../utils/shopper.js';
 const viewedKey = 'lenly.recentlyViewed';
-const visibleLimit = 4;
+const visibleLimit = 3;
 const historyLimit = visibleLimit + 1; // Chừa một vị trí cho sản phẩm đang mở.
 
 export function readViewedProductIds() {

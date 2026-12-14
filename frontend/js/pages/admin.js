@@ -677,13 +677,15 @@ menuToggle.addEventListener('click',()=>{
 signout.addEventListener('click',async ()=>{
     signout.disabled = true;
     try {
-        await api('/admin/logout',{});
-        const { switchShopper } = await import('../utils/shopper.js');
-        switchShopper(null);
+        const result = await api('/admin/logout',{});
+        if (result.clearAccount) {
+            const { switchShopper } = await import('../utils/shopper.js');
+            switchShopper(null);
+        }
         ++browseVersion;
         layout.hidden = signout.hidden = true;
         panel.replaceChildren();
-        location.replace(new URL('../../account.html',import.meta.url).href);
+        location.reload();
     } catch (error) {
         signout.disabled = false;
         notice(error.message,true);

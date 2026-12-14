@@ -1557,3 +1557,39 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 - 14/12/2026 · OpenAI Codex · Nam yêu cầu bỏ gợi ý và lịch sử khỏi đăng nhập, đăng ký. Chỉ tải lịch sử khi đã đăng nhập, ẩn khi đăng xuất. Đăng ký không có hai mục này. Nhóm cần duyệt lại giao diện tài khoản.
 
 - 14/12/2026 · OpenAI Codex · Nam yêu cầu sửa các luồng mua hàng, tồn kho và dữ liệu cũ. Tách giỏ, lịch sử theo tài khoản trên trình duyệt, khóa ghi giữa các tab, trừ đúng biến thể ở checkout, kiểm tra tồn giữ trước khi sửa, xác nhận và giao. Tiếp nhận danh mục cũ bằng cờ riêng. 16 bài thử đạt trên PostgreSQL riêng, gồm hủy đơn, hoàn kho và hoàn tiền mô phỏng. Nhóm cần thử lại trên thiết bị thật trước khi ghép.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu bỏ ba ảnh thu nhỏ ở chi tiết sản phẩm. Đã gỡ hàng ảnh và xử lý chọn góc, giữ ảnh chính và chức năng phóng to. Nhóm duyệt lại bố cục.
+
+- 14/12/2026 · OpenAI Codex · Nam muốn căn liên kết quay lại với đáy ảnh và giảm khoảng trống trước mô tả. Điều chỉnh CSS hai cột, giữ bố cục di động. Nhóm xem lại trên Preview.
+
+- 14/12/2026 · OpenAI Codex · Nam muốn giãn khoảng trước mô tả cho đều. Đặt 48px theo khoảng dưới khối mô tả trên desktop. Nhóm xem lại bố cục.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu căn đều ba khoảng dọc. Dùng chung khoảng cách và căn mép chữ tiêu đề gợi ý. Cần xem lại trên trình duyệt.
+
+- 14/12/2026 · OpenAI Codex · Nam nhận thấy hai hàng sản phẩm lệch nhau. Đồng bộ lưới, tiêu đề và khoảng cách của gợi ý và lịch sử, giữ số lượng lịch sử. Cần xem lại trên các màn hình.
+
+- 14/12/2026 · OpenAI Codex · Nam muốn căn chữ hai tiêu đề gợi ý và lịch sử theo khối đánh giá. Thụt 32px và tăng lên 26px, màn hình nhỏ dùng 18px và 21px. Giữ lưới ảnh. Nhóm duyệt trên Preview.
+
+- 14/12/2026 · OpenAI Codex · Theo góp ý của Nam, giảm lề hai tiêu đề về 14px và 8px trên màn hình nhỏ. Giữ cỡ chữ, chờ duyệt giao diện.
+
+- 14/12/2026 · OpenAI Codex · Nam xác nhận căn theo viền ngoài. Bỏ lề thụt của cả hai tiêu đề, giữ chữ lớn. Chờ duyệt trên Preview.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu căn liên kết quay lại của vật tư như thành phẩm. Cho liên kết nằm cuối cột, giữ viền thông tin phía trên và khôi phục khoảng cách chung. Nhóm duyệt lại trên Preview.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu chỉ hiện ba sản phẩm xem gần nhất. Giảm giới hạn chung xuống ba, giữ lọc trùng và bỏ qua sản phẩm hiện tại. Nhóm xem lại trên Preview.
+
+- 14/12/2026 · OpenAI Codex · Nam chỉ ra hàng thẻ vật tư không đều. Kéo đều chiều cao từng hàng và neo giá cùng nút mua ở đáy. Chờ kiểm tra trực quan.
+
+## 2026-12-14 – Kiểm thử khách vãng lai
+- Công cụ Codex, Chrome, Node.js và PostgreSQL thử nghiệm.
+- Yêu cầu kiểm thử luồng mua hàng. Tìm VT-003 từ trang chủ trả 0 dù vật tư còn hàng.
+- Dùng bộ lọc hiện có để chuyển nhóm khi chỉ nhóm kia có kết quả. Đã thử VT-003, KC-001, Len Milk Cotton, từ khóa sai, giỏ hai tab và bộ quà trên localhost.
+- Nhóm cần duyệt lại cách tìm khi từ khóa khớp cả hai nhóm (ưu tiên nhóm đang mở).
+
+## 2026-12-14 – Kiểm tra tài khoản và COD
+- Codex, Chrome, PostgreSQL thử nghiệm. Theo yêu cầu kiểm thử, đã chuẩn hóa tên miền quốc tế ở ô đăng nhập để khớp với email lúc đăng ký trên Chrome.
+- Đã đăng nhập lại tài khoản thử, giỏ 7 gấu đặt 4 còn 3, PostgreSQL ghi nhận 4. Nhóm cần kiểm tra thêm trên các trình duyệt khác.
+
+## 2026-12-14 – Đồng bộ đơn hàng và đăng xuất quản trị
+- Codex, Chrome và Node test. Yêu cầu cập nhật đơn khi quay lại tab và giữ phiên khách khi thoát quản trị riêng. Đã tách thao tác xóa phiên theo vai trò và tải lại lịch sử khi tab hoạt động.
+- Đơn QA tự chuyển sang Đang giao, phiên khách còn sau F5. 17 bài kiểm thử đạt, gồm đổi mật khẩu biết mật khẩu cũ. Quên mật khẩu hiện chỉ dẫn tới liên hệ. Nhóm kiểm tra thêm trường hợp đăng nhập bằng tài khoản có vai trò admin.

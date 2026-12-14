@@ -19,6 +19,48 @@ const orderColumns = [
     ['status', 'Trạng thái'], ['payment', 'Thanh toán'], ['review', 'Đánh giá'],
 ];
 let loadVersion = 0;
+let historyOwner;
+let lastOrders;
+let refreshTimer;
+
+function scheduleOrderRefresh() {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(async () => {
+        if (document.hidden || dashboard.hidden || !historyOwner || find('#lich-su-don').hidden) return;
+        const version = loadVersion;
+        const owner = historyOwner;
+        const request = refreshTimer;
+        const stale = () => version !== loadVersion || request !== refreshTimer;
+        try {
+            const current = await api('/account');
+            if (stale()) return;
+            if (current.id !== owner) return await reload();
+            const orders = await api('/account/orders');
+            if (stale() || JSON.stringify(orders) === lastOrders) return;
+            const expanded = [...history.querySelectorAll('[aria-expanded="true"]')].map(button => {
+                const id = button.getAttribute('aria-controls');
+                return [id, document.getElementById(id)?.querySelector('[name="reason"]')?.value];
+            });
+            renderOrderHistory(orders);
+            for (const [id, reason] of expanded) {
+                const detail = document.getElementById(id);
+                if (!detail) continue;
+                detail.hidden = false;
+                detail.closest('tbody').querySelector('[aria-controls]').setAttribute('aria-expanded', 'true');
+                const field = detail.querySelector('[name="reason"]');
+                if (field && reason) field.value = reason;
+            }
+        } catch (error) {
+            if (stale()) return;
+            if (error.status === 401) return reload().catch(err => notice(err.message,true));
+            notice(error.message,true);
+        }
+    }, 150);
+}
+window.addEventListener('focus', scheduleOrderRefresh);
+document.addEventListener('visibilitychange', scheduleOrderRefresh);
+window.addEventListener('hashchange', scheduleOrderRefresh);
+window.addEventListener('pageshow', event => { if (event.persisted) scheduleOrderRefresh(); });
 
 function showAccountPanel() {
     if (dashboard.hidden) return;
@@ -87,6 +129,7 @@ function renderOrderDetails(order) {
 }
 
 function renderOrderHistory(orders) {
+    lastOrders = JSON.stringify(orders);
     const table = node('table', null, { class: 'account-order-table', role: 'table', 'aria-labelledby': 'account-orders-title' });
     const head = node('thead', null, { role: 'rowgroup' });
     const headings = node('tr', null, { role: 'row' });
@@ -156,6 +199,7 @@ function renderOrderHistory(orders) {
 
 async function reload() {
     const version = ++loadVersion;
+    historyOwner = null;
     const current = await api('/account').catch(error=>{ if (error.status !== 401) throw error; return null; });
     if (version !== loadVersion) return;
     updateAccountShortcut(current);
@@ -222,6 +266,7 @@ async function reload() {
             }));
         addressPanel.append(box);
     }
+    historyOwner = current.id;
     renderOrderHistory(orders);
     showAccountPanel();
 }

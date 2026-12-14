@@ -335,7 +335,8 @@
 .products-page .product-card .button-secondary { color: var(--catalog-plum); border-color: #d6a7b4; }
 .products-page .product-card .button-secondary:hover:not(:disabled) { background: #faeef1; }
 
-.products-page .product-grid:has(.material-card) { align-items: start; }
+.products-page .product-grid:has(.material-card) { align-items: stretch; }
+.products-page .material-card .product-card-content { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 .products-page .material-card .product-card-image { aspect-ratio: 4 / 3; }
 .products-page .material-card .product-card-image[src^="images/catalog-materials/"] { object-fit: cover; }
 .products-page .material-card .product-name { min-height: 0; margin-bottom: 6px; }
@@ -349,8 +350,8 @@
 .products-page .material-card-choices label { gap: 4px; font-size: .8rem; font-weight: 600; }
 .products-page .material-card-choices select { min-height: 40px; min-width: 0; padding-inline: 7px; font-size: .85rem; }
 .products-page .material-card .product-price {
-  margin: 8px 0 3px;
-  padding: 0;
+  margin: auto 0 3px;
+  padding: 8px 0 0;
   line-height: 1.3;
 }
 .products-page .material-card .button { margin-top: 6px; }

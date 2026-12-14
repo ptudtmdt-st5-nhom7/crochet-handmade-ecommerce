@@ -137,13 +137,14 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
   });
 
   router.post("/admin/logout", requireAdmin, endpoint(async (req, res) => {
-    await accounts.clear(req,res);
+    const clearAccount = (await accounts.current(req))?.role === "admin";
+    if (clearAccount) await accounts.clear(req,res);
     sessions.delete(sessionFrom(req).token);
     res.clearCookie("lenly_admin", {
       httpOnly: true, sameSite: "strict", path: "/api/order-flow/admin",
       secure: req.secure || process.env.M3_SECURE_COOKIES === "1",
     });
-    res.json({ data: { signedOut: true } });
+    res.json({ data: { signedOut: true, clearAccount } });
   }));
 
   router.get("/admin/orders", requireAdmin, endpoint(async (req, res) => {

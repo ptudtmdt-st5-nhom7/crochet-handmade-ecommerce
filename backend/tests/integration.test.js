@@ -36,15 +36,19 @@ after(async () => {
 });
 
 function session() {
-  let cookie = '';
+  const cookies = new Map();
   return async (route, body, expected = 200) => {
+    const cookie = [...cookies.values()].join('; ');
     const res = await fetch(origin + '/api/order-flow' + route, {
       method:body ? 'POST' : 'GET', headers:{'Content-Type':'application/json',cookie},
       body:body && JSON.stringify(body)
     });
     const data = await res.json();
     assert.equal(res.status,expected,route + ' ' + JSON.stringify(data.error));
-    if (res.headers.has('set-cookie')) cookie = res.headers.getSetCookie().at(-1).split(';')[0];
+    for (const header of res.headers.getSetCookie()) {
+      const pair = header.split(';')[0];
+      cookies.set(pair.split('=')[0],pair);
+    }
     return data.data;
   };
 }
@@ -265,4 +269,23 @@ test('Tiếp nhận danh mục cũ không ghi đè giá và không xóa bộ qu�
   assert.equal((await pool.query("SELECT price FROM product_variants WHERE id='TL-001-DEFAULT'")).rows[0].price,125000);
   assert.equal((await pool.query("SELECT id FROM gift_sets WHERE id='GIFT-01'")).rowCount,1);
   assert.equal((await status(pool)).adopted.size,demo.length);
+});
+
+test('Đăng xuất quản trị riêng vẫn giữ phiên khách và đổi mật khẩu thật',async()=>{
+  const client=session(), other=session();
+  const user={name:'QA Lenly',email:'sessions@example.invalid',password:randomUUID()};
+  await client('/account/register',user,201);
+  await other('/account/login',user);
+  await client('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  await client('/admin/logout',{});
+  await client('/admin/orders',undefined,401);
+  assert.equal((await client('/account')).email,user.email);
+  const newPassword=randomUUID();
+  await client('/account/password',{currentPassword:randomUUID(),newPassword},401);
+  await client('/account/password',{currentPassword:user.password,newPassword});
+  await other('/account',undefined,401);
+  await client('/account/logout',{});
+  await client('/account/login',user,401);
+  await client('/account/login',{...user,password:newPassword});
+  assert.equal((await client('/account')).email,user.email);
 });
