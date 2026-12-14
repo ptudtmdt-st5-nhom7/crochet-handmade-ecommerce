@@ -10,12 +10,12 @@ const menuToggle = find('[data-admin-menu-toggle]');
 const signout = find('[data-admin-signout]');
 const sections = {
     dashboard:'Tổng quan', orders:'Đơn hàng', custom:'Hồ sơ đặt làm cũ', categories:'Danh mục',
-    products:'Sản phẩm', variants:'Biến thể và tồn', vouchers:'Voucher',
+    products:'Sản phẩm', variants:'Biến thể và tồn', gifts:'Mẫu bộ quà', vouchers:'Voucher',
     promotions:'Khuyến mãi', shipping:'Phí giao', users:'Người dùng', refunds:'Hoàn tiền',
 };
 const menuGroups = [
     ['Bán hàng',['dashboard','orders','refunds','custom']],
-    ['Hàng hóa',['products','categories','variants']],
+    ['Hàng hóa',['products','categories','variants','gifts']],
     ['Cửa hàng',['vouchers','promotions','shipping','users']],
 ];
 const labels = {
@@ -31,7 +31,7 @@ const numeric = new Set(['displayOrder','price','stock','amount','minimum','maxU
 const checks = new Set(['customEnabled','isActive','returnOnCustomerCancel','combinable']);
 const definitions = {
     categories:['id','name'], products:['id','categoryId','name','description','image','material','displayOrder','customEnabled','isActive'],
-    variants:['id','productId','name','color','size','price','stock','isActive'],
+    variants:['id','productId','name','color','size','price','stock','isActive'], gifts:['id','name','isActive'],
     vouchers:['code','kind','amount','minimum','maxUses','maxDiscount','categoryId','productId','startsAt','endsAt','returnOnCustomerCancel','isActive'],
     promotions:['productId','percent','startsAt','endsAt','combinable','isActive'],
     users:['role','isActive'],
@@ -197,7 +197,7 @@ function valueFor(row,key) {
     return value;
 }
 
-function editor(section,row) {
+function editor(section,row,catalog) {
     const form = createForm(async instance=>{
         const data = getFields(instance);
         for (const key of definitions[section]) {
@@ -207,6 +207,9 @@ function editor(section,row) {
         }
         if (section === 'products' && !onlineCustomEnabled) data.customEnabled = Boolean(row?.custom_enabled);
         if (row?.id && !data.id) data.id = row.id;
+        if (section === 'gifts') data.items = [...instance.querySelectorAll('[data-gift-variant]')]
+            .filter(input=>input.value !== '')
+            .map(input=>({ variantId:input.dataset.giftVariant, quantity:Number(input.value) }));
         await api(sectionPath(section),data);
         await browse(section);
         notice('Đã lưu thay đổi.');
@@ -222,6 +225,15 @@ function editor(section,row) {
             ...(section === 'vouchers' && key === 'endsAt' ? {required:''} : {}),
             ...(row && ['id','code'].includes(key) ? {readonly:''} : {}),
         });
+    }
+    if (section === 'gifts') {
+        form.append(node('p','Để trống nếu biến thể không thuộc mẫu. Nhập 0 để cho phép thay thế. Nhập từ 1 để thêm sẵn vào bộ.'));
+        const quantities = new Map((row?.items ?? []).map(item=>[item.variantId,item.quantity]));
+        for (const variant of catalog) {
+            const input = field(form,variant.product_id + ' · ' + variant.name,variant.id,
+                {type:'number',min:0,max:99,value:quantities.get(variant.id)});
+            input.dataset.giftVariant = variant.id;
+        }
     }
     form.append(action('Lưu',null,true));
     return form;
@@ -329,9 +341,10 @@ async function manage(section, view) {
         if (!rows.length) view.append(node('p','Chưa có khoản hoàn tiền.',{class:'admin-empty'}));
         return;
     }
+    const catalog = section === 'gifts' ? await api(sectionPath('variants')) : [];
     if (section !== 'users') {
         const create = node('details',null,{class:'admin-record'});
-        create.append(node('summary','Thêm mới'),editor(section,null));
+        create.append(node('summary','Thêm mới'),editor(section,null,catalog));
         view.append(create);
     }
     const products = section === 'products';
@@ -343,7 +356,7 @@ async function manage(section, view) {
             const heading = products ? productSummary(row)
                 : ['vouchers','users','promotions'].includes(section) ? recordSummary(section,row)
                 : node('summary',[row.code ?? row.id,row.name ?? row.email ?? row.product_id].filter(Boolean).join(' · '));
-            entry.append(heading,editor(section,row));
+            entry.append(heading,editor(section,row,catalog));
             if (removableRecords[section]) {
                 const [label, recordName] = removableRecords[section];
                 const name = recordName(row);
