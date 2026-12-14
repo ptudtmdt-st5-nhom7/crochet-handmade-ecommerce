@@ -23,7 +23,9 @@ function createRecovery(pool, requirePassword, hashForStorage) {
     const email = emailValue(req.body?.email);
     if (!email) throw new OrderError(400, 'EMAIL_INVALID', 'Hãy nhập địa chỉ email hợp lệ.');
     const sender = process.env.LENLY_OTP_GMAIL;
-    const transport = sender
+    const transport = process.env.LENLY_BREVO_API_KEY
+      ? require('./otp-https').brevoTransport(process.env)
+      : sender
       ? require('nodemailer').createTransport({
           host: 'smtp.gmail.com', port: 465, secure: true, connectionTimeout: 10000,
           auth: {user: sender, pass: process.env.LENLY_OTP_APP_PASSWORD}

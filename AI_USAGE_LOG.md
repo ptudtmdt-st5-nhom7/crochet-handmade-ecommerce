@@ -1599,3 +1599,4 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 - Chrome xác nhận thêm, sửa, xóa ZZ-928 không cần F5. Kiểm thử OTP gồm hết hạn, nhập sai, dùng lại và thu hồi phiên. Cần chủ tài khoản cấu hình gửi thư thật để xác minh Gmail.
 Điều chỉnh scripts/setup-gmail.js để báo độ dài và cho nhập lại khi sai định dạng, giữ kín mật khẩu.
 - Đã nhận thư Gmail thật trên local, đặt lại mật khẩu và đăng nhập thành công. Render dùng 0.0.0.0 và PORT do nền tảng cấp.
+- Render Free chặn SMTP. Bổ sung tùy chọn Brevo HTTPS khi có cấu hình riêng. Kiểm thử giả lập HTTP 201, 401 và thiếu cấu hình, chưa xác nhận gửi thật từ Render.

@@ -294,6 +294,9 @@ test('OTP email có hạn, giới hạn nhập sai, dùng một lần và thu h�
   const client = session();
   const user = {name:'Lenly QA',email:'otp@example.invalid',password:randomUUID()};
   const mail = [];
+  const brevo = process.env.LENLY_BREVO_API_KEY;
+  delete process.env.LENLY_BREVO_API_KEY;
+  t.after(() => { if (brevo) process.env.LENLY_BREVO_API_KEY = brevo; });
   const gmail = process.env.LENLY_OTP_GMAIL;
   delete process.env.LENLY_OTP_GMAIL;
   t.after(() => { if (gmail) process.env.LENLY_OTP_GMAIL = gmail; });
