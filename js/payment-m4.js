@@ -30,6 +30,10 @@ function link(text, href, style = 'primary') {
     return node('a',text,{href:new URL(href,root).href,class:'button button-' + style});
 }
 
+let checking = false;
+let nextCheck;
+const resultEndpoint = '/payments/result?id=' + encodeURIComponent(id);
+
 function renderResult(data) {
     let [heading, description] = statuses[data.status];
     const refund = data.refundStatus ?? (data.status === 'paid' && data.orderPaymentStatus.startsWith('refund')
@@ -49,14 +53,28 @@ function renderResult(data) {
     const actions = node('div',null,{class:'order-actions payment-actions'});
     actions.append(link('Xem đơn hàng của bạn',orderUrl));
     if (data.canRetry) actions.append(action('Thử thanh toán lại',()=>goToPayment({kind:'ready',code:data.code},orderUrl)));
-    if (data.status === 'pending') actions.append(action('Kiểm tra lại',loadResult));
+    if (data.status === 'pending' || data.canReconcile) actions.append(action('Kiểm tra lại',()=>loadResult()));
     panel.replaceChildren(node('p',description),details,actions);
 }
 
-async function loadResult() {
+async function loadResult(retries = 3) {
+    if (checking) return;
+    clearTimeout(nextCheck);
+    checking = true;
     try {
-        const data = await api('/payments/result?id=' + encodeURIComponent(id));
+        let data = await api(resultEndpoint);
+        if (data.canReconcile) {
+            renderResult(data);
+            try {
+                data = await api('/payments/reconcile', { id });
+            } catch (error) {
+                if (error.status === 401 || error.status === 404) throw error;
+            }
+        }
         renderResult(data);
+        if (data.canReconcile && data.status === 'pending' && retries > 0) {
+            nextCheck = setTimeout(() => loadResult(retries - 1), 6500);
+        }
     } catch (error) {
         if ((error.status === 401 || error.status === 404) && legacyBack) {
             location.replace(new URL(legacyBack,root).href);
@@ -68,6 +86,8 @@ async function loadResult() {
         setTitle('Kết quả thanh toán');
         panel.replaceChildren(node('p',expiredSession ? 'Đăng nhập để xem kết quả giao dịch của bạn.' : error.message),
             expiredSession ? link('Đăng nhập',signIn) : link('Xem đơn hàng của bạn',orderHistory));
+    } finally {
+        checking = false;
     }
 }
 

@@ -66,6 +66,8 @@ function addM4Routes(router, pool, accounts, requireAdmin, endpoint) {
     res.set("Cache-Control","no-store");
     return payments.result(req.query.id,req.account);
   }));
+  router.post("/payments/reconcile",requireCustomer,response(req=>
+    payments.reconcile(req.body?.id,req.account,req.socket.localAddress)));
   router.post("/payments/start",response(async req=>payments.start(req.body,await accounts.current(req),req.ip)));
   router.post("/payments/demo",response(req=>payments.demo(req.body)));
   router.get("/payments/vnpay/ipn",endpoint(async (req,res)=>res.json(await payments.ipn(req.query))));
