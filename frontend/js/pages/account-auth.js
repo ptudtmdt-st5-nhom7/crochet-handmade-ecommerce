@@ -1,4 +1,7 @@
+import { withCartLock } from '../utils/shopper.js';
 import { action, api, createForm, field, getFields, node, safeAccountRedirect } from '../api/order-api.js';
+
+import { enterAccount } from '../utils/storage.js';
 
 const storeUrl = new URL('../../', import.meta.url);
 
@@ -37,6 +40,7 @@ export function renderAuthCard(container, { register = false, returnTo, onLogin 
         const account = await api(register ? '/account/register' : '/account/login', register
             ? { name: data.name, email: data.email, phone: data.phone, password: data.password }
             : { identifier: data.identifier, password: data.password, remember: instance.elements.remember.checked });
+        await withCartLock(() => enterAccount(account));
         if (account.role === 'admin') {
             location.assign(new URL('admin.html', storeUrl).href);
         } else if (target) {

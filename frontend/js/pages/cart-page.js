@@ -1,3 +1,4 @@
+import { withCartLock } from '../utils/shopper.js';
 import { getGiftCopyName } from '../utils/gift-names.js';
 import { isGiftPackaging } from '../services/gift-packaging.js';
 import { renderGiftAddOns } from '../services/gift-add-ons.js';
@@ -258,7 +259,7 @@ function renderCartPage() {
      */
     updateCartBadge();
     renderGiftAddOns(giftAddOns, cart.lines, catalog, (productId, variantId) => {
-        showCartResult(addSingle(productId, 1, variantId));
+        withCartLock(() => showCartResult(addSingle(productId, 1, variantId)));
         messageElement.focus();
     });
 }
@@ -398,7 +399,8 @@ try {
         note.textContent = 'Để đặt hàng, hãy mở Lenly trên bản có máy chủ Express.';
         checkoutLink.replaceWith(note);
     }
-    cartLinesElement.addEventListener('click', handleCartClick);
+    window.addEventListener('lenly-cart-changed', renderCartPage);
+    cartLinesElement.addEventListener('click', event => withCartLock(() => handleCartClick(event)));
     renderCartPage();
 } catch (error) {
     summaryElement.hidden = true;

@@ -209,3 +209,60 @@ test('Đơn quà lưu 7 món và 3 phụ kiện đúng số lượng', async () 
   assert.deepEqual(Object.fromEntries(rows.rows.map(r=>[r.variant_id,r.quantity])),
     Object.fromEntries(items.map(i=>[i.variantId,i.quantity])));
 });
+
+test('Giữ kho, hủy, giao thất bại, hoàn kho và hoàn tiền một lần',async()=>{
+  const a=session(),s=session();
+  const user=await a('/account/register',{name:'Khách thử',email:'audit@example.invalid',password:randomUUID()},201);
+  await s('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  const item={id:'ZZ-111',name:'Móc thử',categoryId:'moc-khoa',image:'images/product-1.webp',displayOrder:212};
+  await s('/admin/manage/products',item);
+  const variant={id:'ZZ-111-DEFAULT',productId:item.id,name:'Mẫu',price:15000,stock:8};
+  await s('/admin/manage/variants',variant);
+  const stock=async()=> (await (await fetch(origin+'/api/products/ZZ-111')).json()).data.variants[0].stockQuantity;
+  const body={items:[{variantId:variant.id,quantity:4}],areaId:'province-79',recipient:'Khách thử',
+    phone:'0900000000',address:'Địa chỉ mẫu',paymentMethod:'cod',checkoutAccountId:user.id};
+  await a('/cod/quote',{...body,checkoutAccountId:'wrong'},409);
+  async function place(paymentMethod){
+    const input={...body,paymentMethod};
+    const q=await a('/cod/quote',input);
+    return a('/cod/orders',{...input,quoteVersion:q.quoteVersion,requestKey:randomUUID()},201);
+  }
+  const one=await place('cod'),two=await place('cod');
+  assert.equal(await stock(),0);
+  await s('/admin/manage/variants',{...variant,stock:4},409);
+  await a('/account/orders/'+one.code+'/cancel',{reason:'Đổi ý'});
+  assert.equal(await stock(),4);
+  const route='/admin/orders/'+two.code;
+  await s(route+'/confirm',{});
+  for(const action of ['preparing','shipping','delivery_failed','cancelled','return_stock']){
+    await s(route+'/status',{action,reason:'Khách hủy',checked:true});
+  }
+  await s(route+'/status',{action:'return_stock',checked:true},409);
+  assert.equal(await stock(),8);
+  const paid=await place('sandbox');
+  const payment=await a('/payments/start',{kind:'ready',code:paid.code});
+  const ticket=new URL(payment.url,origin).searchParams.get('ticket');
+  await a('/payments/demo',{id:payment.id,ticket,outcome:'paid'});
+  await a('/account/orders/'+paid.code+'/cancel',{reason:'Đổi ý'});
+  const {rows}=await pool.query('SELECT r.id,r.amount FROM shop_refunds r JOIN cod_orders o ON o.id=r.cod_order_id WHERE o.code=$1',[paid.code]);
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].amount,paid.total);
+  const refund={id:String(rows[0].id),reference:'DEMO-111',action:'refunded'};
+  await s('/admin/manage/refunds',{...refund,action:'refunding'});
+  await s('/admin/manage/refunds',refund);
+  await s('/admin/manage/refunds',refund,409);
+  assert.equal((await s('/admin/orders/'+paid.code)).paymentStatus,'refunded');
+  assert.equal(await stock(),8);
+});
+
+test('Tiếp nhận danh mục cũ không ghi đè giá và không xóa bộ quà',async()=>{
+  await pool.query("DELETE FROM schema_migrations WHERE filename LIKE 'seeds/demo/%'");
+  await pool.query("INSERT INTO gift_sets(id,name) VALUES ('GIFT-01','Giữ lại') ON CONFLICT DO NOTHING");
+  await pool.query("UPDATE product_variants SET price=125000 WHERE id='TL-001-DEFAULT'");
+  await run(pool,'migrate');
+  await run(pool,'demo',['--adopt-catalog']);
+  await run(pool,'demo');
+  assert.equal((await pool.query("SELECT price FROM product_variants WHERE id='TL-001-DEFAULT'")).rows[0].price,125000);
+  assert.equal((await pool.query("SELECT id FROM gift_sets WHERE id='GIFT-01'")).rowCount,1);
+  assert.equal((await status(pool)).adopted.size,demo.length);
+});

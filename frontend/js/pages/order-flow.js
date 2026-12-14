@@ -1,3 +1,4 @@
+import { withCartLock, shopperId } from '../utils/shopper.js';
 import { getCart, removePurchasedLines } from '../services/cart.js';
 import { formatPrice } from '../utils/product-utils.js';
 import { getPurchaseItem, purchasePricing, purchaseProductImage, usePurchaseCatalog } from '../services/purchase-catalog.js';
@@ -137,6 +138,10 @@ async function checkout() {
         return null;
     });
     if (!account) return;
+    if (String(account.id) !== shopperId()) {
+        show('Phiên đăng nhập đã thay đổi. Vui lòng tải lại trang.', true);
+        return;
+    }
     if (account.role !== 'customer') {
         location.replace('./admin.html');
         return;
@@ -385,6 +390,7 @@ async function checkout() {
 
     function quoteInput() {
         return {
+            checkoutAccountId: account.id,
             areaId: areaSelect.value,
             voucherCode: form.elements.voucherCode.value,
             paymentMethod: form.elements.paymentMethod.value,
@@ -470,13 +476,17 @@ async function checkout() {
             form.inert = true;
             const quote = await reportQuote(version, input);
             if (!quote || version !== formVersion) return;
+            if (!direct && JSON.stringify(getCart().lines) !== JSON.stringify(cart)) {
+                show('Giỏ hàng đã thay đổi ở tab khác. Vui lòng tải lại trước khi đặt.', true);
+                return;
+            }
             const body = { ...fields, ...input, quoteVersion: quote.quoteVersion };
             const key = JSON.stringify(body);
             if (attempt?.key !== key) attempt = { key, requestKey: crypto.randomUUID() };
             const order = await api('./api/order-flow/cod/orders', {
                 ...body, requestKey: attempt.requestKey,
             });
-            const updatedCart = direct ? null : removePurchasedLines(cart);
+            const updatedCart = direct ? null : await withCartLock(() => removePurchasedLines(cart, input.items));
             form.hidden = true;
             find('[data-order-result]').hidden = false;
             fillOrder(find('[data-result-content]'), order, onlineOption.textContent);

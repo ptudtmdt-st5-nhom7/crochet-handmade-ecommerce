@@ -1,3 +1,4 @@
+import { withCartLock } from '../utils/shopper.js';
 import { giftSets } from '../data/gift-sets.js';
 import { formatPrice } from '../utils/product-utils.js';
 import { saleAmount } from '../services/promotion-price.js';
@@ -630,7 +631,7 @@ function handleFieldChange(event) {
 }
 editor.addEventListener('input', handleFieldChange);
 editor.addEventListener('change', handleFieldChange);
-editor.addEventListener('click', event => {
+editor.addEventListener('click', async event => {
   const control = event.target.closest('[data-action]');
   const action = control?.dataset.action;
   const card = control?.closest('[data-draft-id]');
@@ -654,9 +655,9 @@ editor.addEventListener('click', event => {
     if (!validVisibleInputs(draftId) || evaluate(draft).error) return;
     const over = evaluate(draft).total - draft.budget;
     if (over >= 0 && !confirm((over ? 'Vượt ngân sách '+price(over) : 'Đã chạm mức tối đa')+'. Vẫn thêm vào giỏ?')) return;
-    const result = addGiftSet({ giftSetId: draft.sourceGiftSetId ?? draft.draftId,
+    const result = await withCartLock(() => addGiftSet({ giftSetId: draft.sourceGiftSetId ?? draft.draftId,
       name: draft.name, budget: draft.budget, minimumBudget: draft.minimumBudget,
-      items: copy(draft.items), setQuantity: draft.setQuantity });
+      items: copy(draft.items), setQuantity: draft.setQuantity }));
     const feedback = result.ok ? `Đã thêm ${draft.setQuantity} bộ vào giỏ.` : result.message;
     messages.set(draftId,feedback);
     card.querySelector('.gift-draft-feedback').textContent = feedback;

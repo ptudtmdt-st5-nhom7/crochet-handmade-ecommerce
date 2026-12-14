@@ -1,3 +1,4 @@
+import { scopedKey, shopperId, switchShopper } from './shopper.js';
 import { normalizeGiftName, getGiftCopyName } from './gift-names.js';
 import { isYarnPackSize, yarnUnits } from './yarn.js';
 /**
@@ -121,28 +122,47 @@ function save(key, value, validateAndCopy) {
 
 /** Đọc giỏ mới từ localStorage; không có/hỏng/sai cấu trúc thì trả giỏ rỗng mới. */
 export function loadCart() {
-  return load(CART_STORAGE_KEY, copyCart, emptyCart);
+  if (shopperId() === null) return emptyCart();
+  return load(scopedKey(CART_STORAGE_KEY), copyCart, emptyCart);
 }
 
 /** Lưu giỏ đã được Bảo kiểm tra nghiệp vụ; trả {ok, message}. */
 export function saveCart(cart) {
-  return save(CART_STORAGE_KEY, cart, copyCart);
+  if (shopperId() === null) return {ok:false, message:'Chưa xác định được tài khoản. Vui lòng tải lại trang.'};
+  return save(scopedKey(CART_STORAGE_KEY), cart, copyCart);
+}
+
+// Chỉ nhập giỏ khách sau đăng nhập thành công, không chuyển lịch sử xem giữa người dùng.
+export function enterAccount(account) {
+  const guest = shopperId() === '' && account.role === 'customer' ? loadCart() : emptyCart();
+  switchShopper(account.id);
+  if (!guest.lines.length) return;
+  const target = loadCart();
+  for (const line of guest.lines) {
+    const prior = target.lines.find(item => item.lineId === line.lineId);
+    if (!prior) target.lines.push(line);
+    else if (line.type === 'gift') prior.setQuantity += line.setQuantity;
+    else prior.quantity += line.quantity;
+  }
+  if (!saveCart(target).ok) throw Error('Đã đăng nhập nhưng chưa gộp được giỏ. Giỏ khách vẫn được giữ.');
+  getStorage().removeItem(CART_STORAGE_KEY);
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('lenly-shopper'));
 }
 
 /** Đọc bản đang soạn; chưa có/hỏng thì trả null. Không tự thêm vào giỏ. */
 export function loadGiftDraft() {
-  return load(GIFT_DRAFT_STORAGE_KEY, copyDraft, () => null);
+  return load(scopedKey(GIFT_DRAFT_STORAGE_KEY), copyDraft, () => null);
 }
 
 /** Lưu riêng bản đang soạn, không thay đổi hoặc thêm dòng vào giỏ. */
 export function saveGiftDraft(draft) {
-  return save(GIFT_DRAFT_STORAGE_KEY, draft, copyDraft);
+  return save(scopedKey(GIFT_DRAFT_STORAGE_KEY), draft, copyDraft);
 }
 
 /** Chỉ xóa bản đang soạn sau xác nhận thành công hoặc khi khách chủ động bỏ. */
 export function clearGiftDraft() {
   try {
-    getStorage().removeItem(GIFT_DRAFT_STORAGE_KEY);
+    getStorage().removeItem(scopedKey(GIFT_DRAFT_STORAGE_KEY));
     return { ok: true, message: 'Đã xóa bản quà đang soạn.' };
   } catch (error) {
     console.warn('[Lenly storage] Không xóa được bản quà đang soạn.', error);
@@ -170,11 +190,11 @@ function copyWorkspace(workspace) {
 }
 
 export function loadGiftWorkspace() {
-  return load(GIFT_WORKSPACE_STORAGE_KEY, copyWorkspace, emptyWorkspace);
+  return load(scopedKey(GIFT_WORKSPACE_STORAGE_KEY), copyWorkspace, emptyWorkspace);
 }
 
 export function saveGiftWorkspace(workspace) {
-  return save(GIFT_WORKSPACE_STORAGE_KEY, workspace, copyWorkspace);
+  return save(scopedKey(GIFT_WORKSPACE_STORAGE_KEY), workspace, copyWorkspace);
 }
 
 export function createWorkspaceDraft(draft) {

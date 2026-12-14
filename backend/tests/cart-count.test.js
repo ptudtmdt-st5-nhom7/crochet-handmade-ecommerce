@@ -38,3 +38,36 @@ test('Giỏ phân biệt món lẻ, số bộ và phụ kiện gói quà', async
   assert.equal(restored.getCartSummary().totalQuantity,1);
   assert.equal(restored.getCartSummary().packagingQuantity,0);
 });
+
+test('Hai tab, giỏ riêng từng tài khoản, mua một phần và đổi biến thể', async () => {
+  const memory = new Map();
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)
+  }});
+  const storage = await import('../../frontend/js/utils/storage.js');
+  const {switchShopper} = await import('../../frontend/js/utils/shopper.js');
+  const history = await import('../../frontend/js/components/product-shelf.js');
+  const {usePurchaseCatalog} = await import('../../frontend/js/services/purchase-catalog.js');
+  usePurchaseCatalog(['KC-001','KC-002'].map(id=>({id,variants:[{id:id+'-DEFAULT',price:5000,stockQuantity:40}]})));
+  const a = await import('../../frontend/js/services/cart.js?tab=A');
+  const b = await import('../../frontend/js/services/cart.js?tab=B');
+  assert.ok(a.addSingle('KC-001',7).ok);
+  assert.ok(b.addSingle('KC-002',3).ok);
+  assert.equal(a.getCartSummary().totalQuantity,10);
+  storage.enterAccount({id:1,role:'customer'});
+  history.recordProductView('KC-001');
+  const old = a.getCart().lines;
+  assert.ok(a.removePurchasedLines(old,[{variantId:'KC-001-DEFAULT',quantity:4},{variantId:'OTHER',quantity:1}]).ok);
+  assert.deepEqual(b.getCart().lines.map(l=>l.quantity),[3,3]);
+  switchShopper(null);
+  assert.equal(a.getCartSummary().totalQuantity,0);
+  storage.enterAccount({id:2,role:'customer'});
+  assert.equal(a.getCartSummary().totalQuantity,0);
+  assert.deepEqual(history.readViewedProductIds(),[]);
+  switchShopper(null);
+  b.addSingle('KC-002',1);
+  storage.enterAccount({id:1,role:'customer'});
+  assert.deepEqual(history.readViewedProductIds(),['KC-001']);
+  assert.equal(a.getCartSummary().totalQuantity,7);
+  switchShopper(null);
+});

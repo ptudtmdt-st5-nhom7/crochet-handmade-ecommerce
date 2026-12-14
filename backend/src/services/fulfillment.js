@@ -1,3 +1,4 @@
+const { checkReservedStock } = require('./inventory');
 const { OrderError, cleanText } = require("../validators/order");
 const { transaction } = require("../services/orders");
 const { requestRefund } = require("../services/refunds");
@@ -61,12 +62,7 @@ function createFulfillment(pool) {
           redeliveryFee = fee;
         }
         if (next === "shipping" && !order.stock_issued_at) {
-          const { rows } = await db.query(
-            "SELECT v.id,v.stock_quantity,i.quantity FROM cod_order_items i JOIN product_variants v ON v.id=i.variant_id "
-            + "WHERE i.order_id=$1 ORDER BY v.id FOR UPDATE OF v", [order.id]);
-          if (rows.some(row => row.stock_quantity < row.quantity)) {
-            throw new OrderError(409,"PHYSICAL_STOCK_SHORT","Tồn thực tế không đủ. Ghi nhận thiếu hàng và xử lý hủy/hoàn.");
-          }
+          await checkReservedStock(db, { orderId: order.id });
           await db.query(
             "UPDATE product_variants v SET stock_quantity=v.stock_quantity-i.quantity "
             + "FROM cod_order_items i WHERE i.order_id=$1 AND i.variant_id=v.id", [order.id]);

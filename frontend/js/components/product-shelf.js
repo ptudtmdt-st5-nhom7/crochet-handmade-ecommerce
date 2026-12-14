@@ -2,13 +2,15 @@ import { yarnRollGrams } from '../utils/yarn.js';
 import { renderPrice } from '../services/promotion-price.js';
 import { materialImagePath } from '../services/purchase-catalog.js';
 
+import { scopedKey, shopperId } from '../utils/shopper.js';
 const viewedKey = 'lenly.recentlyViewed';
 const visibleLimit = 4;
 const historyLimit = visibleLimit + 1; // Chừa một vị trí cho sản phẩm đang mở.
 
 export function readViewedProductIds() {
+    if (shopperId() === null) return [];
     try {
-        const values = JSON.parse(localStorage.getItem(viewedKey) ?? '[]');
+        const values = JSON.parse(localStorage.getItem(scopedKey(viewedKey)) ?? '[]');
         if (Array.isArray(values)) {
             const ids = values.filter(value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value));
             return [...new Set(ids)].slice(0, historyLimit);
@@ -20,9 +22,10 @@ export function readViewedProductIds() {
 }
 
 export function recordProductView(id) {
+    if (shopperId() === null) return;
     const recent = readViewedProductIds().filter(value => value !== id);
     try {
-        localStorage.setItem(viewedKey, JSON.stringify([id, ...recent].slice(0, historyLimit)));
+        localStorage.setItem(scopedKey(viewedKey), JSON.stringify([id, ...recent].slice(0, historyLimit)));
     } catch {
         // Lịch sử là tiện ích trên từng trình duyệt.
     }

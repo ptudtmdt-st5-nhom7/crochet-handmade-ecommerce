@@ -1,3 +1,4 @@
+import { withCartLock } from '../utils/shopper.js';
 import { fetchProductCards } from '../api/product-api.js';
 import { usesSampleCatalog } from '../services/purchase-catalog.js';
 import { renderMaterials, renderProducts } from '../components/product-list.js';
@@ -82,8 +83,8 @@ export function initProductsPage() {
     document.querySelector('[data-product-category-field]').hidden = true;
   }
 
-  function addSelection(items, name) {
-    const result = addSingleItems(items);
+  async function addSelection(items, name) {
+    const result = await withCartLock(() => addSingleItems(items));
     if (feedback) feedback.textContent = result.ok
       ? items.length > 1 ? `Đã thêm nguyên liệu của ${name} vào giỏ.` : `Đã thêm ${name} vào giỏ.`
       : result.message;

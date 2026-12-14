@@ -1553,3 +1553,7 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 - Giữ API hiện tại, lấy giao diện tài khoản, đánh giá và thanh toán của Khanh, khôi phục lọc tất cả và liên kết ảnh theo biến thể. Tách số phụ kiện trong bộ quà khỏi số món, giữ giá và tồn kho.
 - Kiểm thử bằng Node, PostgreSQL riêng và trình duyệt. Tái hiện 7 thành 10 với ba phụ kiện. Chưa xác nhận đây là đúng thao tác ban đầu của người báo lỗi.
 - Nhóm cần duyệt giao diện, quy ước đếm và thử lại trên thiết bị thật trước khi hợp nhất. Chưa triển khai trực tuyến.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu bỏ gợi ý và lịch sử khỏi đăng nhập, đăng ký. Chỉ tải lịch sử khi đã đăng nhập, ẩn khi đăng xuất. Đăng ký không có hai mục này. Nhóm cần duyệt lại giao diện tài khoản.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu sửa các luồng mua hàng, tồn kho và dữ liệu cũ. Tách giỏ, lịch sử theo tài khoản trên trình duyệt, khóa ghi giữa các tab, trừ đúng biến thể ở checkout, kiểm tra tồn giữ trước khi sửa, xác nhận và giao. Tiếp nhận danh mục cũ bằng cờ riêng. 16 bài thử đạt trên PostgreSQL riêng, gồm hủy đơn, hoàn kho và hoàn tiền mô phỏng. Nhóm cần thử lại trên thiết bị thật trước khi ghép.

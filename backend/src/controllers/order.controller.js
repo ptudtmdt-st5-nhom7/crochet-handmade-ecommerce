@@ -7,6 +7,9 @@ module.exports = function orderController(accounts, orders) {
     if (account.role !== "customer") {
       throw new OrderError(403, "CUSTOMER_REQUIRED", "Vui lòng dùng tài khoản khách hàng để thanh toán.");
     }
+    if (req.body?.checkoutAccountId != null && String(req.body.checkoutAccountId) !== String(account.id)) {
+      throw new OrderError(409, "ACCOUNT_CHANGED", "Tài khoản đã thay đổi. Vui lòng tải lại trang đặt hàng.");
+    }
     return account;
   }
 

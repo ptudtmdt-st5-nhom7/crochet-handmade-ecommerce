@@ -21,8 +21,10 @@ const all = [...migrations, ...required, ...demo];
 async function history(db) {
   const { rows: [state] } = await db.query("SELECT to_regclass('public.schema_migrations') AS registry");
   if (!state.registry) return new Map();
-  const { rows } = await db.query('SELECT filename, checksum FROM public.schema_migrations');
-  return new Map(rows.map(row => [row.filename, row.checksum]));
+  const { rows } = await db.query('SELECT filename, checksum, adopted FROM public.schema_migrations');
+  const saved = new Map(rows.map(row => [row.filename, row.checksum]));
+  saved.adopted = new Set(rows.filter(row => row.adopted).map(row => row.filename));
+  return saved;
 }
 
 async function status(db, print = false) {
@@ -32,7 +34,7 @@ async function status(db, print = false) {
       throw Error('File đã áp dụng bị sửa hoặc thiếu: ' + name);
     }
   }
-  if (print) for (const file of all) console.log(saved.has(file.name) ? '[OK]' : '[CHỜ]', file.name);
+  if (print) for (const file of all) console.log(saved.adopted?.has(file.name) ? '[TIẾP NHẬN]' : saved.has(file.name) ? '[OK]' : '[CHỜ]', file.name);
   return saved;
 }
 
@@ -83,6 +85,26 @@ async function apply(db, group, saved) {
   }
 }
 
+// Đối chiếu với schema cô lập, tránh chạy UPDATE mẫu lên kho cũ.
+async function adoptCatalog(db, saved) {
+  const schema = 'lenly_compare_' + randomUUID().replaceAll('-', '');
+  await db.query('SAVEPOINT catalog_probe');
+  await db.query('CREATE SCHEMA ' + schema);
+  await db.query('SET LOCAL search_path TO ' + schema);
+  for (const file of [...migrations,...required,...demo]) await db.query(file.sql);
+  const missing = await db.query('SELECT id FROM products EXCEPT SELECT id FROM public.products');
+  const variants = await db.query('SELECT id,product_id FROM product_variants EXCEPT SELECT id,product_id FROM public.product_variants');
+  await db.query('ROLLBACK TO SAVEPOINT catalog_probe');
+  if (missing.rowCount || variants.rowCount) throw Error('Thiếu mã mẫu hoặc biến thể. Không ghi nhận bộ mẫu.');
+  for (const file of demo) {
+    if (saved.has(file.name)) continue;
+    if (file.name.endsWith('/002_shipping.sql')) await db.query(file.sql);
+    await record(db,file,true);
+    saved.set(file.name,file.hash);
+  }
+  console.log('Đã tiếp nhận danh mục hiện có. Giữ nguyên giá, ảnh, tồn và khuyến mãi riêng.');
+}
+
 async function run(pool, mode, flags = []) {
   const db = await pool.connect();
   try {
@@ -108,9 +130,9 @@ async function run(pool, mode, flags = []) {
       await apply(db, migrations, saved);
       const legacy = await db.query("SELECT id FROM gift_sets WHERE id IN ('GIFT-01','GIFT-02','GIFT-03')");
       if (legacy.rowCount && !flags.includes('--retire-gifts')) {
-        throw Error('Còn mẫu quà cũ. Đọc database/README.md trước khi xác nhận SQL 020 bằng --retire-gifts.');
+        console.warn('Giữ nguyên mẫu quà cũ. Xem database/README.md nếu cần gỡ.');
       }
-      if (legacy.rowCount) {
+      if (legacy.rowCount && flags.includes('--retire-gifts')) {
         await db.query("DELETE FROM gift_set_variants WHERE gift_set_id = ANY($1)", [legacy.rows.map(r => r.id)]);
         await db.query("DELETE FROM gift_sets WHERE id = ANY($1)", [legacy.rows.map(r => r.id)]);
       }
@@ -122,7 +144,8 @@ async function run(pool, mode, flags = []) {
       const isDemo = demo.some(f => saved.has(f.name));
       const populated = (await db.query('SELECT 1 FROM products LIMIT 1')).rowCount > 0;
       if (mode === 'demo') {
-        if (populated && !isDemo && !flags.includes('--include-existing')) {
+        if (flags.includes('--adopt-catalog') && !isDemo) await adoptCatalog(db,saved);
+        if (populated && !isDemo && !flags.includes('--adopt-catalog') && !flags.includes('--include-existing')) {
           throw Error('Đã có sản phẩm. Xem hướng dẫn --include-existing trước khi thêm mẫu.');
         }
         await apply(db, demo, saved);

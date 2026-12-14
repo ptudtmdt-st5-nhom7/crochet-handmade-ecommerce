@@ -1,4 +1,5 @@
 import { action, api, createForm, field, find, formatMoney, formatTime, getFields, goToPayment, labelFor, node, notice } from '../api/order-api.js';
+import { switchShopper } from '../utils/shopper.js';
 import { readViewedProductIds, renderRecentlyViewed } from '../components/product-shelf.js';
 import { fetchPurchaseData } from '../services/purchase-catalog.js';
 import { productReviewUrl } from './product-reviews.js';
@@ -166,6 +167,7 @@ async function reload() {
     document.body.classList.toggle('auth-page', !current);
     dashboard.hidden = !current;
     if (!current) {
+        find('[data-recently-viewed]').hidden = true;
         history.replaceChildren();
         addressPanel.replaceChildren();
         profile.replaceChildren();
@@ -174,6 +176,11 @@ async function reload() {
         return;
     }
     guestPanel.replaceChildren();
+    if (readViewedProductIds().length) {
+        fetchPurchaseData('./api/products').then(catalog => {
+            if (version === loadVersion) renderRecentlyViewed(catalog);
+        }).catch(() => {});
+    }
     find('[data-account-greeting]').textContent = 'Xin chào, ' + current.name;
     const edit = createForm(async form => {
         await api('/account/profile',getFields(form));
@@ -226,6 +233,7 @@ find('[data-account-signout]').addEventListener('click', async event => {
     button.disabled = true;
     try {
         await api('/account/logout', {});
+        switchShopper(null);
         window.history.replaceState(null, '', location.pathname + location.search);
         await reload();
         notice('Đã đăng xuất.');
@@ -235,6 +243,3 @@ find('[data-account-signout]').addEventListener('click', async event => {
         button.disabled = false;
     }
 });
-if (readViewedProductIds().length) {
-    fetchPurchaseData('./api/products').then(catalog => renderRecentlyViewed(catalog)).catch(() => {});
-}

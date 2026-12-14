@@ -1,3 +1,4 @@
+import { withCartLock } from '../utils/shopper.js';
 import { addSingleItems } from './cart.js';
 import { formatPrice } from '../utils/product-utils.js';
 import { getPurchaseItem, materialImagePath, usesSampleCatalog } from './purchase-catalog.js';
@@ -174,7 +175,7 @@ export function initializeDiyPurchase(finishedProduct, initialMode = 'finished')
         cartLink.hidden = true;
         updateSelection();
     });
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
         event.preventDefault();
         const items = selectedRows().map(({ item, variantId, purchaseQuantity }) => ({
             productId: item.productId, variantId, quantity: purchaseQuantity,
@@ -183,7 +184,7 @@ export function initializeDiyPurchase(finishedProduct, initialMode = 'finished')
             if (items.length) location.assign(buyNowUrl(items));
             return;
         }
-        const result = addSingleItems(items);
+        const result = await withCartLock(() => addSingleItems(items));
         feedback.textContent = result.message;
         feedback.classList.toggle('success', result.ok);
         feedback.classList.toggle('error', !result.ok);

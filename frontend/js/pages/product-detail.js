@@ -1,3 +1,4 @@
+import { withCartLock } from '../utils/shopper.js';
 import { categoryLabels } from '../data/products.js';
 
 /*
@@ -1151,7 +1152,7 @@ function validateQuantity() {
  *
  * @returns {void}
  */
-function handleAddToCart(buyNow) {
+async function handleAddToCart(buyNow) {
 
     clearMessage();
 
@@ -1234,11 +1235,11 @@ function handleAddToCart(buyNow) {
          * Không ghi đè dữ liệu bộ quà đang soạn.
          */
 
-        const result = addSingle(
+        const result = await withCartLock(() => addSingle(
             currentProduct.id,
             quantity,
             currentProduct.variantId
-        );
+        ));
 
 
         // --------------------------------------------------

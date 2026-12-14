@@ -678,6 +678,8 @@ signout.addEventListener('click',async ()=>{
     signout.disabled = true;
     try {
         await api('/admin/logout',{});
+        const { switchShopper } = await import('../utils/shopper.js');
+        switchShopper(null);
         ++browseVersion;
         layout.hidden = signout.hidden = true;
         panel.replaceChildren();

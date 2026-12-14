@@ -1,3 +1,4 @@
+const { checkReservedStock } = require('./inventory');
 const { OrderError, cleanText, voucherCode } = require("../validators/order");
 const { transaction } = require("../services/orders");
 const { customGiftSetId } = require("../services/gifts");
@@ -134,6 +135,7 @@ function createAdmin(pool) {
         if (!money(body.price) || !Number.isInteger(body.stock) || body.stock < 0 || body.stock > 100000) {
           throw invalid("Giá và tồn phải là số nguyên không âm.");
         }
+        await checkReservedStock(db, { variantId: key(id), stock: body.stock });
         result = await db.query(
           "INSERT INTO product_variants(id,product_id,name,color,size,price,stock_quantity,is_active) "
           + "SELECT $1,p.id,$3,$4,$5,$6,$7,$8 FROM products p WHERE p.id=$2 AND p.deleted_at IS NULL "

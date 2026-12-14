@@ -1,17 +1,28 @@
 import { isGiftPackaging } from './gift-packaging.js';
 import { getPurchaseItem, purchaseItemsTotal } from './purchase-catalog.js';
-import { loadCart, saveCart } from '../utils/storage.js';
+import { scopedKey } from '../utils/shopper.js';
+import { CART_STORAGE_KEY, loadCart, saveCart } from '../utils/storage.js';
 import { gramsPerYarnUnit, isMeasuredYarn, maxYarnUnits, minMeasuredYarnGrams, minMeasuredYarnUnits, yarnRollGrams } from '../utils/yarn.js';
 
 // Catalog được tải sau khi khởi tạo. Giữ cả dòng chưa tra được mã,
 // trang giỏ sẽ báo hết hàng và chặn thanh toán nếu không còn bán.
 let cart = loadCart();
 
+if (typeof window !== 'undefined') {
+  window.addEventListener('lenly-shopper', updateCartBadge);
+  window.addEventListener('storage', event => {
+    if (event.key !== scopedKey(CART_STORAGE_KEY) && event.key !== null) return;
+    updateCartBadge();
+    window.dispatchEvent(new Event('lenly-cart-changed'));
+  });
+}
+
 function copyData(value) {
     return JSON.parse(JSON.stringify(value));
 }
 
 export function getCart() {
+    cart = loadCart();
     return copyData(cart);
 }
 const CART_CODES = {
@@ -117,7 +128,7 @@ export function addSingleItems(items) {
     if (!Array.isArray(items) || !items.length) {
         return createResult(false, CART_CODES.INVALID_INPUT, 'Chọn ít nhất một món để thêm vào giỏ.');
     }
-    const nextCart = copyData(cart);
+    const nextCart = getCart();
     let productName;
     for (const item of items) {
         const { productId, quantity, variantId } = item ?? {};
@@ -285,7 +296,7 @@ export function addGiftSet(selection) {
     );
   }
 
-  const nextCart = copyData(cart);
+  const nextCart = getCart();
   const lineId = createGiftLineId(normalizedItems);
 
   const existingLine = nextCart.lines.find(
@@ -346,7 +357,7 @@ export function setSingleQuantity(lineId, quantity) {
     );
   }
 
-  const nextCart = copyData(cart);
+  const nextCart = getCart();
 
   const line = nextCart.lines.find(
     (cartLine) =>
@@ -398,7 +409,7 @@ export function setGiftQuantity(lineId, setQuantity) {
     );
   }
 
-  const nextCart = copyData(cart);
+  const nextCart = getCart();
 
   const line = nextCart.lines.find(
     (cartLine) =>
@@ -444,7 +455,7 @@ export function removeCartLine(lineId) {
     );
   }
 
-  const nextCart = copyData(cart);
+  const nextCart = getCart();
 
   const lineIndex = nextCart.lines.findIndex(
     (line) => line.lineId === lineId
@@ -466,6 +477,7 @@ export function removeCartLine(lineId) {
   );
 }
 export function getCartSummary() {
+  cart = loadCart();
   let totalQuantity = 0;
   let packagingQuantity = 0;
   const items = [];
@@ -520,11 +532,30 @@ export function getCartSummary() {
   };
 }
 
-export function removePurchasedLines(placedLines) {
+export function removePurchasedLines(placedLines, selection) {
   const latest = loadCart();
-  const placedById = new Map(placedLines.map(line => [line.lineId, JSON.stringify(line)]));
-  const lines = latest.lines.filter(line => placedById.get(line.lineId) !== JSON.stringify(line));
-  return commitCart({ ...latest, lines }, 'Đã cập nhật giỏ sau khi đặt COD.');
+  const purchased = new Map();
+  const variantOf = line => line.variantId ?? line.productId + '-DEFAULT';
+  for (const item of selection ?? placedLines.filter(l => l.type === 'single').map(line => ({
+    variantId: variantOf(line), quantity: line.quantity
+  }))) {
+    purchased.set(item.variantId, (purchased.get(item.variantId) ?? 0) + item.quantity);
+  }
+  const original = new Map(placedLines.map(line => [line.lineId, line]));
+  const lines = latest.lines.filter(line => {
+    const prior = original.get(line.lineId);
+    if (!prior) return true;
+    if (line.type === 'gift') {
+      line.setQuantity -= prior.setQuantity;
+      return line.setQuantity > 0;
+    }
+    const id = variantOf(line);
+    const amount = Math.min(prior.quantity, purchased.get(id) ?? 0);
+    purchased.set(id, (purchased.get(id) ?? 0) - amount);
+    line.quantity -= amount;
+    return line.quantity > 0;
+  });
+  return commitCart({ ...latest, lines }, 'Đã cập nhật giỏ sau khi đặt hàng.');
 }
 
 export function updateCartBadge() {

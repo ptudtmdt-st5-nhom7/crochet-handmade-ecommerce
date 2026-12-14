@@ -1,3 +1,4 @@
+const { checkReservedStock } = require('./inventory');
 const { transaction, orderItems } = require('../repositories/order.repository');
 const { createHash, randomBytes } = require("node:crypto");
 const { availabilityJoin, availableStock } = require("../services/inventory");
@@ -308,15 +309,7 @@ function createOrdersService(pool) {
       return transaction(pool, async db => {
         const { rows: [candidate] } = await db.query("SELECT id,status,expires_at > now() AS valid FROM cod_orders WHERE code=$1 FOR UPDATE", [code]);
         if (candidate?.status === "pending" && candidate.valid) {
-          await db.query("SELECT v.id FROM product_variants v JOIN cod_order_items i ON i.variant_id=v.id "
-            + "WHERE i.order_id=$1 ORDER BY v.id FOR UPDATE OF v", [candidate.id]);
-          const { rows } = await db.query(
-            "SELECT v.stock_quantity,i.quantity FROM cod_order_items i JOIN product_variants v ON v.id=i.variant_id WHERE i.order_id=$1",
-            [candidate.id],
-          );
-          if (rows.some(row => row.stock_quantity < row.quantity)) {
-            throw new OrderError(409,"PHYSICAL_STOCK_SHORT","Tồn thực tế không đủ. Từ chối hoặc liên hệ khách trước khi tiếp tục.");
-          }
+          await checkReservedStock(db, { orderId: candidate.id });
         }
         const result = await db.query(`
           UPDATE cod_orders SET status = 'confirmed', confirmed_at = now(), confirmed_by = $2

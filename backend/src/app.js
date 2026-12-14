@@ -56,6 +56,13 @@ function createApp(pool) {
   });
 
 
+  app.get('/api/shopper', async (req,res,next) => {
+    try {
+      const account = await accounts.current(req);
+      res.set('Cache-Control','no-store').json({ id: account?.id ?? null });
+    } catch (error) { next(error); }
+  });
+
   app.use('/api/products', require('./routes/products')(pool));
   app.use("/api/order-flow", createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable }));
 
