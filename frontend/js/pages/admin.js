@@ -954,7 +954,12 @@ async function studioPage(section,view){
         form.append(action('Lưu thay đổi',null,true));popForm('Định mức nguyên liệu',form);
     }
     toolbar(view,tool('Thêm định mức','plus',()=>edit(),'primary'));
-    listing(view,section,rows,['Thành phẩm','Nguyên liệu','Định mức','Đơn giá','Thành tiền'],r=>[photo(r),r.material,Number(r.quantity)+' '+r.unit,formatMoney(r.price),formatMoney(Math.round(r.price*r.quantity))],{edit,eye:false,more:(r,add)=>add('Xóa','trash-2',async()=>{if(confirm('Xóa định mức '+r.material+'?')){await api(sectionPath(section),{id:r.id,remove:true});await browse(section)}})});
+    const totals=new Map();
+    for(const row of rows){
+        const cents=Math.round(Number(row.quantity)*100)*Number(row.price);
+        totals.set(row.product_id,(totals.get(row.product_id)||0)+cents);
+    }
+    listing(view,section,rows,['Sản phẩm','Nguyên liệu','Định mức','Đơn giá','Thành tiền','Giá vốn / SP'],r=>[photo({...r,id:r.product_id}),r.material,Number(r.quantity)+' '+r.unit,formatMoney(r.price),formatMoney(Math.round(r.price*r.quantity)),node('b',formatMoney(Math.round(totals.get(r.product_id)/100)))],{edit,eye:false,more:(r,add)=>add('Xóa','trash-2',async()=>{if(confirm('Xóa định mức '+r.material+'?')){await api(sectionPath(section),{id:r.id,remove:true});await browse(section)}})});
 }
 function cashForm(row){
     const id=row?.id.split(' / ')[0];
@@ -1004,13 +1009,14 @@ async function manage(section, view) {
         return;
     }
     if (['costs','expenses','cash'].includes(section)) {
+        if(section==='costs')view.append(node('p','Giá vốn tự tính theo định mức khi giao thành công. Giá nhập tay được ưu tiên. Lãi gộp chưa trừ chi phí vận hành.',{class:'sub'}));
         const form=r=>ledger(section,r,()=>browse(section));
         const state=r=>section==='costs'?r.cost_amount!=null?'Đã nhập':r.estimate!=null?'Tự tính':'Thiếu định mức':section==='expenses'?r.paid?'Đã chi':'Chờ chi':r.simulated?'Mô phỏng':r.amount>0?'Đã thu':'Đã chi';
         const day=d=>d.split('-').reverse().join('/');
         const formats={
             expenses:[['Khoản chi','Nhóm chi phí','Ngày','Số tiền','Trạng thái'],r=>[r.title,r.category,day(r.spent_on),formatMoney(r.amount),badge(state(r))],['Đã chi','Chờ chi']],
             cash:[['Giao dịch','Ngày','Phương thức','Số tiền','Trạng thái'],r=>[['expense','manual'].includes(r.kind)?r.id:(r.kind==='refund'?'Hoàn tiền':r.method==='cod'?'Thu COD':r.method==='custom'?'Thu đặt làm':'Thu đơn online')+' / '+r.id,day(r.day),cashMethod(r),formatMoney(r.amount),badge(state(r))],['Đã thu','Đã chi','Mô phỏng']],
-            costs:[['Mã đơn','Ngày','Đã thu','Giá vốn','Trạng thái'],r=>[r.id,day(r.day),formatMoney(r.paid_amount),r.cost_amount==null?(r.estimate==null?'—':'≈ '+formatMoney(r.estimate)):formatMoney(r.cost_amount),badge(state(r))],['Tự tính','Đã nhập','Thiếu định mức']]
+            costs:[['Mã đơn','Ngày','Đã thu','Giá vốn','Lãi gộp','Trạng thái'],r=>[r.id,day(r.day),formatMoney(r.paid_amount),r.cost_amount==null?(r.estimate==null?'—':'≈ '+formatMoney(r.estimate)):formatMoney(r.cost_amount),(r.cost_amount??r.estimate)==null?'—':formatMoney(r.paid_amount-(r.cost_amount??r.estimate)),badge(state(r))],['Tự tính','Đã nhập','Thiếu định mức']]
         };
         const [headers,cells,states]=formats[section];
         listing(view,section,rows,headers,cells,{status:state,states,eye:section!=='expenses',edit:section==='cash'?null:r=>popForm(r.title||r.id,form(r)),more:(r,add)=>{

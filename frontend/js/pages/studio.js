@@ -322,7 +322,8 @@ export function ledger(section,row,reload){
     };
     if(section==='expenses')return expense(row);
     const form=createForm(f=>save({id:row.id,amount:Number(f.elements.amount.value)}));
-    field(form,'Giá vốn (₫)','amount',{type:'number',required:'',min:0,max:100000000,value:row.cost_amount});
+    if(row.estimate!=null)form.append(node('p','Giá vốn tự tính theo định mức là '+money(row.estimate)+'. Lưu để dùng giá nhập tay cho riêng đơn này.',{class:'sub'}));
+    field(form,'Giá vốn (₫)','amount',{type:'number',required:'',min:0,max:100000000,value:row.cost_amount??row.estimate??''});
     form.append(action('Lưu giá vốn',null,true));
     return form;
 }
