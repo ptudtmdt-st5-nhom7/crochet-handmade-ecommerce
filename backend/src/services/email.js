@@ -22,13 +22,13 @@ function confirmationText(order) {
   ].join("\n");
 }
 
-function startOrderMail(pool) {
+function smtpTransport() {
   const host = process.env.M3_SMTP_HOST;
   const from = process.env.M3_SMTP_FROM;
   if (!host || !from) return;
   const user = process.env.M3_SMTP_USER;
   const secure = process.env.M3_SMTP_SECURE === "1";
-  const transport = nodemailer.createTransport({
+  return nodemailer.createTransport({
     host,
     port: Number(process.env.M3_SMTP_PORT || (secure ? 465 : 587)),
     secure,
@@ -38,6 +38,12 @@ function startOrderMail(pool) {
     socketTimeout: 20_000,
   });
 
+}
+
+function startOrderMail(pool) {
+  const transport = smtpTransport();
+  if (!transport) return;
+  const from = process.env.M3_SMTP_FROM;
   // Giữ lượt gửi trong một lease để các tiến trình không gửi song song.
   async function sendNext() {
     const { rows: [job] } = await pool.query(`
@@ -93,4 +99,4 @@ function startOrderMail(pool) {
   timer.unref();
 }
 
-module.exports = { startOrderMail };
+module.exports = { startOrderMail, smtpTransport };

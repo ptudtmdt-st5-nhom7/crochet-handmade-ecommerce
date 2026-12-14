@@ -289,3 +289,47 @@ test('Đăng xuất quản trị riêng vẫn giữ phiên khách và đổi m�
   await client('/account/login',{...user,password:newPassword});
   assert.equal((await client('/account')).email,user.email);
 });
+
+test('OTP email có hạn, giới hạn nhập sai, dùng một lần và thu hồi phiên', async t => {
+  const client = session();
+  const user = {name:'Lenly QA',email:'otp@example.invalid',password:randomUUID()};
+  const mail = [];
+  const gmail = process.env.LENLY_OTP_GMAIL;
+  delete process.env.LENLY_OTP_GMAIL;
+  t.after(() => { if (gmail) process.env.LENLY_OTP_GMAIL = gmail; });
+  const old = [process.env.M3_SMTP_HOST,process.env.M3_SMTP_FROM];
+  t.after(() => ['M3_SMTP_HOST','M3_SMTP_FROM'].forEach((key,i) => {
+    if (old[i] === undefined) delete process.env[key]; else process.env[key] = old[i];
+  }));
+  t.mock.method(require('nodemailer'),'createTransport',()=>({sendMail:async message=>mail.push(message)}));
+  const forgot = '/account/forgot-password', reset = '/account/reset-password';
+  const {email} = user;
+  delete process.env.M3_SMTP_HOST;
+  await client(forgot,{email},503);
+  process.env.M3_SMTP_HOST = 'localhost';
+  process.env.M3_SMTP_FROM = 'demo@example.invalid';
+  await client('/account/register',user,201);
+  const unknown = await client(forgot,{email:'missing@example.invalid'});
+  assert.equal(mail.length,0);
+  assert.deepEqual(await client(forgot,{email}),unknown);
+  await client(forgot,{email});
+  assert.equal(mail.length,1);
+  assert.equal(mail[0].to.address,email);
+  const codeOf = () => mail.at(-1).text.match(/\d{6}/)[0];
+  const expired = () => pool.query("UPDATE shop_password_resets SET requested_at=now()-interval '6 minutes' WHERE account_id=(SELECT id FROM shop_accounts WHERE email=$1)",[email]);
+  const newPassword = randomUUID();
+  await expired();
+  await client(reset,{email,newPassword,code:codeOf()},400);
+  await client(forgot,{email});
+  const wrong = codeOf()==='111111'?'222222':'111111';
+  for (let i=0;i<5;i++) await client(reset,{email,newPassword,code:wrong},400);
+  await client(reset,{email,newPassword,code:codeOf()},400);
+  await expired();
+  await client(forgot,{email});
+  const data = {email,newPassword,code:codeOf()};
+  await client(reset,data);
+  await client(reset,data,400);
+  await client('/account',undefined,401);
+  await client('/account/login',user,401);
+  await client('/account/login',{email,password:newPassword});
+});

@@ -42,7 +42,9 @@ export function initProductsPage() {
       link.href = target.href;
     }
   }
-  let sourceProducts = [];
+  const sourceProducts = [];
+  let refreshFilters, snapshot, timer;
+  let loading = false;
   let showMaterials = false;
   let otherProducts = [];
   function matches(items, query) {
@@ -118,7 +120,7 @@ export function initProductsPage() {
   function showProducts() {
     list.setAttribute('aria-busy', 'false');
     if (searchButton) searchButton.disabled = false;
-    initProductFilters({
+    refreshFilters = initProductFilters({
       products: sourceProducts,
       renderProducts: (filtered, options) => {
         for (const button of groups?.querySelectorAll('button') ?? []) {
@@ -140,33 +142,55 @@ export function initProductsPage() {
     if (anchor) anchor.scrollIntoView();
   }
 
-  async function loadProducts() {
-    status.textContent = 'Đang tải sản phẩm…';
-    retry.hidden = true;
-    list.setAttribute('aria-busy', 'true');
+  async function loadProducts(background = false) {
+    if (loading) return;
+    loading = true;
     try {
-      sourceProducts = (await fetchProductCards()).map(product => isGiftPackaging(product)
+      await refreshCatalog(background);
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function refreshCatalog(background) {
+    let catalog;
+    if (!background) {
+      status.textContent = 'Đang tải sản phẩm…';
+      retry.hidden = true;
+      list.setAttribute('aria-busy', 'true');
+    }
+    try {
+      catalog = (await fetchProductCards()).map(product => isGiftPackaging(product)
         ? { ...product, category: giftPackagingRetailCategory }
         : product);
     } catch {
+      if (background) { status.textContent = 'Chưa cập nhật được danh sách. Đang hiển thị dữ liệu cũ.'; retry.hidden = false; return; }
       status.textContent = 'Không tải được danh sách sản phẩm. Vui lòng thử lại.';
       retry.hidden = false;
       list.setAttribute('aria-busy', 'false');
       return;
     }
 
-    const materials = sourceProducts.filter(product => materialCategories.has(product.category));
-    showMaterials = parameters.get('view') === 'materials' ||
+    const signature = JSON.stringify(catalog);
+    if (signature === snapshot) {
+      if (!retry.hidden || !background) status.textContent = '';
+      retry.hidden = true;
+      list.setAttribute('aria-busy', 'false');
+      return;
+    }
+    const selectedCategory = refreshFilters ? category.value : parameters.get('category') ?? location.hash.slice(1);
+    const materials = catalog.filter(product => materialCategories.has(product.category));
+    if (!refreshFilters) showMaterials = parameters.get('view') === 'materials' ||
       materialCategories.has(parameters.get('category') ?? location.hash.slice(1));
-    if (materials.length > 0 || showMaterials) {
-      const finished = sourceProducts.filter(product => !materialCategories.has(product.category));
-      if (initialQuery?.trim() && !parameters.has('category') && !location.hash &&
+    {
+      const finished = catalog.filter(product => !materialCategories.has(product.category));
+      if (!refreshFilters && initialQuery?.trim() && !parameters.has('category') && !location.hash &&
           !matches(showMaterials ? materials : finished, initialQuery) &&
           matches(showMaterials ? finished : materials, initialQuery)) {
         showMaterials = !showMaterials;
       }
       otherProducts = showMaterials ? finished : materials;
-      sourceProducts = showMaterials ? materials : finished;
+      sourceProducts.splice(0, sourceProducts.length, ...(showMaterials ? materials : finished));
       const finishedLink = views.querySelector('[data-catalog-finished]');
       const materialsLink = views.querySelector('[data-catalog-materials]');
       finishedLink.textContent = `Thành phẩm (${finished.length})`;
@@ -198,15 +222,26 @@ export function initProductsPage() {
       option.textContent = label;
       category.append(option);
     }
-    const initialCategory = parameters.get('category') ?? location.hash.slice(1);
-    if (categories.has(initialCategory)) category.value = initialCategory;
-    if (categories.size > 0) addCategoryButtons(categories);
+    if (categories.has(selectedCategory)) category.value = selectedCategory;
+    addCategoryButtons(categories);
+    list.setAttribute('aria-busy','false');
+    retry.hidden = true;
     status.textContent = sampleMode ? 'Bạn đang xem dữ liệu sản phẩm mẫu.' : '';
-    showProducts();
+    if (refreshFilters) refreshFilters();
+    else showProducts();
+    snapshot = signature;
     renderRecentlyViewed(sourceProducts);
   }
 
-  retry.addEventListener('click', loadProducts);
+  retry.addEventListener('click', () => loadProducts(Boolean(refreshFilters)));
+  function scheduleRefresh() {
+    clearTimeout(timer);
+    if (document.hidden || sampleMode || !refreshFilters) return;
+    timer = setTimeout(() => loadProducts(true), 150);
+  }
+  window.addEventListener('focus', scheduleRefresh);
+  document.addEventListener('visibilitychange', scheduleRefresh);
+  window.addEventListener('pageshow', event => { if (event.persisted) scheduleRefresh(); });
   return loadProducts();
 }
 

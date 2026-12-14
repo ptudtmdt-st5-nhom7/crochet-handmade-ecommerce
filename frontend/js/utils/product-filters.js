@@ -117,7 +117,10 @@ export function initProductFilters({
     : [];
   if (attributeFields) attributeFields.hidden = !showAttributes;
   const primaryColorSelect = attributes.find(select => select.dataset.productAttributeFilter === 'primaryColor');
-  if (primaryColorSelect) {
+  function updateColors() {
+    if (!primaryColorSelect) return;
+    const selected = primaryColorSelect.value;
+    primaryColorSelect.length = 1;
     const colors = [...new Set(sourceProducts.flatMap(primaryColors))];
     colors.sort((a, b) => a.localeCompare(b, 'vi'));
     for (const label of colors) {
@@ -126,7 +129,10 @@ export function initProductFilters({
       option.textContent = label;
       primaryColorSelect.append(option);
     }
+    primaryColorSelect.value = selected;
+    if (primaryColorSelect.selectedIndex < 0) primaryColorSelect.selectedIndex = 0;
   }
+  updateColors();
   if (!searchInput || !categorySelect || !sortSelect) {
     return;
   }
@@ -163,4 +169,8 @@ export function initProductFilters({
 
   // Render lần đầu khi khởi tạo
   handleUpdate();
+  return () => {
+    updateColors();
+    handleUpdate();
+  };
 }

@@ -1593,3 +1593,9 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 ## 2026-12-14 – Đồng bộ đơn hàng và đăng xuất quản trị
 - Codex, Chrome và Node test. Yêu cầu cập nhật đơn khi quay lại tab và giữ phiên khách khi thoát quản trị riêng. Đã tách thao tác xóa phiên theo vai trò và tải lại lịch sử khi tab hoạt động.
 - Đơn QA tự chuyển sang Đang giao, phiên khách còn sau F5. 17 bài kiểm thử đạt, gồm đổi mật khẩu biết mật khẩu cũ. Quên mật khẩu hiện chỉ dẫn tới liên hệ. Nhóm kiểm tra thêm trường hợp đăng nhập bằng tài khoản có vai trò admin.
+
+## 2026-12-14 – Danh sách sản phẩm và khôi phục bằng email
+- Codex, Chrome, Node.js, PostgreSQL. Theo yêu cầu, làm mới danh sách khi quay lại tab, giữ bộ lọc và thêm OTP cho khách qua Nodemailer. Có công cụ cấu hình Gmail cá nhân trong scripts/setup-gmail.js.
+- Chrome xác nhận thêm, sửa, xóa ZZ-928 không cần F5. Kiểm thử OTP gồm hết hạn, nhập sai, dùng lại và thu hồi phiên. Cần chủ tài khoản cấu hình gửi thư thật để xác minh Gmail.
+Điều chỉnh scripts/setup-gmail.js để báo độ dài và cho nhập lại khi sai định dạng, giữ kín mật khẩu.
+- Đã nhận thư Gmail thật trên local, đặt lại mật khẩu và đăng nhập thành công. Render dùng 0.0.0.0 và PORT do nền tảng cấp.

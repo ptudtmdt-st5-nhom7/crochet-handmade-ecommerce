@@ -2,7 +2,7 @@ const pool = require('./src/config/db');
 const { createApp } = require('./src/app');
 const { startOrderMail } = require('./src/services/email');
 const port = Number(process.env.PORT || 3000);
-const host = process.env.HOST || "127.0.0.1";
+const host = process.env.RENDER === "true" ? "0.0.0.0" : (process.env.HOST || "127.0.0.1");
 
 const server = createApp(pool).listen(port, host);
 server.once('listening', () => {

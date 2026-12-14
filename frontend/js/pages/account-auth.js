@@ -1,5 +1,5 @@
 import { withCartLock } from '../utils/shopper.js';
-import { action, api, createForm, field, getFields, node, safeAccountRedirect } from '../api/order-api.js';
+import { notice, action, api, createForm, field, getFields, node, safeAccountRedirect } from '../api/order-api.js';
 
 import { enterAccount } from '../utils/storage.js';
 
@@ -33,6 +33,55 @@ function passwordField(form, label, name, register) {
     });
     fieldLabel.before(group);
     group.append(fieldLabel, toggle);
+}
+
+function renderRecovery(container, back, initialEmail) {
+    const heading = node('h1', 'Quên mật khẩu', { id: 'auth-title' });
+    const hint = node('p','Nhập email đã đăng ký để nhận mã OTP.');
+    const cancel = action('Quay lại đăng nhập', back);
+    cancel.className = 'detail-review-link';
+    const request = createForm(async instance => {
+        const email = getFields(instance).email.trim();
+        await api('/account/forgot-password', { email });
+        if (!instance.isConnected) return;
+        heading.textContent = 'Đặt lại mật khẩu';
+        hint.textContent = 'Nếu email ' + email + ' thuộc tài khoản khách hàng, bạn sẽ nhận được mã 6 chữ số có hiệu lực 5 phút. Hãy kiểm tra cả thư rác.';
+        const reset = createForm(async form => {
+            const { code, newPassword, repeatPassword } = getFields(form);
+            if (newPassword !== repeatPassword) throw new Error('Hai lần nhập mật khẩu mới chưa khớp.');
+            await api('/account/reset-password', { email, code, newPassword });
+            back();
+            notice('Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.');
+        });
+        const otp = field(reset,'Mã OTP','code',{ inputmode:'numeric',maxlength:6,pattern:'[0-9]{6}',autocomplete:'one-time-code',required:'' });
+        passwordField(reset,'Mật khẩu mới (10–128 ký tự)','newPassword',true);
+        passwordField(reset,'Nhập lại mật khẩu mới','repeatPassword',true);
+        reset.append(action('Đặt lại mật khẩu',null,true));
+        const resend = action('Gửi lại mã',async () => {
+            await api('/account/forgot-password',{email});
+            notice('Đã tiếp nhận yêu cầu gửi lại mã.');
+            startTimer();
+        });
+        resend.className = 'detail-review-link';
+        function startTimer() {
+            const end = Date.now() + 60000;
+            const tick = () => {
+                if (!resend.isConnected) return;
+                const seconds = Math.ceil((end - Date.now()) / 1000);
+                resend.disabled = seconds > 0;
+                resend.textContent = seconds > 0 ? 'Gửi lại mã sau ' + seconds + ' giây' : 'Gửi lại mã';
+                if (seconds > 0) setTimeout(tick,1000);
+            };
+            setTimeout(tick,0);
+        }
+        container.replaceChildren(heading,hint,reset,resend,cancel);
+        startTimer();
+        otp.focus();
+    });
+    const input = field(request,'Email đăng ký','email',{type:'email',value:initialEmail,autocomplete:'email',required:'',maxlength:254});
+    request.append(action('Gửi mã OTP',null,true));
+    container.replaceChildren(heading,hint,request,cancel);
+    input.focus();
 }
 
 export function renderAuthCard(container, { register = false, returnTo, onLogin } = {}) {
@@ -78,12 +127,11 @@ export function renderAuthCard(container, { register = false, returnTo, onLogin 
     } else {
         const extras = node('div', null, { class: 'auth-extras' });
         field(extras, 'Ghi nhớ đăng nhập', 'remember', { type: 'checkbox' });
-        const help = node('details');
-        const message = node('p', 'Để được hỗ trợ tài khoản, ');
-        message.append(node('a', 'liên hệ Lenly qua Zalo', {
-            href: new URL('custom.html', storeUrl).href, class: 'detail-review-link',
-        }));
-        help.append(node('summary', 'Quên mật khẩu?'), message);
+        const help = action('Quên mật khẩu?', () => {
+            const value = form.elements.identifier.value.trim();
+            renderRecovery(container, () => renderAuthCard(container, { returnTo, onLogin }), value.includes('@') ? value : '');
+        });
+        help.className = 'detail-review-link';
         extras.append(help);
         form.append(extras);
     }

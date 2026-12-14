@@ -207,7 +207,8 @@ function createAccounts(pool) {
     })));
   }
 
-  return { current, register, login, clear, profile, changePassword, addresses, address, deleteAddress, history };
+  const recovery = require('./recovery').createRecovery(pool, requirePassword, hashForStorage);
+  return { recovery, current, register, login, clear, profile, changePassword, addresses, address, deleteAddress, history };
 }
 
 module.exports = { createAccounts };

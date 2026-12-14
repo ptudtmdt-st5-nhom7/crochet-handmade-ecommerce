@@ -31,6 +31,8 @@ function addStoreRoutes(router, pool, accounts, requireAdmin, endpoint) {
   const accountController = require('../controllers/account.controller')(accounts, fulfillment, readyCode);
   const adminController = require('../controllers/admin.controller')(admin);
   router.post("/account/register", response(accountController.register,201));
+  router.post("/account/forgot-password", response(accounts.recovery.request));
+  router.post("/account/reset-password", response(accounts.recovery.reset));
   router.post("/account/login", response(accountController.login));
   router.post("/account/logout",response(accountController.logout));
   router.get("/account",requireCustomer,response(accountController.current));
