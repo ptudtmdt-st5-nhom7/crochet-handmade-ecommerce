@@ -50,13 +50,15 @@ const sectionPath = section => '/admin/manage/' + section;
 const ordersPath = code => '/admin/orders/' + encodeURIComponent(code);
 const customPath = id => '/admin/custom/' + encodeURIComponent(id);
 const readyStatuses = ['awaiting_payment','pending','confirmed','preparing','shipping','delivery_failed','completed','cancelled','expired'];
+const customStatuses = ['awaiting_deposit','queued','crafting','packed','shipping','delivery_failed','completed','cancelled'];
 const orderStatusLabel = status => status === 'completed' ? 'Đã giao' : labelFor(status);
 let onlineCustomEnabled = false;
 let showCustomHistory = false;
 let orderFilters = {};
+let dashboardFilters = {};
 let browseVersion = 0;
 
-function orderStatusTable(readyCounts) {
+function orderStatusTable(readyCounts, states = readyStatuses, title = 'Đơn mua sẵn theo trạng thái', clickable = true) {
     const table = node('table', null, { class:'admin-status-table' });
     const head = node('thead');
     const headers = node('tr');
@@ -65,49 +67,104 @@ function orderStatusTable(readyCounts) {
     }
     head.append(headers);
     const body = node('tbody');
-    for (const state of readyStatuses) {
+    for (const state of states) {
         const row = node('tr');
         const label = node('th', null, { scope:'row' });
-        const status = action(orderStatusLabel(state), () => openOrders(state));
-        status.className = 'admin-status-link';
-        label.append(status);
+        if (clickable) {
+            const status = action(orderStatusLabel(state), () => openOrders(state));
+            status.className = 'admin-status-link';
+            label.append(status);
+        } else label.append(node('span',orderStatusLabel(state)));
         const count = Number(readyCounts[state] ?? 0);
         const value = node('td', count ? null : 0);
         if (count) value.append(node('span', count, { class:'admin-status-count' }));
         row.append(label,value);
         body.append(row);
     }
-    table.append(node('caption', 'Đơn hàng theo trạng thái'), head, body);
+    table.append(node('caption', title), head, body);
     return table;
 }
 
 function dashboardView(rows) {
+    const content = [];
+    const filters = node('section',null,{class:'admin-card admin-dashboard-filters'});
+    const filterHeading = node('div',null,{class:'admin-dashboard-filter-copy'});
+    filterHeading.append(
+        node('h2','Khoảng thời gian'),
+        node('p','Để trống ngày bắt đầu và kết thúc để xem toàn bộ dữ liệu.',{class:'admin-filter-message'})
+    );
+    const form = createForm(async instance=>{
+        const values = getFields(instance);
+        if (values.from && values.to && values.from > values.to) {
+            throw new Error('Ngày bắt đầu không được sau ngày kết thúc.');
+        }
+        dashboardFilters = values;
+        await browse('dashboard');
+    });
+    const dateFields = node('div',null,{class:'admin-dashboard-date-fields'});
+    field(dateFields,'Từ ngày','from',{type:'date',value:dashboardFilters.from ?? ''});
+    field(dateFields,'Đến ngày','to',{type:'date',value:dashboardFilters.to ?? ''});
+    form.classList.add('admin-dashboard-filter-form');
+    form.append(dateFields,action('Áp dụng',null,true));
+    const reset = action('Xóa bộ lọc',async()=>{
+        dashboardFilters = {};
+        await browse('dashboard');
+    });
+    reset.className = 'button button-secondary';
+    filters.append(filterHeading,form,reset);
+    content.push(filters);
+
     const metrics = node('dl', null, { class:'admin-metrics' });
-    for (const [label,value] of [
-        ['Doanh thu thực thu',formatMoney(rows.ready_revenue)],
-        ['Đơn hàng',rows.ready_orders],
-        ['Khách hàng',rows.customers],
-        ['Món chờ giao',rows.waiting_ready],
-    ]) {
+    const metricItems = [
+        ['Giá trị đơn hàng',formatMoney(rows.order_value)],
+        ['Tiền thực thu',formatMoney(rows.revenue)],
+        ['Tổng đơn hàng',rows.orders],
+        ['Đơn đã hủy',rows.cancelled_orders],
+        ['Khách hàng mới',rows.customers],
+        ['Sản phẩm chờ giao',Number(rows.waiting_ready ?? 0) + Number(rows.waiting_custom ?? 0)],
+    ];
+    for (const [label,value] of metricItems) {
         const card = node('div', null, { class:'admin-metric' });
         card.append(node('dt',label),node('dd',value));
         metrics.append(card);
     }
     metrics.firstElementChild.classList.add('admin-metric-accent');
+    content.push(metrics);
+
     const grid = node('div', null, { class:'admin-dashboard-grid' });
     const statuses = node('div', null, { class:'admin-card' });
     statuses.append(orderStatusTable(rows.ready_status_counts ?? {}));
+    if (rows.has_custom_requests) {
+        const customStatus = node('div',null,{class:'admin-custom-status-table'});
+        customStatus.append(orderStatusTable(rows.custom_status_counts ?? {},customStatuses,'Đơn đặt làm theo trạng thái',false));
+        statuses.append(customStatus);
+    }
     const bestSellers = node('section', null, { class:'admin-card' });
     bestSellers.append(node('h2','Sản phẩm bán chạy'));
     if (rows.best_sellers.length) {
         const products = node('ol', null, { class:'admin-best-sellers' });
-        for (const item of rows.best_sellers) products.append(node('li',item.product_name + ' · ' + item.quantity + ' món'));
+        const maxQuantity = Math.max(...rows.best_sellers.map(item=>Number(item.quantity) || 0),1);
+        for (const item of rows.best_sellers) {
+            const line = node('li',null,{class:'admin-best-seller-item'});
+            line.append(node('div',null,{class:'admin-best-seller-copy'}));
+            line.firstElementChild.append(node('span',item.product_name),node('strong',item.quantity + ' món'));
+            const track = node('span',null,{class:'admin-best-seller-track'});
+            const bar = node('span',null,{class:'admin-best-seller-bar'});
+            bar.style.width = Math.max(4,Number(item.quantity) / maxQuantity * 100) + '%';
+            track.append(bar);
+            line.append(track);
+            products.append(line);
+        }
         bestSellers.append(products);
     } else {
-        bestSellers.append(node('p','Chưa có đơn hàng đã giao.',{ class:'admin-empty' }));
+        bestSellers.append(node('p','Chưa có đơn hàng đã giao trong khoảng thời gian này.',{ class:'admin-empty' }));
     }
     grid.append(statuses,bestSellers);
-    return [metrics,grid];
+    content.push(grid);
+
+    const note = node('p','Giá trị đơn hàng là tổng giá trị đơn chưa hủy/hết hạn. Tiền thực thu chỉ cộng khoản đã thanh toán của đơn mua sẵn và tiền cọc/đã thanh toán của đơn đặt làm. Đơn hủy được thống kê riêng và không cộng vào doanh thu.',{class:'admin-dashboard-note'});
+    content.push(note);
+    return content;
 }
 
 function fill(container, content) {
@@ -198,6 +255,38 @@ function shippingView(rates) {
     return card;
 }
 
+function recordSummary(section,row) {
+    const summary = node('summary',null,{class:'admin-record-summary'});
+    const main = node('span',null,{class:'admin-record-summary-main'});
+    const title = section === 'vouchers' ? row.code
+        : section === 'users' ? (row.display_name || row.email)
+        : [row.code ?? row.id,row.name ?? row.email ?? row.product_id].filter(Boolean).join(' · ');
+    main.append(node('strong',title));
+    let detail = '';
+    let state = '';
+    if (section === 'vouchers') {
+        detail = (row.kind === 'percent' ? `Giảm ${row.amount}%` : `Giảm ${formatMoney(row.amount)}`)
+            + ` · Đơn tối thiểu ${formatMoney(row.minimum)} · Tối đa ${row.max_uses} lượt`;
+        const now = Date.now();
+        state = !row.enabled ? 'Đã tắt' : new Date(row.ends_at).getTime() < now ? 'Hết hạn'
+            : new Date(row.starts_at).getTime() > now ? 'Sắp diễn ra' : 'Đang hoạt động';
+    } else if (section === 'users') {
+        detail = `${row.email} · ${row.role === 'admin' ? 'Quản trị viên' : 'Khách hàng'}`;
+        state = row.active ? 'Đang hoạt động' : 'Đã khóa';
+    } else if (section === 'promotions') {
+        detail = `${row.product_id} · Giảm ${row.percent}%`;
+        state = row.enabled ? 'Đang bật' : 'Đã tắt';
+    }
+    if (detail) main.append(node('small',detail));
+    summary.append(main);
+    if (state) {
+        const badge = node('span',state,{class:'admin-record-state'});
+        if (['Đã tắt','Hết hạn','Đã khóa'].includes(state)) badge.dataset.state = 'inactive';
+        summary.append(badge);
+    }
+    return summary;
+}
+
 function productSummary(product) {
     const summary = node('summary',null,{class:'admin-product-summary'});
     const thumbnail = node('span',null,{class:'admin-product-thumbnail'});
@@ -214,7 +303,10 @@ function productSummary(product) {
 }
 
 async function manage(section, view) {
-    const rows = await api(sectionPath(section));
+    const query = section === 'dashboard'
+        ? new URLSearchParams(Object.entries(dashboardFilters).filter(([,value])=>value)).toString()
+        : '';
+    const rows = await api(sectionPath(section) + (query ? '?' + query : ''));
     if (section === 'dashboard') {
         showCustomHistory = rows.has_custom_requests || onlineCustomEnabled;
         view.append(...dashboardView(rows));
@@ -260,6 +352,7 @@ async function manage(section, view) {
         for (const row of items) {
             const entry = node('details',null,{class:products ? 'admin-record admin-product-record' : 'admin-record'});
             const heading = products ? productSummary(row)
+                : ['vouchers','users','promotions'].includes(section) ? recordSummary(section,row)
                 : node('summary',[row.code ?? row.id,row.name ?? row.email ?? row.product_id].filter(Boolean).join(' · '));
             entry.append(heading,editor(section,row,catalog));
             if (removableRecords[section]) {
@@ -548,6 +641,7 @@ function renderMenu(active) {
                 }
             });
             button.className = 'admin-menu-button';
+            button.dataset.section = section;
             if (section === active) button.setAttribute('aria-current','location');
             group.append(button);
         }

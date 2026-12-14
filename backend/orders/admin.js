@@ -27,7 +27,7 @@ function when(value, required = false) {
 }
 
 function createAdmin(pool) {
-  async function list(section, query = "") {
+  async function list(section, query = "", filters = {}) {
     if (section === "shipping") {
       const { rows } = await pool.query("SELECT region,fee FROM shop_shipping_rates");
       return Object.fromEntries(rows.map(({region,fee})=>[region,fee]));
@@ -47,22 +47,63 @@ function createAdmin(pool) {
       refunds:"SELECT r.*,o.code FROM shop_refunds r LEFT JOIN cod_orders o ON o.id=r.cod_order_id ORDER BY r.id DESC LIMIT 100",
     }[section];
     if (section === "dashboard") {
+      const from = filters.from || null;
+      const to = filters.to || null;
+      const validDate = value => value == null || (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+        && Number.isFinite(Date.parse(value + "T00:00:00Z"))
+        && new Date(value + "T00:00:00Z").toISOString().slice(0,10) === value);
+      if (!validDate(from) || !validDate(to) || (from && to && from > to)) {
+        throw new OrderError(400,"INVALID_DATE_RANGE","Khoảng thời gian thống kê không hợp lệ.");
+      }
       const result = await pool.query(
-        "WITH totals AS (SELECT (SELECT coalesce(sum(paid_amount),0) FROM cod_orders WHERE status IN ('pending','confirmed','preparing','shipping','completed')) AS ready_revenue, "
-        + "(SELECT coalesce(sum(paid_amount),0) FROM custom_orders WHERE status IN ('queued','crafting','packed','shipping','completed')) AS custom_revenue, "
-        + "(SELECT count(*) FROM cod_orders) AS ready_orders, (SELECT count(*) FROM custom_orders) AS custom_orders, "
+        "WITH totals AS (SELECT "
+        + "(SELECT coalesce(sum(paid_amount),0) FROM cod_orders WHERE status NOT IN ('cancelled','expired') "
+        + "AND ($1::date IS NULL OR created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) AS ready_revenue, "
+        + "(SELECT coalesce(sum(o.paid_amount),0) FROM custom_orders o JOIN custom_requests r ON r.id=o.request_id "
+        + "WHERE o.status NOT IN ('cancelled') AND ($1::date IS NULL OR r.created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR r.created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) AS custom_revenue, "
+        + "(SELECT coalesce(sum(subtotal+shipping_fee-product_discount-voucher_discount+redelivery_fee),0) FROM cod_orders "
+        + "WHERE status NOT IN ('cancelled','expired') AND ($1::date IS NULL OR created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) "
+        + "+ (SELECT coalesce(sum(q.subtotal+q.shipping_fee),0) FROM custom_orders o "
+        + "JOIN custom_requests r ON r.id=o.request_id JOIN custom_quotes q ON q.request_id=o.request_id AND q.version=o.quote_version "
+        + "WHERE o.status <> 'cancelled' AND ($1::date IS NULL OR r.created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR r.created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) AS order_value, "
+        + "(SELECT count(*) FROM cod_orders WHERE status='cancelled' "
+        + "AND ($1::date IS NULL OR created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) "
+        + "+ (SELECT count(*) FROM custom_orders o JOIN custom_requests r ON r.id=o.request_id WHERE o.status='cancelled' "
+        + "AND ($1::date IS NULL OR r.created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR r.created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) AS cancelled_orders, "
+        + "(SELECT count(*) FROM cod_orders WHERE ($1::date IS NULL OR created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) AS ready_orders, "
+        + "(SELECT count(*) FROM custom_orders o JOIN custom_requests r ON r.id=o.request_id "
+        + "WHERE ($1::date IS NULL OR r.created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR r.created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) AS custom_orders, "
         + "EXISTS (SELECT 1 FROM custom_requests) AS has_custom_requests, "
-        + "(SELECT count(*) FROM shop_accounts WHERE role='customer') AS customers, "
-        + "(SELECT coalesce(sum(i.quantity),0) FROM cod_order_items i JOIN cod_orders o ON o.id=i.order_id WHERE o.status IN ('confirmed','preparing')) AS waiting_ready, "
-        + "(SELECT coalesce(sum(r.quantity),0) FROM custom_requests r JOIN custom_orders o ON o.request_id=r.id WHERE o.status='packed') AS waiting_custom) "
+        + "(SELECT count(*) FROM shop_accounts WHERE role='customer' "
+        + "AND ($1::date IS NULL OR created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) AS customers, "
+        + "(SELECT coalesce(sum(i.quantity),0) FROM cod_order_items i JOIN cod_orders o ON o.id=i.order_id "
+        + "WHERE o.status IN ('confirmed','preparing') AND ($1::date IS NULL OR o.created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR o.created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) AS waiting_ready, "
+        + "(SELECT coalesce(sum(r.quantity),0) FROM custom_requests r JOIN custom_orders o ON o.request_id=r.id "
+        + "WHERE o.status='packed' AND ($1::date IS NULL OR r.created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR r.created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))) AS waiting_custom) "
         + "SELECT *,ready_revenue+custom_revenue AS revenue, ready_orders+custom_orders AS orders, "
         + "coalesce((SELECT json_agg(p) FROM (SELECT i.product_name,sum(i.quantity)::int AS quantity FROM cod_order_items i "
-        + "JOIN cod_orders o ON o.id=i.order_id WHERE o.status='completed' GROUP BY i.product_name ORDER BY quantity DESC LIMIT 5) p),'[]') AS best_sellers, "
-        + "coalesce((SELECT json_object_agg(status, quantity) FROM "
-        + "(SELECT status, count(*) AS quantity FROM cod_orders GROUP BY status) ready),'{}') AS ready_status_counts, "
-        + "coalesce((SELECT json_object_agg(status, quantity) FROM "
-        + "(SELECT status, count(*) AS quantity FROM custom_orders GROUP BY status) custom),'{}') AS custom_status_counts "
-        + "FROM totals");
+        + "JOIN cod_orders o ON o.id=i.order_id WHERE o.status='completed' "
+        + "AND ($1::date IS NULL OR o.created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR o.created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "GROUP BY i.product_name ORDER BY quantity DESC LIMIT 5) p),'[]') AS best_sellers, "
+        + "coalesce((SELECT json_object_agg(status, quantity) FROM (SELECT status,count(*) AS quantity FROM cod_orders "
+        + "WHERE ($1::date IS NULL OR created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) GROUP BY status) ready),'{}') AS ready_status_counts, "
+        + "coalesce((SELECT json_object_agg(status, quantity) FROM (SELECT o.status,count(*) AS quantity FROM custom_orders o "
+        + "JOIN custom_requests r ON r.id=o.request_id WHERE ($1::date IS NULL OR r.created_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) "
+        + "AND ($2::date IS NULL OR r.created_at < (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')) GROUP BY o.status) custom),'{}') AS custom_status_counts "
+        + "FROM totals", [from,to]);
       return result.rows[0];
     }
     if (!sql || typeof sql !== "string") throw new OrderError(404,"ADMIN_SECTION_NOT_FOUND","Không tìm thấy khu vực quản lý.");
@@ -129,8 +170,13 @@ function createAdmin(pool) {
         if (!code || !["fixed","percent"].includes(body.kind) || !money(body.amount) || !body.amount
           || (body.kind === "percent" && body.amount > 100) || !money(body.minimum ?? 0)
           || (body.maxDiscount != null && (!money(body.maxDiscount) || !body.maxDiscount))
-          || !Number.isInteger(body.maxUses) || body.maxUses <= 0 || end <= (starts ?? new Date())
-          || (body.categoryId && body.productId)) throw invalid("Kiểm tra loại, thời hạn, phạm vi và hạn mức voucher.");
+          || !Number.isInteger(body.maxUses) || body.maxUses <= 0 || end <= (starts ?? new Date())) throw invalid("Kiểm tra loại, thời hạn, phạm vi và hạn mức voucher.");
+        // Điền cả hai thì voucher chỉ áp dụng cho sản phẩm đó, nên sản phẩm phải thuộc danh mục đã chọn.
+        if (body.categoryId && body.productId) {
+          const match = await db.query("SELECT 1 FROM products WHERE id=$1 AND category_id=$2",
+            [key(body.productId), key(body.categoryId)]);
+          if (!match.rows.length) throw invalid("Sản phẩm không thuộc danh mục đã chọn.");
+        }
         result = await db.query(
           "INSERT INTO shop_vouchers(code,kind,amount,minimum,max_discount,max_uses,category_id,product_id,return_on_customer_cancel,starts_at,ends_at,enabled) "
           + "VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,coalesce($10,now()),$11,$12) ON CONFLICT(code) DO UPDATE SET "

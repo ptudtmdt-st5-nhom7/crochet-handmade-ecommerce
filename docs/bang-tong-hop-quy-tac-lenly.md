@@ -27,8 +27,8 @@ Khi nhóm đổi quy tắc, cập nhật dòng tương ứng, ghi nguồn quyế
 1. Mở [hướng dẫn backend](../backend/README.md) để chuẩn bị PostgreSQL và chạy Express. Với database DA05 đã có dữ liệu, chạy thêm `003_guest_cod_orders.sql` và `004_demo_shipping.sql`.
 2. Vào [danh sách sản phẩm](http://127.0.0.1:3000/products.html), thêm hàng có sẵn vào giỏ rồi mở **Đặt hàng COD**. Có thể dùng **Mua COD** từ thẻ sản phẩm để đặt riêng một sản phẩm với biến thể đã chọn.
 3. Nhập thông tin nhận hàng, xem phí và xác nhận. Giữ mã đơn rồi tra cứu bằng email hoặc số điện thoại tại [Tra cứu đơn](http://127.0.0.1:3000/track-order.html).
-4. Đăng nhập [Admin đơn COD](http://127.0.0.1:3000/admin-orders.html), xem chi tiết rồi xác nhận. Tra lại đơn ở cửa sổ khách để thấy trạng thái mới.
-5. Chạy `node --test` ở thư mục gốc. Với cơ sở dữ liệu thử PostgreSQL loopback có tên `lenly_m3_test_*`, chạy `node backend/scripts/check-m3-cod.js` sau khi đã nạp các script SQL. Bộ kiểm thử dùng SMTP loopback và tài khoản thử sinh riêng mỗi lần.
+4. Đăng nhập [quản trị Lenly](http://127.0.0.1:3000/admin-m4.html), vào Đơn hàng rồi xác nhận. Tra lại đơn ở cửa sổ khách để thấy trạng thái mới.
+5. Đối chiếu [các ca kiểm thử thủ công](../README.md#chạy-và-kiểm-thử-bản-m5) trên PostgreSQL demo.
 
 Ba dòng khu vực trong `004_demo_shipping.sql` chỉ dùng để thử phí COD. Shop điền cấu hình vùng giao thực tế trước khi công khai. Luồng M3 dùng một tài khoản Admin cấu hình môi trường với phiên trong tiến trình, để thử giới hạn quyền trước khi có phân quyền tài khoản đầy đủ.
 

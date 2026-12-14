@@ -64,17 +64,15 @@ export function initProductsPage() {
 
   function addCategoryButtons(categories) {
     groups.replaceChildren();
-    const buttons = showMaterials
-      ? categories
-      : [['', { label: 'Tất cả', count: sourceProducts.length }], ...categories];
-    for (const [id, { label, count }] of buttons) {
+    for (const [id, { label, count }] of categories) {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.productGroup = id;
       button.textContent = `${label} (${count})`;
       button.addEventListener('click', () => {
-        category.value = id;
+        category.value = category.value === id ? '' : id;
         category.dispatchEvent(new Event('change'));
+        for (const result of list.children) result.dataset.categoryEnter = '';
       });
       groups.append(button);
     }
@@ -119,7 +117,6 @@ export function initProductsPage() {
         });
       },
       cartReady: true,
-      detailReady: true,
       showAttributes: !showMaterials,
     });
     const anchor = document.getElementById(location.hash.slice(1));
@@ -132,7 +129,7 @@ export function initProductsPage() {
     list.setAttribute('aria-busy', 'true');
     try {
       sourceProducts = (await fetchProductCards()).map(product => isGiftPackaging(product)
-        ? { ...product, category: giftPackagingRetailCategory, saleUnit: `1 ${product.categoryLabel.toLowerCase()}` }
+        ? { ...product, category: giftPackagingRetailCategory }
         : product);
     } catch {
       status.textContent = 'Không tải được danh sách sản phẩm. Vui lòng thử lại.';

@@ -1,5 +1,7 @@
 # Backend Lenly Crochet
 
+Để chạy bản M5 đầy đủ trong VS Code, xem [hướng dẫn bật PostgreSQL, nạp 19 file SQL và chạy Node.js](../HUONG-DAN-CHAY.txt). Các bước cài đặt theo DA05, M3 và M4 bên dưới ghi lại quá trình phát triển trước đó.
+
 ## Phạm vi
 
 DA01 của Nam tạo nền Express và kết nối PostgreSQL qua `pg`.
@@ -119,26 +121,21 @@ không kết nối được PostgreSQL.
 Mở [giỏ hàng](http://127.0.0.1:3000/cart.html) sau khi thêm hàng lẻ, hoặc nhấn
 **Mua ngay** từ danh sách. Đăng nhập để tiếp tục đến checkout và chọn COD.
 Kiểm tra đơn mới trong [Tài khoản](http://127.0.0.1:3000/account-m4.html)
-và [Admin đơn COD](http://127.0.0.1:3000/admin-orders.html).
+và [Đơn hàng trong Admin](http://127.0.0.1:3000/admin-m4.html).
 Quy tắc và giới hạn hiện tại nằm trong
 [bảng tổng hợp quy tắc Lenly](../docs/bang-tong-hop-quy-tac-lenly.md).
 
 ### Kiểm tra checkout chung M4.2
 
-- Mở [Chọn quà](http://127.0.0.1:3000/gift-builder.html). Với ngân sách 100.000đ,
-  chọn Món quà nhỏ. Tăng Móc khóa gấu len lên hai món để thử cảnh báo vượt
-  25.000đ mỗi bộ. Có thể thêm bộ vào giỏ khi đủ tồn bán.
-- Thêm một Móc khóa gấu len mua lẻ và hai bộ đã chỉnh. Với vùng giao mẫu 20.000đ,
-  tổng demo là 315.000đ. Mở giỏ, đặt COD, tra cứu và xác nhận trong Admin.
+- Mở [Chọn quà](http://127.0.0.1:3000/gift-builder.html), nhập 250.000–300.000 đ
+  và chọn 3 sản phẩm mỗi bộ. Chỉnh bộ gợi ý, chọn phần gói rồi thêm vào giỏ.
+- Thêm một sản phẩm mua lẻ. Từ giỏ, mở checkout để kiểm tra cả hàng lẻ và bộ quà,
+  chọn tỉnh/thành, đặt COD, tra cứu và xác nhận trong Admin.
 - API `GET /api/order-flow/gift-sets` trả mẫu, món có sẵn trong cấu hình và
   `allowedVariantIds`. Báo phí và đặt COD giữ `items` cho hàng lẻ và nhận thêm
   `gifts` với `giftSetId`, `setQuantity` và `items` theo biến thể. Đơn hỗn hợp trả
   `singleItems`, `giftSets` và `items` là tổng nhu cầu theo biến thể.
-- Kiểm thử tự động dùng PostgreSQL loopback và database riêng có tên bắt đầu
-  bằng `lenly_m3_test_`. Nạp SQL 001–006, 013–015 và 017 cho bản có tài khoản,
-  rồi chạy
-  `node backend/scripts/check-m3-cod.js` từ thư mục gốc. Bộ kiểm thử có ca hồi quy
-  M3 và ca bộ quà đủ/thiếu tồn, đặt lặp, giá đã chốt và xác nhận Admin.
+- Xem [các ca kiểm thử thủ công](../README.md#chạy-và-kiểm-thử-bản-m5) để kiểm tra bản hiện tại.
 
 ### Chạy bản chức năng M4 trước khi thiết kế M5
 
@@ -149,19 +146,11 @@ Sau 006, nạp lần lượt [013_product_reviews.sql](sql/013_product_reviews.s
 [017_shipping_rates.sql](sql/017_shipping_rates.sql) để bật hai mức phí giao
 và [018_admin_product_removal.sql](sql/018_admin_product_removal.sql) để hỗ trợ xóa sản phẩm trong Admin.
 Quản lý Lenly lưu hai mức phí cho TP. Hồ Chí Minh và các tỉnh/thành khác.
-Script init-m4-review.js dùng cho database thử
-`lenly_m4_review`. Script tự nạp các migration còn thiếu và ghi nhận từng file.
 Mở [bàn giao M4](../docs/ban-giao-m4-chuc-nang.md) để thử ba luồng trên trình duyệt.
 
-Để thử mua vật tư cho mẫu Thú len thỏ trên máy, chạy
-`node backend/scripts/init-m4-review.js --rabbit-diy` từ thư mục gốc với
-database thử `lenly_m4_review`, rồi mở `/product-detail.html?id=TL-001`.
-Tùy chọn này nạp thêm giá và tồn mẫu cho nguyên liệu, phụ liệu và dụng cụ.
-
-Để thử danh mục đủ 15 mẫu trên máy, chạy
-`node backend/scripts/init-m4-review.js --catalog-diy` với database thử này.
-Tùy chọn này nạp khuyến mãi mẫu cho bốn thành phẩm trong
-[016_demo_product_promotions.sql](sql/016_demo_product_promotions.sql).
+Với database M5 đã nạp đủ 19 file SQL, mở `/product-detail.html?id=TL-001` để thử
+mua vật tư Thú len thỏ. [016_demo_product_promotions.sql](sql/016_demo_product_promotions.sql)
+bổ sung khuyến mãi mẫu cho bốn thành phẩm.
 Mở `/products.html` để chọn mẫu hoặc `/products.html?view=materials` để xem
 len sợi, phụ liệu và dụng cụ. Mỗi mẫu có lựa chọn mua thành phẩm hoặc mua vật tư.
 Ở danh mục vật tư, chọn màu và cuộn 10 g, 20 g, 50 g hoặc 100 g. Mỗi tổ hợp
@@ -189,9 +178,7 @@ nơ và thiệp. Tồn cần giữ là tổng số mua lẻ và số món có tr
   trong Tài khoản. Khi IPN chưa đến, trang hiển thị đang chờ xác nhận.
 - Kết quả hoàn ghi ở Admin sau khi nhân viên đối chiếu ở cổng thanh toán.
   Cấu hình SMTP để gửi các email chờ. Bản demo lưu hàng đợi.
-- Chạy node backend/scripts/check-m4.js từ gốc repository với PGHOST=127.0.0.1
-  và database thử mới lenly_m4_test_* đã nạp đủ migration. Ca thử thay đổi tồn
-  và dữ liệu nghiệp vụ nên dùng database mới để chạy lại.
+- Dùng PostgreSQL demo riêng khi thử đặt đơn, quản trị tồn kho hoặc thanh toán mô phỏng.
 
 ## Kết quả tự kiểm tra DA01
 

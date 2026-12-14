@@ -1,6 +1,6 @@
 import { getCart, removePurchasedLines } from './cart.js';
 import { formatPrice } from './product-utils.js';
-import { getPurchaseItem, purchasePricing, usePurchaseCatalog } from './purchase-catalog.js';
+import { getPurchaseItem, purchasePricing, purchaseProductImage, usePurchaseCatalog } from './purchase-catalog.js';
 import { saleAmount } from './promotion-price.js';
 import { isGiftPackaging } from './gift-packaging.js';
 import { provinceChoices, streetAddress } from './delivery-address.js';
@@ -152,9 +152,10 @@ async function checkout() {
         show('Giỏ đang trống. Chọn sản phẩm để tiếp tục.');
         return;
     }
-    const [catalog, areas, payment] = await Promise.all([
+    const [catalog, areas, payment, { default: wardsByProvince }] = await Promise.all([
         api('./api/products'), api('./api/order-flow/shipping-areas?method=sandbox&level=province'),
         api('./api/order-flow/payments/config').catch(() => null),
+        import('./wards.js'),
     ]);
     usePurchaseCatalog(catalog);
     const cartLines = params.has('item') ? readBuyNowItems(params)
@@ -187,7 +188,27 @@ async function checkout() {
     const saved = form.elements.savedAddress;
     const savedAddresses = new Map();
     const canShip = area => Boolean(area) && (form.elements.paymentMethod.value === 'sandbox' || area.codEnabled);
+    const wardSelect = form.elements.ward;
+    let wardArea = '';
+    // Đổi tỉnh thì nạp lại danh sách phường/xã; mã khu vực có dạng province-01.
+    const syncWards = () => {
+        if (wardArea === areaSelect.value) return;
+        wardArea = areaSelect.value;
+        const names = [...(wardsByProvince[wardArea.replace('province-', '')] ?? [])]
+            .sort((first, second) => first.localeCompare(second, 'vi', { numeric: true }));
+        wardSelect.replaceChildren(new Option(wardArea ? 'Chọn phường/xã' : 'Chọn tỉnh/thành phố trước', ''),
+            ...names.map(name => new Option(name, name)));
+        wardSelect.disabled = !names.length;
+    };
+    // Địa chỉ đã lưu chỉ có một dòng chữ: chọn sẵn phường/xã nếu tên nằm trong đó.
+    const matchWard = () => {
+        const text = form.elements.address.value.toLocaleLowerCase('vi');
+        wardSelect.value = [...wardSelect.options].map(option => option.value)
+            .filter(name => name && text.includes(name.toLocaleLowerCase('vi')))
+            .sort((first, second) => second.length - first.length)[0] ?? '';
+    };
     const updateShippingHint = () => {
+        syncWards();
         const area = areasById.get(areaSelect.value);
         shippingHint.hidden = !area;
         shippingHint.textContent = area
@@ -217,6 +238,7 @@ async function checkout() {
             for (const key of addressFields) form.elements[key].value = '';
         }
         updateShippingHint();
+        matchWard();
     }
     form.elements.email.value = account.email;
     form.elements.email.readOnly = true;
@@ -228,7 +250,7 @@ async function checkout() {
         return null;
     });
     if (!addresses) return;
-    find('[data-saved-address]').hidden = false;
+    find('[data-saved-address]').hidden = addresses.length === 0;
     for (const address of addresses) {
         const area = areasById.get(address.area_id) ?? areas.find(item => item.province === address.province);
         const id = String(address.id);
@@ -252,6 +274,14 @@ async function checkout() {
     updateAreas();
     areaSelect.addEventListener('change', updateShippingHint);
     const products = new Map(catalog.map(product => [product.id, product]));
+    const thumb = product => {
+        const image = node('img');
+        image.src = './' + purchaseProductImage(product);
+        image.alt = '';
+        return image;
+    };
+    // Bỏ chữ "Mặc định" khi hiển thị; dữ liệu biến thể giữ nguyên.
+    const describeVariant = name => String(name ?? '').split(' · ').filter(part => part !== 'Mặc định').join(' · ');
     const controls = [];
     const gifts = [];
     const giftItems = [];
@@ -269,8 +299,11 @@ async function checkout() {
                 });
                 else giftPriceKnown = false;
                 const variantId = item.variantId ?? product?.variantId ?? item.productId + '-DEFAULT';
-                const name = product ? `${product.name} · ${product.variantName}` : variantId;
-                parts.append(node('li', `${name} × ${item.quantity}/bộ`));
+                const name = product ? [product.name, describeVariant(product.saleUnit), product.color].filter(Boolean).join(' · ') : variantId;
+                const part = node('li');
+                if (product) part.append(thumb(product));
+                part.append(node('span', `${name} × ${item.quantity}/bộ`));
+                parts.append(part);
                 return { variantId, quantity: item.quantity };
             });
             block.append(parts);
@@ -302,7 +335,10 @@ async function checkout() {
             const price = saleAmount(variant.price * (gramsInput ? minMeasuredYarnUnits : 1), product.promotionPercent);
             const unitPrice = gramsInput ? `${formatPrice(price)}/${minMeasuredYarnGrams} g`
                 : formatPrice(price) + (roll ? '/cuộn' : '');
-            const description = [variant.name, variant.color, variant.size, unitPrice].filter(Boolean).join(' · ');
+            const shortName = item => [describeVariant(item.name), item.color].filter(Boolean).join(' · ');
+            const label = shortName(variant);
+            const needsSize = !label || variants.filter(other => shortName(other) === label).length > 1;
+            const description = [label, needsSize ? variant.size : '', unitPrice].filter(Boolean).join(' · ');
             const option = node('option', variant.stockQuantity ? description : `${description} · Hết hàng`);
             option.value = variant.id;
             option.disabled = variant.id !== preferredId && !variant.stockQuantity;
@@ -324,6 +360,8 @@ async function checkout() {
         quantity.required = true;
         quantity.value = gramsInput ? line.quantity * gramsPerYarnUnit : line.quantity;
         quantityLabel.append(quantity);
+        block.classList.add('order-line--single');
+        if (product) block.append(thumb(product));
         block.append(node('h3', product?.name ?? line.productId), label, quantityLabel);
         if (gramsInput) block.append(node('p', `Mua tối thiểu ${minMeasuredYarnGrams} g mỗi màu.`));
         find('[data-lines]').append(block);
@@ -421,7 +459,11 @@ async function checkout() {
         submitting = true;
         button.disabled = true;
         show('');
-        const fields = Object.fromEntries(new FormData(form));
+        const { ward, ...fields } = Object.fromEntries(new FormData(form));
+        // Máy chủ chỉ có một trường địa chỉ, nên ghép phường/xã vào cuối.
+        if (ward && !fields.address.split(',').some(part => part.trim().toLocaleLowerCase('vi') === ward.toLocaleLowerCase('vi'))) {
+            fields.address = `${fields.address.trim()}, ${ward}`;
+        }
         const input = quoteInput();
         const version = formVersion;
         try {
@@ -442,6 +484,7 @@ async function checkout() {
             paymentButton(find('[data-result-content]'), order, fields.email, orderUrl,
                 usingVnpay ? 'Mở VNPay Sandbox' : 'Mở thanh toán thử nghiệm');
             find('[data-account-order-link]').href = orderUrl;
+            window.scrollTo({ top: 0 });
             show(updatedCart?.ok === false
                 ? 'Đơn đã được tạo. Giỏ trên máy chưa lưu được thay đổi.'
                 : 'Bạn có thể xem trạng thái đơn trong Tài khoản.');
@@ -510,101 +553,5 @@ function tracking() {
     button.disabled = false;
 }
 
-async function admin() {
-    const login = find('[data-admin-login]');
-    const section = find('[data-admin-section]');
-    const detail = find('[data-admin-detail]');
-    const confirm = find('[data-confirm-order]');
-    let selected;
-
-    function showLogin() {
-        login.hidden = false;
-        section.hidden = true;
-        detail.hidden = true;
-    }
-
-    async function reload() {
-        const orders = await api('./api/order-flow/admin/orders');
-        const list = find('[data-admin-list]');
-        list.replaceChildren();
-        login.hidden = true;
-        section.hidden = false;
-        if (!orders.length) list.append(node('p', 'Chưa có đơn COD.'));
-        for (const order of orders) {
-            const row = node('div');
-            row.className = 'order-line';
-            row.append(node('p', `${order.code} · ${order.recipient} · ${formatPrice(order.total)}`));
-            row.append(node('p', `${statuses[order.status]}${order.needsReminder ? ' · Đang chờ quá 24 giờ' : ''}`));
-            const button = node('button', 'Xem đơn');
-            button.className = 'button button-secondary';
-            button.type = 'button';
-            button.addEventListener('click', () => openOrder(order.code).catch(handleError));
-            row.append(button);
-            list.append(row);
-        }
-    }
-
-    async function openOrder(code) {
-        const order = await api('./api/order-flow/admin/orders/' + encodeURIComponent(code));
-        selected = order.code;
-        const content = detail.querySelector('[data-result-content]');
-        fillOrder(content, order);
-        content.append(node('p', `${order.recipient} · ${order.phone} · ${order.email}`));
-        content.append(node('p', [order.address, order.ward, order.district, order.province].filter(Boolean).join(', ')));
-        confirm.hidden = order.status !== 'pending';
-        detail.hidden = false;
-    }
-
-    function handleError(error) {
-        if (error.status === 401) showLogin();
-        show(error.message, true);
-    }
-
-    login.addEventListener('submit', async event => {
-        event.preventDefault();
-        const button = login.querySelector('button');
-        button.disabled = true;
-        try {
-            await api('./api/order-flow/admin/login', { password: login.elements.password.value });
-            login.reset();
-            show('');
-            await reload();
-        } catch (error) {
-            handleError(error);
-        } finally {
-            button.disabled = false;
-        }
-    });
-    confirm.addEventListener('click', async () => {
-        const code = selected;
-        confirm.disabled = true;
-        try {
-            await api('./api/order-flow/admin/orders/' + encodeURIComponent(code) + '/confirm', {});
-            await reload();
-            if (selected === code) await openOrder(code);
-            show('Đã xác nhận đơn ' + code + '.');
-        } catch (error) {
-            handleError(error);
-        } finally {
-            confirm.disabled = false;
-        }
-    });
-    find('[data-logout]').addEventListener('click', async () => {
-        try {
-            await api('./api/order-flow/admin/logout', {});
-            show('');
-            showLogin();
-        } catch (error) {
-            handleError(error);
-        }
-    });
-    try {
-        await reload();
-    } catch (error) {
-        if (error.status === 401) showLogin();
-        else throw error;
-    }
-}
-
-const pages = { checkout, tracking, admin };
+const pages = { checkout, tracking };
 Promise.resolve(pages[document.body.dataset.orderPage]?.()).catch(error => show(error.message, true));

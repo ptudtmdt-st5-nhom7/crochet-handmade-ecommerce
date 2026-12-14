@@ -235,8 +235,7 @@ Kiểm tra trên PostgreSQL 18, database crochet_dev:
 | Kết thúc hai giao dịch thử lỗi | Đã chạy ROLLBACK |
 
 Minh chứng tại docs/minh-chung-da03/:
-- du-lieu-8-san-pham.png
-- so-luong-ban-ghi.png
+- `du-lieu-8-san-pham.png` minh chứng dữ liệu 8 sản phẩm và số lượng bản ghi.
 - chan-gia-am.png
 - chan-khoa-ngoai.png
 

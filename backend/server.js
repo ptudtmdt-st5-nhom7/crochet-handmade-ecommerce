@@ -264,9 +264,12 @@ for (const directory of ["css", "images", "js", "pages"]) {
   app.use("/" + directory, express.static(path.join(storeRoot, directory), { index: false }));
 }
 app.get("/", (_req, res) => res.sendFile(path.join(storeRoot, "index.html")));
-for (const page of ["index", "products", "product-detail", "cart", "gift-builder", "about", "track-order", "admin-orders"]) {
+for (const page of ["index", "products", "product-detail", "cart", "gift-builder", "about", "track-order"]) {
   app.get("/" + page + ".html", (_req, res) => res.sendFile(path.join(storeRoot, page + ".html")));
 }
+app.get("/admin-orders.html", (_req, res) => res.redirect("/admin-m4.html"));
+app.get(/^\/pages\/product-details\/product-([a-z]{2}-\d{3})\.html$/, (req, res) =>
+  res.redirect("/product-detail.html?id=" + req.params[0].toUpperCase()));
 app.get("/checkout.html", async (req, res) => {
   res.set("Cache-Control", "no-store");
   const account = await accounts.current(req);

@@ -10,11 +10,17 @@
     <link rel="icon" type="image/png" href="./images/logo.png">
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/order-flow.css">
+<link rel="stylesheet" href="css/home-header.css">
+<link rel="stylesheet" href="css/home-footer.css">
+<!-- Dùng chung màu và nút của trang chủ, sau đó tới CSS riêng của giỏ hàng. -->
+<link rel="stylesheet" href="css/home-page.css">
+<link rel="stylesheet" href="css/cart.css">
 </head>
 
 <body>
     <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
-<header class="site-header">
+<!-- Header dùng chung. aria-current đánh dấu trang hiện tại; site.js khởi tạo menu, tìm kiếm và số món trong giỏ. -->
+<header class="site-header home-header">
   <div class="container header-top">
     <a class="site-brand" href="index.html" aria-label="Lenly Crochet — Trang chủ">
       <img src="images/logo.png" alt="Lenly Crochet — Trang chủ" width="402" height="430">
@@ -25,60 +31,82 @@
       <a href="about.html">Giới thiệu</a>
       <a href="gift-builder.html">Chọn quà</a>
       <a href="custom-m4.html">Đặt làm</a>
-      <a href="account-m4.html">Tài khoản</a>
     </nav>
-    <a class="header-cart" href="cart.html" aria-current="page"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="sr-only">Giỏ hàng</span><span class="cart-badge" data-cart-count>0</span></a>
-  </div>
-  <div class="search-strip">
-    <div class="container search-inner">
-      <label for="site-search">Tìm một món len</label>
+    <!-- site.js đọc site-search rồi chuyển sang danh sách sản phẩm theo từ khóa. sr-only giữ nhãn cho trình đọc màn hình. -->
+    <div class="home-header-search" role="search">
+      <label class="sr-only" for="site-search">Tìm sản phẩm</label>
       <div class="search-control">
-        <input id="site-search" type="search" placeholder="Bạn đang tìm món đồ len nào?" aria-describedby="search-note">
-        <button type="button" disabled>Tìm kiếm</button>
+        <button type="button" aria-label="Tìm kiếm" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 4 4"/></svg></button>
+        <input id="site-search" type="search" placeholder="Tìm sản phẩm..." aria-describedby="search-note">
       </div>
-      <p id="search-note">Tìm theo tên hoặc mã sản phẩm.</p>
+      <p class="sr-only" id="search-note">Tìm theo tên hoặc mã sản phẩm.</p>
+    </div>
+    <div class="header-actions">
+      <a class="account-shortcut" data-account-shortcut href="account-m4.html"><span class="account-shortcut-icon" aria-hidden="true"></span><span class="sr-only">Tài khoản</span></a>
+      <a class="header-cart" href="cart.html" aria-label="Giỏ hàng" aria-current="page"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="home-header-cart-label">Giỏ hàng</span><span class="cart-badge" data-cart-count>0</span></a>
     </div>
   </div>
 </header>
-    <main id="noi-dung" class="cart-page container">
-        <h1>Giỏ hàng của bạn</h1>
-
-        <p data-cart-message role="status" tabindex="-1"></p>
-
-        <section data-cart-lines>
-            <!-- Sản phẩm sẽ được hiển thị tại đây -->
-        </section>
-
-        <section data-cart-empty hidden>
-            <p>Giỏ hàng của bạn đang trống.</p>
-            <a href="./products.html">Tiếp tục mua sắm</a>
-        </section>
-
-        <section class="gift-add-ons" data-gift-add-ons aria-labelledby="cart-add-ons-title" hidden>
-            <h2 id="cart-add-ons-title">Gợi ý mua kèm</h2>
-            <ul class="gift-add-on-list"></ul>
-        </section>
-
-        <section data-cart-summary>
-            <p>
-                Tổng số lượng:
-                <strong data-cart-total-quantity>0</strong>
-            </p>
-
-            <p>
-                Số bộ quà:
-                <strong data-cart-total-sets>0</strong>
-            </p>
-
-            <p>
-                Tổng tiền:
-                <strong data-cart-total-amount>0 ₫</strong>
-            </p>
-            <div class="order-actions">
-                <a class="button button-primary" href="./checkout.html">Đặt hàng</a>
+    <main id="noi-dung" class="lenly-storefront cart-page">
+        <header class="cart-hero">
+            <div class="container cart-hero__inner">
+                <div>
+                    <p class="eyebrow">Lenly Crochet · Giỏ hàng</p>
+                    <h1>Giỏ hàng của bạn</h1>
+                    <p>Kiểm tra lại từng món trước khi đặt, hoặc thêm một chút quà đi kèm.</p>
+                    <a class="cart-hero__link" href="./products.html">Tiếp tục mua sắm</a>
+                </div>
+                <img src="images/lenly-hero-tho-va-hoa.png" alt="" width="1536" height="1024">
             </div>
-        </section>
+        </header>
+
+        <div class="container cart-layout">
+            <div class="cart-main">
+                <p data-cart-message role="status" tabindex="-1"></p>
+
+                <section data-cart-lines aria-label="Các món trong giỏ">
+                    <!-- Sản phẩm sẽ được hiển thị tại đây -->
+                </section>
+
+                <section data-cart-empty hidden>
+                    <img src="images/lenly-hop-qua-banner.png" alt="" width="1536" height="1024">
+                    <h2>Giỏ hàng của bạn đang trống.</h2>
+                    <p>Chọn một món len bạn thích, hoặc để Lenly gợi ý bộ quà theo ngân sách.</p>
+                    <div class="cart-empty__actions">
+                        <a class="lenly-gift-cta" href="./products.html">Khám phá sản phẩm <span aria-hidden="true">→</span></a>
+                        <a class="cart-soft-link" href="./gift-builder.html">Chọn quà theo ngân sách</a>
+                    </div>
+                </section>
+
+                <section class="gift-add-ons" data-gift-add-ons aria-labelledby="cart-add-ons-title" hidden>
+                    <h2 id="cart-add-ons-title">Gợi ý mua kèm</h2>
+                    <ul class="gift-add-on-list"></ul>
+                </section>
+            </div>
+
+            <section data-cart-summary aria-labelledby="cart-summary-title">
+                <h2 id="cart-summary-title">Tóm tắt đơn hàng</h2>
+                <p>
+                    Tổng số lượng:
+                    <strong data-cart-total-quantity>0</strong>
+                </p>
+
+                <p>
+                    Số bộ quà:
+                    <strong data-cart-total-sets>0</strong>
+                </p>
+
+                <p class="cart-summary__total">
+                    Tổng tiền:
+                    <strong data-cart-total-amount>0 ₫</strong>
+                </p>
+                <div class="order-actions">
+                    <a class="lenly-gift-cta cart-checkout" href="./checkout.html">Đặt hàng <span aria-hidden="true">→</span></a>
+                </div>
+            </section>
+        </div>
     </main>
+<!-- Footer dùng CSS chung. Nội dung liên hệ, chính sách và các liên kết được khai báo trong HTML. -->
     <footer class="site-footer">
       <div class="site-footer-inner">
         <div class="site-footer-brand">

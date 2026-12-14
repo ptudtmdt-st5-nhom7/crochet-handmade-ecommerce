@@ -76,7 +76,7 @@ function addM4Routes(router, pool, accounts, requireAdmin, endpoint) {
   router.post("/admin/custom/:id/review",requireAdmin,response(req=>custom.review(req.params.id,req.body,req.adminName)));
   router.post("/admin/custom/:id/progress",requireAdmin,response(req=>custom.progress(req.params.id,req.body,req.adminName)));
   router.post("/admin/orders/:code/status",requireAdmin,response(req=>fulfillment.update(readyCode(req),req.body,req.adminName)));
-  router.get("/admin/manage/:section",requireAdmin,response(req=>admin.list(req.params.section,req.query.q)));
+  router.get("/admin/manage/:section",requireAdmin,response(req=>admin.list(req.params.section,req.query.q,req.query)));
   router.post("/admin/manage/categories/remove",requireAdmin,response(req=>admin.removeCategory(req.body,req.adminName)));
   router.post("/admin/manage/products/remove",requireAdmin,response(req=>admin.removeProduct(req.body,req.adminName)));
   router.post("/admin/manage/promotions/remove",requireAdmin,response(req=>admin.removePromotion(req.body,req.adminName)));

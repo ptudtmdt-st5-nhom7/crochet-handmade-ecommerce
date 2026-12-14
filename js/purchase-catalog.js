@@ -29,12 +29,35 @@ export async function fetchPurchaseData(path) {
   return payload.data;
 }
 
+const packagingUnits = new Map([
+  ['goi-qua-hop', '1 hộp'], ['goi-qua-no', '1 chiếc'], ['goi-qua-thiep', '1 tấm'],
+]);
+
+export function materialImagePath(productId) {
+  return /^(VT-0(?:0[1-9]|1[0-9]|2[01])|GQ-00[1-6])$/.test(productId)
+    ? 'images/catalog-materials/' + productId.toLowerCase() + '.webp' : '';
+}
+
+export function purchaseProductImage(product) {
+  if (product.image && !product.image.endsWith('/logo.png')) return product.image;
+  return materialImagePath(product.id) || product.image;
+}
+
+function displayProduct(product) {
+  if (!/^(VT|GQ)-[0-9]{3}$/.test(product?.id)) return product;
+  const image = purchaseProductImage(product);
+  const unit = packagingUnits.get(product.category);
+  if (!unit) return { ...product, image };
+  const variants = product.variants.map(variant =>
+    !variant.name?.trim() || variant.name.trim() === 'Mặc định' ? { ...variant, name:unit } : variant);
+  return { ...product, image, variants };
+}
+
 export async function fetchPurchaseCatalog() {
-  if (usesSampleCatalog()) {
-    const { sampleCatalog } = await import('./sample-catalog.js');
-    return sampleCatalog;
-  }
-  return fetchPurchaseData(new URL('../api/products', import.meta.url));
+  const products = usesSampleCatalog()
+    ? (await import('./sample-catalog.js')).sampleCatalog
+    : await fetchPurchaseData(new URL('../api/products', import.meta.url));
+  return products.map(displayProduct);
 }
 
 export function getPurchaseItem({ productId, variantId }) {

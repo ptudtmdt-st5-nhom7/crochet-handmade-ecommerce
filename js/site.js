@@ -3,6 +3,7 @@ import { initProductMenu } from './product-menu.js';
 import { updateAccountShortcut } from './account-shortcut.js';
 import { api } from './m4-ui.js';
 import { usesSampleCatalog } from './purchase-catalog.js';
+import { shopZaloUrl } from './shop-contact.js';
 
 // Mỗi trang dùng cùng giỏ và cùng số món, không tạo thêm trạng thái riêng.
 updateCartBadge();
@@ -20,7 +21,6 @@ if (!sampleMode && updateAccountShortcut() && !document.querySelector('[data-acc
   api('/account').then(updateAccountShortcut).catch(() => {});
 }
 
-const shopZaloUrl = 'https://zalo.me/0824924747';
 if (document.querySelector('.site-header') && !document.querySelector('[data-cart-lines]')) {
   const contact = document.createElement('a');
   contact.className = 'shop-contact-shortcut';

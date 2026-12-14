@@ -2,11 +2,25 @@
 
 Đồ án học phần **Phát triển ứng dụng TMĐT — Nhóm 7, ST5**. Website giới thiệu và kinh doanh sản phẩm móc len handmade cho một cửa hàng.
 
+## Chạy và kiểm thử bản M5
+
+Bật dịch vụ PostgreSQL, nạp các file `backend/sql/001` đến `019` vào database demo mới rồi mở thư mục Lenly trong VS Code. Vào `backend`, cấu hình `.env` theo mẫu và chạy `npm.cmd ci` lần đầu. Sau đó dùng `npm.cmd start` để bật Node.js và mở địa chỉ được in trong Terminal. [Hướng dẫn chạy trên Windows](HUONG-DAN-CHAY.txt)
+
+| Ca kiểm thử | Thao tác trên web | Kết quả mong đợi |
+| --- | --- | --- |
+| Danh mục và chi tiết | Tìm `KC-001`, đổi bộ lọc, mở chi tiết và tăng số lượng. Chuyển sang Vật tư và mở một món. | Danh mục đổi theo bộ lọc. Chi tiết hiện đúng mã, ảnh và giá. |
+| Chọn quà | Nhập 250.000–300.000 đ, chọn 3 món, bấm **Gợi ý bộ quà** rồi **Đổi gợi ý**. Thêm hộp hoặc nơ và đưa bộ vào giỏ. | Có ba bộ gợi ý khi đủ tổ hợp. Giỏ giữ đúng món, số lượng và phần gói đã chọn. |
+| Checkout COD | Đăng nhập, vào giỏ, chọn tỉnh/thành và nhập địa chỉ mẫu. Để trống ô Phường/Xã rồi đặt COD. | Checkout có ảnh từng món, hiện phí giao và tạo đơn. Đơn có trong Tài khoản. |
+| Quản trị và đánh giá | Tìm đơn theo mã trong Admin, lần lượt xác nhận, chuẩn bị, giao và thu tiền. Mở lại lịch sử đơn bằng tài khoản người mua rồi gửi đánh giá. | Khi đã giao, đơn có liên kết đánh giá. Nhận xét xuất hiện trên trang sản phẩm đã mua. |
+| Thanh toán mô phỏng | Tạo đơn khác bằng phương thức thanh toán thử nghiệm, mô phỏng thất bại rồi thử lại thành công. | Trang kết quả và lịch sử đơn hiển thị đúng trạng thái. |
+
+Các tài liệu bàn giao, ảnh minh chứng và kết quả kiểm thử đã ghi nhận vẫn nằm trong `docs/`.
+
 ## Bảng quy tắc và bản thử M3
 
 [Bảng tổng hợp quy tắc Lenly](docs/bang-tong-hop-quy-tac-lenly.md) ghi nghiệp vụ, nguồn quyết định và tình trạng từng phần. Bản M3 có đặt COD vãng lai, tra cứu và Admin xác nhận trên Express/PostgreSQL. Xem [hướng dẫn backend](backend/README.md) để nạp SQL và mở các trang thử.
 
-## Chạy thử danh sách sản phẩm với PostgreSQL
+## Hồ sơ kết nối PostgreSQL của DA05
 
 Mở dự án qua Express để thử DA05.2. Trang danh sách lấy tên, ảnh, danh mục, giá và tồn của biến thể hiển thị từ API. Tìm kiếm, lọc và sắp xếp trên dữ liệu nhận được.
 
@@ -25,7 +39,7 @@ Website dùng HTML/CSS và JavaScript thuần, lưu giỏ/bản soạn trong loc
 - [Bàn giao bản tích hợp cho Quyến](docs/ban-giao-tich-hop-buoi3.md): nội dung đã ghép, cách kiểm tra và phần giao diện cần làm tiếp.
 - Các trang chính: `index.html`, `products.html`, `product-detail.html?id=KC-001`, `about.html`, `cart.html`, `gift-builder.html`.
 - **Xem bản tĩnh qua HTTP:** dùng GitHub Pages hoặc VS Code Live Server. Khi dùng Live Server, mở `products.html?catalog=static` để xem danh sách từ dữ liệu minh họa. Giữ cùng host/cổng để dùng chung localStorage và mở các trang qua HTTP.
-- **Kiểm thử mã JavaScript:** chạy `node --test` tại thư mục gốc.
+- **Kiểm thử bản M5:** dùng các ca kiểm thử trên trình duyệt ở đầu README.
 - Dữ liệu tám sản phẩm và stockDemo phục vụ học tập. Chưa có đơn hàng máy chủ, tài khoản hay thanh toán thật. CSS bộ lọc, chọn quà và giỏ hàng của Quyến đã được ghép. Việc nghiệm thu hồ sơ học phần được tổng hợp riêng.
 
 ### Soạn nhiều bộ quà và nhân bản tại mục 3
@@ -47,7 +61,7 @@ Website được xây dựng bằng **HTML5 và CSS3 thuần**, kế thừa repo
 - [Câu hỏi kiến thức của cả bảy thành viên](https://docs.google.com/document/d/1uIoFsaHZOZoELrRm6Y9PIP3tNZ9jMsXwfM6cFZjABJ8/edit?tab=t.ndz8ebldwwq9).
 - [Bảng phân công và tiến độ](https://docs.google.com/spreadsheets/d/1UIP27nPdW2n_PZR36gXBxR1aO9nti8mK8NYxyOvS_0s/edit?gid=0#gid=0).
 
-Các trang chính đặt ở thư mục gốc; bảy trang chi tiết tĩnh bổ sung được gom vào `pages/product-details/`. Khi Khanh hoàn thiện Buổi 3, các sản phẩm dùng `product-detail.html?id=...` theo quy ước; giữ các trang cũ tới khi rà xong liên kết.
+Các trang chính đặt ở thư mục gốc. Buổi 2 dùng các trang chi tiết tĩnh, còn danh mục M5 dùng `product-detail.html?id=...` theo quy ước.
 
 ### Các trang hiện có
 
@@ -58,7 +72,7 @@ Các trang chính đặt ở thư mục gốc; bảy trang chi tiết tĩnh bổ
 | `product-detail.html` | Chi tiết TL-001 — Thú len thỏ, gồm hình ảnh, giá, mô tả, thuộc tính và nút mua minh họa. |
 | `about.html` | Giới thiệu cửa hàng, khách hàng mục tiêu, điểm nổi bật, hình ảnh và liên hệ. |
 
-Bảy trang chi tiết còn lại là `pages/product-details/product-kc-001.html`, `pages/product-details/product-kc-002.html`, `pages/product-details/product-tl-002.html`, `pages/product-details/product-hl-001.html`, `pages/product-details/product-hl-002.html`, `pages/product-details/product-pk-001.html` và `pages/product-details/product-pk-002.html`.
+Các địa chỉ chi tiết tĩnh cũ được Express chuyển sang trang chi tiết hiện tại. Ảnh của bản Buổi 2 vẫn có trong `docs/minh-chung-buoi2/`.
 
 ### Phạm vi bản Buổi 2
 
@@ -75,7 +89,7 @@ crochet-handmade-ecommerce/
 ├── cart.html
 ├── gift-builder.html
 ├── js/                           # Dữ liệu và chức năng Buổi 3
-├── pages/product-details/       # Bảy trang chi tiết tĩnh của Buổi 2
+├── pages/                        # Tài khoản, quản trị, đặt làm, đánh giá và kết quả thanh toán
 ├── css/style.css
 ├── images/                       # Logo và tám ảnh sản phẩm
 ├── docs/                         # Quy ước, dữ liệu, báo cáo và minh chứng

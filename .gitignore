@@ -4,6 +4,11 @@ dist/
 build/
 .next/
 
+# Công cụ chạy nhanh chỉ dùng trong gói demo riêng
+/CHAY-LENLY.cmd
+/chay-lenly.mjs
+/backend/scripts/init-m4-review.js
+
 # Biến môi trường, mật khẩu, API key (TUYỆT ĐỐI không đưa lên GitHub)
 .env
 .env.*

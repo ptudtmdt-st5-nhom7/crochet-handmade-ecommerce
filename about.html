@@ -8,11 +8,16 @@
   <link rel="icon" type="image/png" href="images/logo.png">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home-header.css">
+<link rel="stylesheet" href="css/home-footer.css">
+<link rel="stylesheet" href="css/home-effects.css">
+<link rel="stylesheet" href="css/m5-2-4-pages.css">
 </head>
 <body class="about-page">
 <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
 
-<header class="site-header">
+<!-- Header dùng chung. aria-current đánh dấu trang hiện tại; site.js khởi tạo menu, tìm kiếm và số món trong giỏ. -->
+<header class="site-header home-header">
   <div class="container header-top">
     <a class="site-brand" href="index.html" aria-label="Lenly Crochet — Trang chủ">
       <img src="images/logo.png" alt="Lenly Crochet — Trang chủ" width="402" height="430">
@@ -23,86 +28,58 @@
       <a href="about.html" aria-current="page">Giới thiệu</a>
       <a href="gift-builder.html">Chọn quà</a>
       <a href="custom-m4.html">Đặt làm</a>
-      <a href="account-m4.html">Tài khoản</a>
     </nav>
-    <a class="header-cart" href="cart.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="sr-only">Giỏ hàng</span><span class="cart-badge" data-cart-count>0</span></a>
-  </div>
-  <div class="search-strip">
-    <div class="container search-inner">
-      <label for="site-search">Tìm một món len</label>
+    <!-- site.js đọc site-search rồi chuyển sang danh sách sản phẩm theo từ khóa. sr-only giữ nhãn cho trình đọc màn hình. -->
+    <div class="home-header-search" role="search">
+      <label class="sr-only" for="site-search">Tìm sản phẩm</label>
       <div class="search-control">
-        <input id="site-search" type="search" placeholder="Bạn đang tìm món đồ len nào?" aria-describedby="search-note">
-        <button type="button" disabled>Tìm kiếm</button>
+        <button type="button" aria-label="Tìm kiếm" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 4 4"/></svg></button>
+        <input id="site-search" type="search" placeholder="Tìm sản phẩm..." aria-describedby="search-note">
       </div>
-      <p id="search-note">Tìm theo tên hoặc mã sản phẩm.</p>
+      <p class="sr-only" id="search-note">Tìm theo tên hoặc mã sản phẩm.</p>
+    </div>
+    <div class="header-actions">
+      <a class="account-shortcut" data-account-shortcut href="account-m4.html"><span class="account-shortcut-icon" aria-hidden="true"></span><span class="sr-only">Tài khoản</span></a>
+      <a class="header-cart" href="cart.html" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="home-header-cart-label">Giỏ hàng</span><span class="cart-badge" data-cart-count>0</span></a>
     </div>
   </div>
 </header>
 
-<main id="noi-dung">
-  <!-- 1. Hero Section: Giới thiệu chung -->
-  <section class="home-hero container" aria-labelledby="about-hero-title">
-    <div class="hero-copy">
-      <p class="eyebrow">CÂU CHUYỆN THƯƠNG HIỆU · LENLY CROCHET</p>
-      <h1 id="about-hero-title">Gửi gắm sự tỉ mỉ,<br><span>trao trọn yêu thương.</span></h1>
-      <p>Lenly Crochet được thành lập với niềm đam mê vô tận dành cho nghệ thuật thủ công. Chúng tôi chuyên cung cấp các sản phẩm móc len handmade tinh xảo, mang lại sự ấm áp và nét độc bản cho không gian sống cũng như những món quà ý nghĩa của bạn.</p>
-      <div class="hero-actions">
-        <a class="button button-primary" href="products.html">Khám phá bộ sưu tập</a>
-        <a class="button button-secondary" href="#lien-he-chi-tiet">Liên hệ với chúng tôi</a>
+<main id="noi-dung" data-page-motion>
+  <!-- 1. Hero Section: Giới thiệu chung (đồng bộ banner trang chủ mới) -->
+  <section class="home-hero about-hero-band" aria-labelledby="about-hero-title" data-motion-hero>
+    <div class="container about-hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">CÂU CHUYỆN THƯƠNG HIỆU · LENLY CROCHET</p>
+        <h1 id="about-hero-title">Gửi gắm sự tỉ mỉ,<br><span>trao trọn yêu thương.</span></h1>
+        <p>Lenly Crochet được thành lập với niềm đam mê dành cho nghệ thuật móc len thủ công. Chúng tôi mang đến những sản phẩm handmade ấm áp, bộ quà theo ngân sách tinh tế và dịch vụ đặt làm riêng cho những món quà mang dấu ấn của chính bạn.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="products.html">Khám phá bộ sưu tập</a>
+          <a class="button button-secondary" href="#lien-he-chi-tiet">Liên hệ với chúng tôi</a>
+        </div>
       </div>
-    </div>
-    <figure class="hero-image">
-      <img src="images/product-3.webp" alt="Sản phẩm móc len handmade tiêu biểu của Lenly Crochet" width="800" height="800" fetchpriority="high">
-      <figcaption>Từng mũi móc đong đầy sự tận tâm và tỉ mỉ.</figcaption>
-    </figure>
-  </section>
-
-  <!-- 2. Lĩnh vực kinh doanh -->
-  <section class="home-section container" aria-labelledby="business-field-title">
-    <div class="home-section-heading">
-      <p class="eyebrow">SẢN PHẨM ĐẶC TRƯNG</p>
-      <h2 id="business-field-title">Cửa hàng kinh doanh gì?</h2>
-      <p>Mỗi sản phẩm tại Lenly Crochet đều là một tác phẩm thủ công được đầu tư kỹ lưỡng về chất liệu và thiết kế:</p>
-    </div>
-    <div class="home-category-grid">
-      <div class="home-category">
-        <img src="images/product-1.webp" alt="Móc khóa len" width="400" height="300" loading="lazy">
-        <h3>Móc khóa len <span aria-hidden="true">↗</span></h3>
-        <p>Những món phụ kiện nhỏ xinh, dễ thương gắn liền với balo, túi xách hoặc chùm chìa khóa hằng ngày.</p>
-      </div>
-      <div class="home-category">
-        <img src="images/product-3.webp" alt="Thú len" width="400" height="300" loading="lazy">
-        <h3>Thú len <span aria-hidden="true">↗</span></h3>
-        <p>Những người bạn nhỏ nhắn, mềm mại với tạo hình ngộ nghĩnh, thích hợp trang trí góc nhỏ hoặc làm quà tặng.</p>
-      </div>
-      <div class="home-category">
-        <img src="images/product-5.webp" alt="Hoa len" width="400" height="300" loading="lazy">
-        <h3>Hoa len <span aria-hidden="true">↗</span></h3>
-        <p>Những bông hoa được móc kỳ công, gửi gắm thông điệp yêu thương bền đẹp qua thời gian.</p>
-      </div>
-      <div class="home-category">
-        <img src="images/product-7.webp" alt="Phụ kiện móc len" width="400" height="300" loading="lazy">
-        <h3>Phụ kiện móc len <span aria-hidden="true">↗</span></h3>
-        <p>Các sản phẩm thời trang và tiện ích hằng ngày mang lại nét tươi tắn, trẻ trung cho cuộc sống.</p>
-      </div>
+      <figure class="hero-image">
+        <img src="images/lenly-goc-moc-len.png" alt="Đôi tay đang móc cánh hoa len hồng bên những cuộn len tại Lenly Crochet" width="1536" height="1024" fetchpriority="high">
+        <figcaption>Từng mũi móc đong đầy sự tận tâm và tỉ mỉ.</figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- 3. Đối tượng khách hàng -->
+  <!-- 2. Đối tượng khách hàng -->
   <section class="home-section container" aria-labelledby="customers-title">
-    <div class="about-customer-panel home-gift-panel">
-      <div class="about-customer-heading home-section-heading">
+    <div class="about-customer-panel">
+      <div class="about-customer-heading" data-reveal>
         <p class="eyebrow">KHÁCH HÀNG MỤC TIÊU</p>
         <h2 id="customers-title">Lenly Crochet dành cho ai?</h2>
         <p>Chúng tôi luôn lắng nghe và thấu hiểu nhu cầu của từng nhóm khách hàng:</p>
       </div>
       <div class="about-customer-grid">
-        <div class="about-customer-card">
+        <div class="about-customer-card" data-reveal>
           <div class="about-number">01</div>
-          <h3 class="about-customer-title">Học sinh, sinh viên & người đi làm trẻ</h3>
+          <h3 class="about-customer-title">Học sinh, sinh viên &amp; người đi làm trẻ</h3>
           <p class="about-customer-description">Những người yêu thích phong cách dễ thương, mộc mạc, tìm kiếm những món quà mang dấu ấn cá nhân hoặc phụ kiện trang trí không gian sống, góc làm việc.</p>
         </div>
-        <div class="about-customer-card">
+        <div class="about-customer-card" data-reveal>
           <div class="about-number">02</div>
           <h3 class="about-customer-title">Khách hàng tìm kiếm quà tặng</h3>
           <p class="about-customer-description">Những ai đang muốn tìm kiếm các món quà thủ công ý nghĩa, tinh tế dành tặng bạn bè, người thương trong các dịp đặc biệt mà không có nhiều thời gian tự tay chuẩn bị.</p>
@@ -111,48 +88,91 @@
     </div>
   </section>
 
-  <!-- 4. Điểm nổi bật của cửa hàng -->
+  <!-- 3. Điểm nổi bật của cửa hàng -->
   <section class="home-section container" aria-labelledby="highlights-title">
-    <div class="home-section-heading">
+    <div class="about-section-head" data-reveal>
       <p class="eyebrow">GIÁ TRỊ CỐT LÕI</p>
       <h2 id="highlights-title">Điểm nổi bật của Lenly Crochet</h2>
-      <p>Cam kết mang lại trải nghiệm mua sắm và giá trị tốt nhất cho từng khách hàng:</p>
     </div>
     <div class="about-value-grid">
-      <article class="about-value-card">
-        <h3 class="about-value-title">✨ Sản phẩm thủ công tỉ mỉ</h3>
-        <p class="about-value-description">Mỗi sản phẩm tại Lenly Crochet đều được chăm chút qua từng mũi móc, đảm bảo tính thẩm mỹ, độ bền và sự độc bản.</p>
+      <article class="about-value-card" data-reveal>
+        <div class="about-value-visual">
+          <img src="images/catalog-materials/vt-005.webp" alt="" loading="lazy" width="800" height="800">
+        </div>
+        <div class="about-value-copy">
+          <h3 class="about-value-title">Sản phẩm thủ công tỉ mỉ</h3>
+          <p class="about-value-description">Mỗi sản phẩm được chăm chút qua từng mũi móc để giữ dáng, bền đẹp và có nét riêng.</p>
+          <a href="products.html">Xem thành phẩm <span aria-hidden="true">→</span></a>
+        </div>
       </article>
-      <article class="about-value-card">
-        <h3 class="about-value-title">🎁 Chọn quà theo ngân sách</h3>
-        <p class="about-value-description">Website hỗ trợ gợi ý và cấu hình sẵn các bộ quà tặng đa dạng mức giá, cho phép khách hàng linh hoạt thay đổi thành phần trong giới hạn cho phép mà vẫn kiểm soát được chi phí.</p>
+      <article class="about-value-card" data-reveal>
+        <div class="about-value-visual about-value-visual-gift">
+          <img src="images/lenly-hop-qua-banner.png" alt="" loading="lazy" width="1536" height="1024">
+        </div>
+        <div class="about-value-copy">
+          <h3 class="about-value-title">Chọn quà theo ngân sách</h3>
+          <p class="about-value-description">Chọn khoảng giá và số món để Lenly gợi ý bộ quà. Bạn có thể đổi từng món trước khi thêm vào giỏ.</p>
+          <a href="gift-builder.html">Thử chọn quà <span aria-hidden="true">→</span></a>
+        </div>
       </article>
-      <article class="about-value-card">
-        <h3 class="about-value-title">🧵 Đặt làm riêng linh hoạt</h3>
-        <p class="about-value-description">Cho phép cá nhân hóa món quà theo sở thích riêng (màu sắc, kích thước, mẫu mã) thông qua quy trình tư vấn và báo giá minh bạch từ cửa hàng.</p>
+      <article class="about-value-card" data-reveal>
+        <div class="about-value-visual about-value-visual-custom">
+          <img src="images/lenly-dat-moc-banner.png" alt="" loading="lazy" width="1536" height="1024">
+        </div>
+        <div class="about-value-copy">
+          <h3 class="about-value-title">Đặt làm riêng linh hoạt</h3>
+          <p class="about-value-description">Chọn màu, kích thước và mẫu theo ý bạn. Lenly tư vấn và báo giá qua Zalo trước khi móc.</p>
+          <a href="custom-m4.html">Xem cách đặt làm <span aria-hidden="true">→</span></a>
+        </div>
       </article>
-      <article class="about-value-card">
-        <h3 class="about-value-title">📦 Đóng gói chu đáo</h3>
-        <p class="about-value-description">Cửa hàng hỗ trợ miễn phí công đóng gói hoàn chỉnh hoặc cung cấp đầy đủ hộp, túi, nơ, thiệp để khách hàng tự tay trang trí món quà gửi đến người nhận.</p>
+      <article class="about-value-card" data-reveal>
+        <div class="about-value-visual">
+          <img src="images/catalog-materials/gq-001.webp" alt="" loading="lazy" width="800" height="800">
+        </div>
+        <div class="about-value-copy">
+          <h3 class="about-value-title">Đóng gói quà chu đáo</h3>
+          <p class="about-value-description">Lenly gói cơ bản miễn phí cho mỗi bộ quà. Bạn có thể chọn thêm hộp, nơ hoặc thiệp.</p>
+          <a href="products.html?view=materials&amp;category=goi-qua">Xem đồ gói quà <span aria-hidden="true">→</span></a>
+        </div>
       </article>
     </div>
   </section>
 
-  <!-- 5. Thông tin liên hệ chi tiết -->
+  <!-- 4. Thông tin liên hệ chi tiết -->
   <section class="home-section container" id="lien-he-chi-tiet" aria-labelledby="about-contact-title">
-    <div class="about-contact-panel">
-      <p class="about-contact-eyebrow eyebrow">KẾT NỐI VỚI CHÚNG TÔI</p>
-      <h2 id="about-contact-title" class="about-contact-title">Thông tin liên hệ</h2>
-      <p class="about-contact-intro">Bạn có thắc mắc về sản phẩm hoặc muốn đặt làm món quà riêng theo yêu cầu? Hãy ghé thăm hoặc liên hệ trực tiếp với Lenly Crochet qua:</p>
-      <address class="about-contact-address">
-        <p>📞 <strong>Điện thoại:</strong> <a href="tel:0767916364" class="about-contact-link">0767916364</a></p>
-        <p>📍 <strong>Địa chỉ:</strong> 279 Nguyễn Tri Phương, phường Diên Hồng, TP. Hồ Chí Minh</p>
-        <p>✉️ <strong>Email:</strong> <a href="mailto:lenlycrochet@gmail.com" class="about-contact-link">lenlycrochet@gmail.com</a></p>
-      </address>
+    <div class="about-contact-panel" data-reveal>
+      <div>
+        <p class="about-contact-eyebrow eyebrow">KẾT NỐI VỚI CHÚNG TÔI</p>
+        <h2 id="about-contact-title" class="about-contact-title">Thông tin liên hệ</h2>
+        <p class="about-contact-intro">Bạn có thắc mắc về sản phẩm hoặc muốn đặt làm món quà riêng theo yêu cầu? Hãy ghé thăm hoặc liên hệ trực tiếp với Lenly Crochet qua các kênh dưới đây:</p>
+        <address class="about-contact-address">
+          <p><strong>Điện thoại:</strong> <a href="tel:0767916364" class="about-contact-link">0767 916 364</a></p>
+          <p><strong>Địa chỉ:</strong> 279 Nguyễn Tri Phương, phường Diên Hồng, TP. Hồ Chí Minh</p>
+          <p><strong>Email:</strong> <a href="mailto:lenlycrochet@gmail.com" class="about-contact-link">lenlycrochet@gmail.com</a></p>
+        </address>
+      </div>
+      <div class="about-contact-cta-box">
+        <h3>Tư vấn đặt móc len</h3>
+        <p>Gửi ảnh mẫu hoặc mô tả món quà bạn muốn, kèm ngày cần nhận. Lenly sẽ tư vấn chọn màu len và báo giá qua Zalo.</p>
+        <div class="about-contact-actions">
+          <a class="button-zalo" data-shop-zalo href="https://zalo.me/0824924747" target="_blank" rel="noopener noreferrer">
+            <span class="zalo-icon-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </span>
+            <span>Nhắn qua Zalo</span>
+          </a>
+          <a class="lenly-pill-cta" href="custom-m4.html">
+            <span class="lenly-cta-circle" aria-hidden="true">→</span>
+            <span>Đặt làm theo yêu cầu</span>
+          </a>
+          <a class="button-outline-pill" href="tel:0767916364">Gọi 0767 916 364</a>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
+<!-- Footer dùng CSS chung. Nội dung liên hệ, chính sách và các liên kết được khai báo trong HTML. -->
 <footer class="site-footer">
   <div class="site-footer-inner">
     <div class="site-footer-brand">
@@ -229,5 +249,6 @@
   </div>
 </footer>
   <script type="module" src="js/site.js"></script>
+  <script type="module" src="js/home-effects.js"></script>
 </body>
 </html>

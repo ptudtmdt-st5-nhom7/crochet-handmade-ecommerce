@@ -44,6 +44,8 @@ let catalog = [];
 
 const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character => htmlEntities[character]);
+// Bỏ chữ "Mặc định" khi hiển thị; dữ liệu biến thể giữ nguyên.
+const describeVariant = name => String(name ?? '').split(' · ').filter(part => part !== 'Mặc định').join(' · ');
 
 function createSingleCartLine(line) {
     const product = getPurchaseItem(line);
@@ -53,6 +55,7 @@ function createSingleCartLine(line) {
     article.dataset.lineId = line.lineId;
 
     if (!product) {
+        article.classList.add('cart-line--unavailable');
         article.textContent = `Món ${line.variantId ?? line.productId} không còn bán.`;
         const remove = document.createElement('button');
         remove.type = 'button';
@@ -82,17 +85,22 @@ function createSingleCartLine(line) {
             </p>
 
             <h2>${escapeHtml(product.name)}</h2>
-            <p>${escapeHtml(product.variantName)}</p>
+            <p class="cart-line__variant">${escapeHtml(describeVariant(product.variantName))}</p>
+            <p class="cart-line__unit">Đơn giá: ${unitPriceLabel}</p>
+            ${measured && line.quantity < minMeasuredYarnUnits ? `<p>Tăng lên tối thiểu ${minMeasuredYarnGrams} g để đặt hàng.</p>` : ''}
+        </div>
 
-            <p>
-                Đơn giá:
-                ${unitPriceLabel}
+        <div class="cart-line__side">
+            <p class="cart-line__total">
+                <span>Thành tiền</span>
+                <strong>${formatPrice(lineAmount)}</strong>
             </p>
 
             <div class="cart-line__quantity">
                 <button
                     type="button"
                     data-cart-action="decrease-single"
+                    aria-label="Giảm số lượng ${escapeHtml(product.name)}"
                     ${measured && line.quantity <= minMeasuredYarnUnits ? 'disabled' : ''}
                 >
                     −
@@ -103,26 +111,13 @@ function createSingleCartLine(line) {
                 <button
                     type="button"
                     data-cart-action="increase-single"
+                    aria-label="Tăng số lượng ${escapeHtml(product.name)}"
                 >
                     +
                 </button>
             </div>
 
-            ${measured && line.quantity < minMeasuredYarnUnits ? `<p>Tăng lên tối thiểu ${minMeasuredYarnGrams} g để đặt hàng.</p>` : ''}
-
-            <p>
-                Thành tiền:
-                <strong>
-                    ${formatPrice(lineAmount)}
-                </strong>
-            </p>
-
-            <button
-                type="button"
-                data-cart-action="remove"
-            >
-                Xóa
-            </button>
+            <button type="button" data-cart-action="remove">Xóa</button>
         </div>
     `;
 
@@ -162,8 +157,8 @@ function createGiftCartLine(line) {
                     >
 
                     <span>
-                        ${escapeHtml(product.name)} · ${escapeHtml(product.variantName)}
-                        × ${item.quantity}
+                        <b>${escapeHtml(product.name)} × ${item.quantity}</b>
+                        <small>${escapeHtml(describeVariant(product.variantName))}</small>
                     </span>
                 </li>
             `;
@@ -172,66 +167,36 @@ function createGiftCartLine(line) {
 
     article.innerHTML = `
         <div class="cart-line__information">
-            <p class="cart-line__type">
-                Bộ quà
-            </p>
+            <p class="cart-line__type">Bộ quà</p>
 
             <h2>${escapeHtml(line.name)}</h2>
-            ${hasPackaging ? '' : '<p>Gói cơ bản miễn phí cho từng bộ.</p>'}
+            <p class="cart-line__variant">Ngân sách đã chọn: ${formatPrice(line.budget)}</p>
+            ${hasPackaging ? '' : '<p class="cart-line__variant">Gói cơ bản miễn phí cho từng bộ.</p>'}
+            <p class="cart-line__unit">Giá một bộ: ${unitPrice}</p>
+        </div>
 
-            <p>
-                Ngân sách đã chọn:
-                ${formatPrice(line.budget)}
-            </p>
-
-            <ul class="cart-gift-items">
-                ${itemsHtml}
-            </ul>
-
-            <p>
-                Giá một bộ:
-                ${unitPrice}
+        <div class="cart-line__side">
+            <p class="cart-line__total">
+                <span>Thành tiền</span>
+                <strong>${total}</strong>
             </p>
 
             <div class="cart-line__quantity">
-                <button
-                    type="button"
-                    data-cart-action="decrease-gift"
-                >
-                    −
-                </button>
-
+                <button type="button" data-cart-action="decrease-gift" aria-label="Giảm số bộ quà">−</button>
                 <span>${line.setQuantity}</span>
-
-                <button
-                    type="button"
-                    data-cart-action="increase-gift"
-                >
-                    +
-                </button>
+                <button type="button" data-cart-action="increase-gift" aria-label="Tăng số bộ quà">+</button>
             </div>
+        </div>
 
-            <p>
-                Thành tiền:
-                <strong>
-                    ${total}
-                </strong>
-            </p>
+        <ul class="cart-gift-items">
+            ${itemsHtml}
+        </ul>
 
-            <button
-    type="button"
-    class="cart-line__copy"
-    data-cart-action="copy-gift"
->
-    Nhân bản để chỉnh riêng
-</button>
-
-<button
-    type="button"
-    data-cart-action="remove"
->
-    Xóa bộ quà
-</button>
+        <div class="cart-line__actions">
+            <button type="button" class="cart-line__copy" data-cart-action="copy-gift">
+                Nhân bản để chỉnh riêng
+            </button>
+            <button type="button" data-cart-action="remove">Xóa bộ quà</button>
         </div>
     `;
 
@@ -409,7 +374,7 @@ function handleCartClick(event) {
         return;
     }
 
-    window.location.href = 'gift-builder.html';
+    window.location.href = 'gift-builder.html#saved-gift';
     return;
 }
     if (action === 'remove') {

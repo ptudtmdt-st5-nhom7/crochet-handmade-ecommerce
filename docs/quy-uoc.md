@@ -172,7 +172,7 @@ Khi bàn giao, ghi file/commit, dữ liệu/hàm đã có, cách chạy, một c
 
 ## Bản nền và lưu trữ đã bàn giao 08/11/2026
 
-- Đọc [hướng dẫn bàn giao](ban-giao-ban-nen-buoi3.md) trước khi nối mã; [trang thử](kiem-tra-storage.html) nạp trực tiếp `js/storage.js`, không phụ thuộc module chưa có.
+- Xem [hướng dẫn bàn giao](ban-giao-ban-nen-buoi3.md) để đối chiếu cơ chế lưu dữ liệu. Thử giỏ và chọn quà trên các trang của bản M5.
 - `loadCart`, `saveCart`, `loadGiftDraft`, `saveGiftDraft`, `clearGiftDraft` đã có mã. Lưu/xóa trả `{ok, message}`; phải kiểm tra `ok` trước khi xác nhận thao tác.
 - Bản đang chỉnh có đủ trường như ví dụ; cho phép `budget: null`, `sourceGiftSetId: null`, `copiedFromLineId: null`, tên trống và `items: []`. Khi thêm vào giỏ thì bộ phải hợp lệ/không rỗng, ngân sách nguyên dương, đủ lượng demo; module giỏ chịu trách nhiệm kiểm tra.
 - `storage.js` kiểm tra cấu trúc và tạo dữ liệu độc lập; không lưu giá/tổng tiền, không kiểm tra mã trong catalog hoặc lượng tồn. Đọc lỗi trả mặc định và cảnh báo; ghi lỗi không báo thành công. Bảo tính lại giá/tổng và kiểm tra lượng từ dữ liệu Nam.

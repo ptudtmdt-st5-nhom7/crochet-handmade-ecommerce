@@ -1,6 +1,6 @@
 import { addSingleItems } from './cart.js';
 import { formatPrice } from './product-utils.js';
-import { getPurchaseItem, usesSampleCatalog } from './purchase-catalog.js';
+import { getPurchaseItem, materialImagePath, usesSampleCatalog } from './purchase-catalog.js';
 import { diyRecipes } from './diy-recipes.js';
 import { gramsPerYarnUnit, isMeasuredYarn, minMeasuredYarnUnits } from './yarn.js';
 import { buyNowUrl } from './buy-now.js';
@@ -14,6 +14,24 @@ const tools = [
 
 function materialQuantity(item) {
     return isMeasuredYarn(item.product) ? Math.max(item.quantity, minMeasuredYarnUnits) : item.quantity;
+}
+
+function materialPhoto(product) {
+    const image = document.createElement('img');
+    image.className = 'material-photo';
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    const id = product.id ?? product.productId;
+    const local = materialImagePath(id);
+    const src = product.image && !product.image.endsWith('/logo.png') ? product.image : local;
+    if (src) image.src = src;
+    else image.hidden = true;
+    image.onerror = () => {
+        if (local && image.getAttribute('src') !== local) image.src = local;
+        else image.hidden = true;
+    };
+    return image;
 }
 
 function makeMaterialOption(item) {
@@ -47,7 +65,7 @@ function makeMaterialOption(item) {
     const price = document.createElement('span');
     price.className = 'diy-material-price';
     price.textContent = product ? formatPrice(amount) : '';
-    label.append(checkbox, details, price);
+    label.append(checkbox, materialPhoto(product ?? item), details, price);
     return { label, checkbox, amount, item, purchaseQuantity, variantId: product?.variantId };
 }
 

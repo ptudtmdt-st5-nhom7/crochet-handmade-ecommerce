@@ -1471,3 +1471,52 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
   mở Đặt làm. Codex dùng bản mẫu từ danh mục công khai cho hai nhóm hàng,
   bỏ khối lặp và chuyển các đường dẫn cũ đến trang trong thư mục `pages/`.
 - Đã kiểm tra danh sách, bộ lọc và thao tác thêm giỏ bằng bộ kiểm thử Node.
+
+## 11/12/2026 — Hỗ trợ nhiệm vụ M5.2.6 của Châu
+
+- Châu sử dụng ChatGPT để rà soát source Lenly Crochet và đối chiếu nhiệm vụ thiết kế Quản trị, Ưu đãi và Thống kê với F24–F26 trong `REQUIREMENTS.md`.
+- ChatGPT hỗ trợ bổ sung bộ lọc thời gian cho dashboard, phân biệt tổng giá trị đơn hàng/tiền thực thu/đơn hủy, trình bày trạng thái voucher và tài khoản, cùng CSS responsive.
+- Đã kiểm tra cú pháp JavaScript bằng `node --check`. Chưa chạy kiểm thử tích hợp PostgreSQL hoặc xác nhận giao diện trên trình duyệt của người thực hiện; Châu cần tự chạy và đối chiếu dữ liệu trước khi nghiệm thu.
+
+## 13/12/2026 — Ghép bản giao diện M5 để chạy thử
+
+- Đức yêu cầu Codex ghép bốn bản bàn giao của Quyến, Châu, Bảo và Tuấn thành một gói chạy local.
+- Codex ghép thay đổi của Bảo và Châu trong `order-flow.js`, sửa đường dẫn CSS ở trang đơn COD và xử lý tràn ngang từ nhãn tìm kiếm dùng chung. Phường/xã ở checkout là tùy chọn để giữ luồng nhập địa chỉ hiện có.
+- Kiểm tra 46 bài Node, khởi động dữ liệu PostgreSQL demo, mở các trang trên Chrome và thử ở khung 390 px. Đã thử tạo tài khoản, giỏ hàng, đặt COD, lịch sử đơn, thanh toán mô phỏng, đăng nhập quản trị và lọc thống kê theo ngày.
+
+## 13/12/2026 — Thiết kế trang Sản phẩm
+
+- Đức yêu cầu Codex thiết kế lại `products.html` dựa trên Trang chủ của Quyến.
+- Dùng bảng màu mận và kem, bố cục bộ lọc gọn, thẻ thành phẩm và ảnh minh họa 27 mã vật tư đã tạo cho Lenly. Ảnh len thay đổi theo màu đang chọn.
+- Chạy thử danh mục, tìm kiếm, lọc, sắp xếp, chuyển trang chi tiết, mua ngay và thêm giỏ trên Chrome. Đối chiếu bản có backend và chế độ danh mục tĩnh, kiểm tra chiều rộng 320 và 390 px.
+- Theo góp ý của Đức, bỏ nút Tất cả trùng với tab Thành phẩm, rút nhãn giá thành “Từ 150k” và dùng hiệu ứng của Trang chủ cho banner và thẻ sản phẩm. Đã thử hai nhóm hàng, bỏ lọc khi bấm lại danh mục và chế độ giảm chuyển động.
+- Theo góp ý tiếp theo, thay số tồn trên thẻ bằng “Còn hàng” hoặc liên kết “Liên hệ” qua Zalo. Thẻ vật tư có chiều cao theo nội dung, riêng màu len và cỡ cuộn xếp cạnh nhau. Đã thử các trạng thái có hàng, hết hàng, còn nguyên liệu tự móc và đổi cỡ cuộn trên Chrome.
+- Thêm hiệu ứng nhấc nhẹ thẻ sau mỗi lần bấm đổi danh mục. Kiểm tra cả Thành phẩm và Vật tư, gồm cả trường hợp bấm lại danh mục để xem toàn bộ và cài đặt giảm chuyển động.
+- Theo góp ý của Đức, chuyển mẫu Thú len mèo sang mức Trung bình, cùng mức với Móc khóa ếch len. Kiểm tra lại bộ lọc độ khó trên danh mục.
+- Rà lại độ khó của 15 thành phẩm dựa trên ảnh, mô tả và danh sách nguyên liệu. Chuyển Thú len thỏ xuống Trung bình và Cành oải hương len lên Trung bình. Bộ lọc có 3 mẫu Dễ, 11 mẫu Trung bình và 1 mẫu Nâng cao.
+
+## 13/12/2026 — Hoàn thiện trang Giới thiệu và Đặt làm
+
+- Theo góp ý của Đức, Codex dùng lại hiệu ứng mở banner và hiện nội dung khi cuộn cho hai trang. Phần Điểm nổi bật có bốn thẻ với ảnh minh họa và liên kết tương ứng. Căn giữa các nút trong khối Liên hệ.
+- Đã kiểm tra liên kết Đặt làm, danh mục Gói quà, bố cục ở các chiều rộng 320–1280 px và chế độ giảm chuyển động trên Chrome. Bộ kiểm thử Node có 46 bài đạt.
+- Theo góp ý tiếp theo, chuyển biểu tượng mũi tên lên trước chữ trên nút Đặt làm theo yêu cầu ở khối Liên hệ.
+- Bỏ khối danh mục trùng với Trang chủ khỏi trang Giới thiệu. Chỉnh khung tư vấn để nút Zalo nổi bật và hai lựa chọn Đặt làm, Gọi nằm cạnh nhau khi đủ rộng. Đã kiểm tra hiệu ứng, liên kết và bố cục từ 320 đến 1280 px trên Chrome.
+
+## 14/12/2026 — Ghép bản Chi tiết sản phẩm và Chọn quà của Nam
+
+- Đức yêu cầu Codex ghép hai trang từ commit `09601c5` vào bản local và chạy với backend. Giữ bố cục danh mục Vật tư hiện tại, nối tên thẻ tới trang chi tiết tương ứng và dùng lại 27 ảnh WebP đã có. Giữ nút đổi gợi ý của Nam và cho nút Gợi ý bộ quà chuyển sang nhóm kế tiếp khi bấm lại cùng tiêu chí.
+- 50 bài kiểm thử Node đạt. Chrome thử trang chi tiết, phóng ảnh, ảnh nguyên liệu, chọn cỡ len, gợi ý và đổi bộ, chọn gói, thêm vào giỏ, nhân bản bộ từ giỏ, đăng ký tài khoản thử và tính tiền ở checkout với PostgreSQL demo riêng. Kiểm tra trang ở 320, 390 và 1280 px.
+- Theo phản hồi của Đức, dùng chung cách lấy ảnh sản phẩm tại checkout. Đã kiểm tra ảnh hộp kem, nơ hồng, thiệp trơn, thành phẩm và vật tư mua lẻ trong giỏ thử cùng phép tính phí giao của backend.
+
+## 14/12/2026 — Rà soát bản M5 tích hợp trên dữ liệu thử riêng
+
+- Theo yêu cầu Đức, Codex chạy 50 bài Node, hai bộ kiểm thử PostgreSQL M3/M4 và Chrome ở 320, 390, 1019 và 1280 px. Đã mở đủ 42 trang chi tiết và kiểm tra ảnh chính.
+- Trên Chrome, thử tìm và lọc sản phẩm, đổi gợi ý quà, chọn gói, giỏ hàng, ảnh ở checkout, đặt COD, xem lịch sử, cập nhật trạng thái trong Admin và gửi đánh giá sau giao. Đã thử Mua ngay, thanh toán mô phỏng thất bại rồi thử lại thành công. VNPay được kiểm tra bằng IPN mô phỏng ở local.
+- Cập nhật dòng giới thiệu bản tích hợp trong `HUONG-DAN-CHAY.txt` để ghi nhận hai trang của Nam.
+
+## 14/12/2026 — Dọn file trước khi bàn giao
+
+- Đức yêu cầu giữ mã chạy web và minh chứng nộp bài, dùng các ca kiểm thử trên trình duyệt cho bản bàn giao. Codex chạy lại 50 ca tự động trước khi lưu riêng 6 file trong `tests/` và 2 script kiểm thử backend. Bản lưu local ngoài thư mục dự án cũng chứa file cấu hình kiểm thử ở gốc, trang minh họa kiểm thử, các trang cũ và bản sao ảnh minh chứng DA03 bị trùng.
+- Giữ kết quả kiểm thử, ảnh minh chứng, 19 file SQL, file cài thư viện và trình chạy demo. Cập nhật README với các ca kiểm thử thủ công. Express chuyển đường dẫn Admin và chi tiết cũ sang giao diện hiện tại.
+- Sau khi dọn, khởi tạo lại PostgreSQL demo và xác nhận 42 mã hàng, 15 thành phẩm, 3 bộ quà mẫu. Chrome kiểm tra đủ 42 trang chi tiết, chế độ tĩnh, đường dẫn cũ, checkout COD, lịch sử đơn trên mobile, trạng thái Admin, đánh giá và thanh toán mô phỏng.
+- Theo yêu cầu của Đức, tách ba file chạy và nạp dữ liệu nhanh khỏi bản chuẩn bị đưa lên GitHub. Hướng dẫn mới dùng PostgreSQL, các file SQL, `.env` và Terminal của VS Code. Đã kiểm tra trên một bản sao sạch bằng cách nạp lần lượt 19 file SQL, chạy `npm ci` và `npm start`, rồi kiểm tra trang chủ, 42 mã hàng, 3 bộ quà mẫu và đăng nhập Admin.

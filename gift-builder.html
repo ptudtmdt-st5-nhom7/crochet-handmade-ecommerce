@@ -13,6 +13,8 @@
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
 
   <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home-header.css">
+<link rel="stylesheet" href="css/home-footer.css">
 </head>
 
 <body>
@@ -22,48 +24,48 @@
   </a>
 
   <!-- HEADER -->
-  <header class="site-header">
-    <div class="container header-top">
-      <a class="site-brand" href="index.html" aria-label="Lenly Crochet — Trang chủ">
-        <img src="images/logo.png" alt="Lenly Crochet — Trang chủ" width="402" height="430">
-      </a>
-      <nav class="site-nav" aria-label="Điều hướng chính">
-        <a href="index.html">Trang chủ</a>
-        <a href="products.html">Sản phẩm</a>
-        <a href="about.html">Giới thiệu</a>
-        <a href="gift-builder.html" aria-current="page">Chọn quà</a>
-        <a href="custom-m4.html">Đặt làm</a>
-        <a href="account-m4.html">Tài khoản</a>
-      </nav>
-      <a class="header-cart" href="cart.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="sr-only">Giỏ hàng</span><span class="cart-badge" data-cart-count>0</span></a>
-    </div>
-    <div class="search-strip">
-      <div class="container search-inner">
-        <label for="site-search">Tìm một món len</label>
-        <div class="search-control">
-          <input id="site-search" type="search" placeholder="Bạn đang tìm món đồ len nào?" aria-describedby="search-note">
-          <button type="button" disabled>Tìm kiếm</button>
-        </div>
-        <p id="search-note">Tìm theo tên hoặc mã sản phẩm.</p>
+<!-- Header dùng chung. aria-current đánh dấu trang hiện tại; site.js khởi tạo menu, tìm kiếm và số món trong giỏ. -->
+  <header class="site-header home-header">
+  <div class="container header-top">
+    <a class="site-brand" href="index.html" aria-label="Lenly Crochet — Trang chủ">
+      <img src="images/logo.png" alt="Lenly Crochet — Trang chủ" width="402" height="430">
+    </a>
+    <nav class="site-nav" aria-label="Điều hướng chính">
+      <a href="index.html">Trang chủ</a>
+      <a href="products.html">Sản phẩm</a>
+      <a href="about.html">Giới thiệu</a>
+      <a href="gift-builder.html" aria-current="page">Chọn quà</a>
+      <a href="custom-m4.html">Đặt làm</a>
+    </nav>
+    <!-- site.js đọc site-search rồi chuyển sang danh sách sản phẩm theo từ khóa. sr-only giữ nhãn cho trình đọc màn hình. -->
+    <div class="home-header-search" role="search">
+      <label class="sr-only" for="site-search">Tìm sản phẩm</label>
+      <div class="search-control">
+        <button type="button" aria-label="Tìm kiếm" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 4 4"/></svg></button>
+        <input id="site-search" type="search" placeholder="Tìm sản phẩm..." aria-describedby="search-note">
       </div>
+      <p class="sr-only" id="search-note">Tìm theo tên hoặc mã sản phẩm.</p>
     </div>
-  </header>
+    <div class="header-actions">
+      <a class="account-shortcut" data-account-shortcut href="account-m4.html"><span class="account-shortcut-icon" aria-hidden="true"></span><span class="sr-only">Tài khoản</span></a>
+      <a class="header-cart" href="cart.html" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="home-header-cart-label">Giỏ hàng</span><span class="cart-badge" data-cart-count>0</span></a>
+    </div>
+  </div>
+</header>
 
 
   <!-- MAIN -->
-  <main id="noi-dung" class="gift-builder-page">
+  <main id="noi-dung" class="lenly-shopping gift-builder-page">
 
     <!-- GIỚI THIỆU -->
-    <section class="container gift-intro">
-
-      <h1>
-        Chọn quà theo ngân sách
-      </h1>
-
-      <p>
-        Chọn khoảng giá và số món. Lenly sẽ ghép bộ từ các thành phẩm đang còn hàng.
-      </p>
-
+    <section class="container gift-intro" aria-labelledby="gift-title">
+      <img class="gift-intro-image" src="images/lenly-hop-qua-banner.png"
+           alt="" width="1536" height="1024">
+      <div class="gift-intro-copy">
+        <h1 id="gift-title">Chọn quà theo ngân sách</h1>
+        <p>Bạn chọn ngân sách, Lenly giúp bạn tìm những món quà len nhỏ xinh dành tặng người thương.</p>
+        <a class="button button-primary" href="#gift-budget-form">Bắt đầu chọn quà <span aria-hidden="true">↓</span></a>
+      </div>
     </section>
 
 
@@ -71,21 +73,21 @@
     <section class="container gift-budget"
              aria-labelledby="budget-title">
 
-      <h2 id="budget-title">
-        1. Ngân sách của bạn
-      </h2>
+      <h2 id="budget-title"><span>01</span> Ngân sách của bạn</h2>
+      <p>Lenly chừa sẵn chi phí cho hộp, nơ và thiệp đắt nhất. Bạn chỉ trả phí cho những lựa chọn đã thêm.</p>
 
       <form class="gift-budget-control" id="gift-budget-form" novalidate>
-        <label for="gift-budget-min">Từ (đ)
-          <input type="number" id="gift-budget-min" min="1" step="1" inputmode="numeric" placeholder="250000" required>
+        <label for="gift-budget-min">Ngân sách từ (đ)
+          <input type="tel" id="gift-budget-min" autocomplete="off" inputmode="numeric" placeholder="Nhập số tiền tối thiểu" required>
         </label>
-        <label for="gift-budget-max">Đến (đ)
-          <input type="number" id="gift-budget-max" min="1" step="1" inputmode="numeric" placeholder="300000" required>
+        <label for="gift-budget-max">Ngân sách đến (đ)
+          <input type="tel" id="gift-budget-max" autocomplete="off" inputmode="numeric" placeholder="Nhập số tiền tối đa" required>
         </label>
         <label for="gift-product-count">Số sản phẩm mỗi bộ
-          <input type="number" id="gift-product-count" min="1" step="1" inputmode="numeric" value="3" required>
+          <select id="gift-product-count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
         </label>
         <button type="submit" id="btn-recommend" disabled class="button button-primary">Gợi ý bộ quà</button>
+        <button type="submit" id="more-gifts" class="button button-secondary" hidden>Đổi gợi ý</button>
       </form>
 
       <p id="budget-error"
@@ -97,12 +99,10 @@
 
 
     <!-- 2. BỘ QUÀ GỢI Ý -->
-    <section class="container gift-recommendations"
+    <section hidden class="container gift-recommendations"
              aria-labelledby="recommend-title">
 
-      <h2 id="recommend-title">
-        2. Bộ quà dành cho bạn
-      </h2>
+      <h2 id="recommend-title"><span>02</span> Bộ quà dành cho bạn</h2>
 
       <p id="recommend-description">
         Nhập khoảng giá và số sản phẩm để xem bộ quà phù hợp.
@@ -125,8 +125,8 @@
 
 
     <!-- 3. NHIỀU BỘ QUÀ ĐANG SOẠN -->
-    <section class="container gift-editor" aria-labelledby="editor-title">
-      <h2 id="editor-title">3. Tùy chỉnh bộ quà</h2>
+    <section hidden class="container gift-editor" aria-labelledby="editor-title">
+      <h2 id="editor-title"><span>03</span> Tùy chỉnh bộ quà</h2>
       <div id="gift-editor-list"></div>
       <p id="editor-message" class="gift-message" role="status" aria-live="polite"></p>
       <a class="button button-secondary" href="cart.html" data-gift-editor-cart hidden>Xem giỏ hàng</a>
@@ -136,6 +136,7 @@
 
 
   <!-- FOOTER -->
+<!-- Footer dùng CSS chung. Nội dung liên hệ, chính sách và các liên kết được khai báo trong HTML. -->
   <footer class="site-footer">
     <div class="site-footer-inner">
       <div class="site-footer-brand">

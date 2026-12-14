@@ -7,10 +7,15 @@
   <link rel="icon" type="image/png" href="images/logo.png">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home-header.css">
+  <link rel="stylesheet" href="css/home-footer.css">
+  <link rel="stylesheet" href="css/home-effects.css">
+  <link rel="stylesheet" href="css/catalog.css">
 </head>
 <body>
   <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
-<header class="site-header">
+<!-- Header dùng chung. aria-current đánh dấu trang hiện tại; site.js khởi tạo menu, tìm kiếm và số món trong giỏ. -->
+<header class="site-header home-header">
   <div class="container header-top">
     <a class="site-brand" href="index.html" aria-label="Lenly Crochet — Trang chủ">
       <img src="images/logo.png" alt="Lenly Crochet — Trang chủ" width="402" height="430">
@@ -21,62 +26,67 @@
       <a href="about.html">Giới thiệu</a>
       <a href="gift-builder.html">Chọn quà</a>
       <a href="custom-m4.html">Đặt làm</a>
-      <a href="account-m4.html">Tài khoản</a>
     </nav>
-    <a class="header-cart" href="cart.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="sr-only">Giỏ hàng</span><span class="cart-badge" data-cart-count>0</span></a>
-  </div>
-  <div class="search-strip" hidden>
-    <div class="container search-inner">
-      <label for="site-search">Tìm một món len</label>
+    <!-- Giữ data-site-search-button: products-page.js dùng nút này để tìm trong danh sách hiện tại. -->
+    <div class="home-header-search" role="search">
+      <label class="sr-only" for="site-search">Tìm sản phẩm</label>
       <div class="search-control">
-        <input id="site-search" type="search" placeholder="Bạn đang tìm món đồ len nào?" aria-describedby="search-note">
-        <button type="button" data-site-search-button disabled>Tìm kiếm</button>
+        <button type="button" data-site-search-button aria-label="Tìm kiếm" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 4 4"/></svg></button>
+        <input id="site-search" type="search" placeholder="Tìm sản phẩm..." aria-describedby="search-note">
       </div>
-      <p id="search-note">Tìm theo tên hoặc mã sản phẩm.</p>
+      <p class="sr-only" id="search-note">Tìm theo tên hoặc mã sản phẩm.</p>
+    </div>
+    <div class="header-actions">
+      <a class="account-shortcut" data-account-shortcut href="account-m4.html"><span class="account-shortcut-icon" aria-hidden="true"></span><span class="sr-only">Tài khoản</span></a>
+      <a class="header-cart" href="cart.html" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="home-header-cart-label">Giỏ hàng</span><span class="cart-badge" data-cart-count>0</span></a>
     </div>
   </div>
 </header>
 <main id="noi-dung" class="products-page">
-  <section class="container products-section" aria-labelledby="products-title">
+  <section class="container catalog-hero" aria-labelledby="products-title">
     <div class="products-intro">
       <p class="eyebrow">Bộ sưu tập Lenly</p>
       <h1 id="products-title">Sản phẩm móc len handmade</h1>
-      <p data-catalog-description>Khám phá những món đồ len được làm thủ công, phù hợp để sử dụng hoặc làm quà tặng.</p>
+      <p data-catalog-description>Đồ len móc tay để mang theo, trang trí hoặc làm quà.</p>
     </div>
-
-    <nav class="catalog-views" data-catalog-views aria-label="Danh mục mua hàng" hidden>
-      <a class="button button-secondary" href="products.html" data-catalog-finished>Thành phẩm</a>
-      <a class="button button-secondary" href="products.html?view=materials" data-catalog-materials>Vật tư và dụng cụ</a>
-    </nav>
-    <nav class="product-groups" data-product-groups aria-label="Nhóm thành phẩm" hidden></nav>
-
-    <fieldset disabled aria-describedby="products-integration-note">
-      <legend>Tìm kiếm, lọc và sắp xếp sản phẩm</legend>
+    <img class="catalog-hero-image" src="images/lenly-dat-moc-banner.png" alt=""
+      width="1536" height="1024" fetchpriority="high">
+  </section>
+  <section class="container products-section" aria-label="Danh sách sản phẩm">
+    <div class="catalog-navigation">
+      <nav class="catalog-views" data-catalog-views aria-label="Loại sản phẩm" hidden>
+        <a class="button button-secondary" href="products.html" data-catalog-finished>Thành phẩm</a>
+        <a class="button button-secondary" href="products.html?view=materials" data-catalog-materials>Vật tư và dụng cụ</a>
+      </nav>
+      <nav class="product-groups" data-product-groups aria-label="Nhóm thành phẩm" hidden></nav>
+    </div>
+    <fieldset class="catalog-filters" disabled aria-describedby="products-integration-note">
+      <legend class="sr-only">Tìm kiếm, lọc và sắp xếp sản phẩm</legend>
       <div class="product-filter-fields">
-      <div class="product-filter-field">
-      <label for="product-search">Tên sản phẩm</label>
-      <input id="product-search" type="search" data-product-search placeholder="Nhập tên hoặc mã sản phẩm">
-      </div>
-      <div class="product-filter-field" data-product-category-field>
-      <label for="category-filter">Danh mục</label>
-      <select id="category-filter" data-category-filter>
-        <option value="">Tất cả danh mục</option>
-        <option value="moc-khoa">Móc khóa len</option>
-        <option value="thu-len">Thú len</option>
-        <option value="hoa-len">Hoa len</option>
-        <option value="phu-kien">Phụ kiện móc len</option>
-      </select>
-      </div>
-      <div class="product-filter-field">
-      <label for="sort-select">Sắp xếp theo</label>
-      <select id="sort-select" data-sort-select>
-        <option value="default">Mặc định</option>
-        <option value="price-asc">Giá từ thấp đến cao</option>
-        <option value="price-desc">Giá từ cao đến thấp</option>
-        <option value="name-asc">Tên A–Z</option>
-      </select>
-      </div>
-      <button type="button" data-reset-products>Xóa bộ lọc</button>
+        <div class="product-filter-field catalog-search">
+          <label for="product-search">Tìm sản phẩm</label>
+          <input id="product-search" type="search" data-product-search placeholder="Nhập tên hoặc mã sản phẩm">
+        </div>
+        <div class="product-filter-field" data-product-category-field>
+          <label for="category-filter">Danh mục</label>
+          <select id="category-filter" data-category-filter>
+            <option value="">Tất cả danh mục</option>
+            <option value="moc-khoa">Móc khóa len</option>
+            <option value="thu-len">Thú len</option>
+            <option value="hoa-len">Hoa len</option>
+            <option value="phu-kien">Phụ kiện móc len</option>
+          </select>
+        </div>
+        <div class="product-filter-field">
+          <label for="sort-select">Sắp xếp theo</label>
+          <select id="sort-select" data-sort-select>
+            <option value="default">Mặc định</option>
+            <option value="price-asc">Giá từ thấp đến cao</option>
+            <option value="price-desc">Giá từ cao đến thấp</option>
+            <option value="name-asc">Tên A–Z</option>
+          </select>
+        </div>
+        <button type="button" class="catalog-reset" data-reset-products>Xóa bộ lọc</button>
       </div>
       <div class="product-attribute-filters" data-product-attribute-filters role="group" aria-label="Thuộc tính lọc thành phẩm" hidden>
         <div class="product-filter-field">
@@ -86,7 +96,7 @@
             <option value="0-49999">Dưới 50.000đ</option>
             <option value="50000-99999">50.000đ – 99.999đ</option>
             <option value="100000-149999">100.000đ – 149.999đ</option>
-            <option value="150000-">Từ 150.000đ</option>
+            <option value="150000-">Từ 150k</option>
           </select>
         </div>
         <div class="product-filter-field">
@@ -123,8 +133,10 @@
       </div>
     </fieldset>
     <p id="products-integration-note" class="sr-only">Tìm theo tên hoặc mã sản phẩm.</p>
-    <p data-cart-feedback role="status" aria-live="polite"></p>
-    <p data-products-count role="status" aria-live="polite"></p>
+    <div class="catalog-results">
+      <p data-products-count role="status" aria-live="polite"></p>
+      <p data-cart-feedback role="status" aria-live="polite"></p>
+    </div>
     <noscript>Vui lòng bật JavaScript để xem danh sách sản phẩm.</noscript>
     <p data-products-status role="status" aria-live="polite">Đang tải sản phẩm…</p>
     <button type="button" class="button button-secondary" data-retry-products hidden>Thử lại</button>
@@ -135,6 +147,7 @@
   <div class="detail-related-grid"></div>
 </section>
 </main>
+<!-- Footer dùng CSS chung. Nội dung liên hệ, chính sách và các liên kết được khai báo trong HTML. -->
 <footer class="site-footer">
   <div class="site-footer-inner">
     <div class="site-footer-brand">
@@ -212,5 +225,6 @@
 </footer>
   <script type="module" src="js/products-page.js"></script>
   <script type="module" src="js/site.js"></script>
+  <script type="module" src="js/home-effects.js"></script>
 </body>
 </html>
