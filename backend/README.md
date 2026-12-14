@@ -1,6 +1,6 @@
 # Backend Lenly Crochet
 
-Để chạy bản M5 đầy đủ trong VS Code, xem [hướng dẫn bật PostgreSQL, nạp 19 file SQL và chạy Node.js](../HUONG-DAN-CHAY.txt). Các bước cài đặt theo DA05, M3 và M4 bên dưới ghi lại quá trình phát triển trước đó.
+Để chạy bản M5 đầy đủ trong VS Code, xem [hướng dẫn bật PostgreSQL, nạp 20 file SQL và chạy Node.js](../HUONG-DAN-CHAY.txt). Các bước cài đặt theo DA05, M3 và M4 bên dưới ghi lại quá trình phát triển trước đó.
 
 ## Phạm vi
 
@@ -49,6 +49,8 @@ Thay mật khẩu mẫu bằng mật khẩu PostgreSQL của người chạy.
 Không commit .env hoặc thư mục node_modules.
 
 Khi dùng Neon, đặt chuỗi kết nối có TLS vào biến `DATABASE_URL` trên Render.
+Với database đã nạp đến file 019, chạy riêng [020_retire_legacy_gift_templates.sql](sql/020_retire_legacy_gift_templates.sql)
+trên PostgreSQL đang dùng. Triển khai lại mã nguồn trên Render không tự chạy file SQL này.
 Khi biến này trống, backend dùng các biến `PG*` như ví dụ cục bộ ở trên.
 
 Đặt `M3_ADMIN_PASSWORD` trong `.env` để mở màn xác nhận đơn. Dùng mật khẩu riêng
