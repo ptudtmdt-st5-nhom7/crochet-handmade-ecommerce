@@ -3,6 +3,7 @@ const { OrderError, cleanText, emailValue, phoneValue, orderCodePattern } = requ
 const { transaction } = require("./service");
 const { customEvent } = require("./custom");
 const { requestRefund } = require("./refunds");
+const { querySuccessfulPayment, vietnamTime } = require("./vnpay-query");
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const compactRef = /^([0-9a-f]{8})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{12})$/i;
@@ -11,7 +12,6 @@ const checkedSignature = (actual, expected) => typeof actual === "string"
   && actual.length === expected.length && timingSafeEqual(Buffer.from(actual), Buffer.from(expected));
 const demoSecret = randomBytes(32);
 const demoToken = id => createHmac("sha256", demoSecret).update(id).digest("hex");
-const vietnamTime = value => new Date(+new Date(value) + 7 * 3600_000).toISOString().slice(0,19).replace(/\D/g,"");
 
 function vnpSettings() {
   const merchant = process.env.M4_VNPAY_TMN_CODE?.trim();
@@ -67,12 +67,16 @@ async function orderLock(db, readyId, customId) {
 }
 
 function createPayments(pool) {
-  async function result(ref, account) {
+  const queryAttempts = new Map();
+
+  async function paymentForAccount(ref, account) {
     const compact = typeof ref === "string" && ref.match(compactRef);
     const id = compact ? compact.slice(1).join("-") : ref;
     if (typeof id !== "string" || !uuid.test(id)) throw noPayment();
     const { rows:[payment] } = await pool.query(
-      "SELECT o.code, p.amount, p.provider, o.status AS \"orderStatus\", o.payment_status AS \"orderPaymentStatus\", "
+      "SELECT p.id, p.created_at AS \"createdAt\", o.code, p.amount, p.provider, "
+      + "(p.provider='vnpay' AND p.status='pending') AS \"canReconcile\", "
+      + "o.status AS \"orderStatus\", o.payment_status AS \"orderPaymentStatus\", "
       + "CASE WHEN p.status='pending' AND p.expires_at<=now() THEN 'expired' ELSE p.status END AS status, "
       + "r.status AS \"refundStatus\", "
       + "(o.status='awaiting_payment' AND o.expires_at>now() "
@@ -83,6 +87,37 @@ function createPayments(pool) {
     );
     if (!payment) throw noPayment();
     return payment;
+  }
+
+  async function result(ref, account) {
+    const { id, createdAt, ...view } = await paymentForAccount(ref, account);
+    return view;
+  }
+
+  async function reconcile(ref, account, serverIp) {
+    const payment = await paymentForAccount(ref, account);
+    if (!payment.canReconcile) return result(payment.id, account);
+    let attempt = queryAttempts.get(payment.id);
+    if (!attempt) {
+      attempt = (async () => {
+        let gatewayReference;
+        try {
+          gatewayReference = await querySuccessfulPayment(payment, vnpSettings(), serverIp);
+        } catch {
+          // A timed-out or unavailable gateway leaves the payment pending.
+          return;
+        }
+        if (gatewayReference) {
+          await record({ id:payment.id, provider:"vnpay", amount:payment.amount,
+            outcome:"paid", gatewayReference });
+        }
+      })().finally(() => {
+        setTimeout(() => queryAttempts.delete(payment.id), 5000).unref();
+      });
+      queryAttempts.set(payment.id, attempt);
+    }
+    await attempt;
+    return result(payment.id, account);
   }
 
   async function start(body, account, ip) {
@@ -221,7 +256,7 @@ function createPayments(pool) {
     }
   }
 
-  return { start, demo, ipn, result };
+  return { start, demo, ipn, result, reconcile };
 }
 
 module.exports = { createPayments, availablePayments };

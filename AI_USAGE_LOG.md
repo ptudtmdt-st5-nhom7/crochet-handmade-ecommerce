@@ -1520,3 +1520,8 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 - Giữ kết quả kiểm thử, ảnh minh chứng, 19 file SQL, file cài thư viện và trình chạy demo. Cập nhật README với các ca kiểm thử thủ công. Express chuyển đường dẫn Admin và chi tiết cũ sang giao diện hiện tại.
 - Sau khi dọn, khởi tạo lại PostgreSQL demo và xác nhận 42 mã hàng, 15 thành phẩm, 3 bộ quà mẫu. Chrome kiểm tra đủ 42 trang chi tiết, chế độ tĩnh, đường dẫn cũ, checkout COD, lịch sử đơn trên mobile, trạng thái Admin, đánh giá và thanh toán mô phỏng.
 - Theo yêu cầu của Đức, tách ba file chạy và nạp dữ liệu nhanh khỏi bản chuẩn bị đưa lên GitHub. Hướng dẫn mới dùng PostgreSQL, các file SQL, `.env` và Terminal của VS Code. Đã kiểm tra trên một bản sao sạch bằng cách nạp lần lượt 19 file SQL, chạy `npm ci` và `npm start`, rồi kiểm tra trang chủ, 42 mã hàng, 3 bộ quà mẫu và đăng nhập Admin.
+
+## 14/12/2026 — Đối soát VNPay Sandbox khi thiếu IPN
+
+- Theo yêu cầu của Đức, Codex tích hợp QueryDr phía máy chủ cho trang kết quả thanh toán. Lenly kiểm chữ ký, đối chiếu Merchant, mã giao dịch và số tiền, rồi dùng cùng nghiệp vụ ghi nhận của IPN.
+- Kiểm thử trên PostgreSQL riêng với phản hồi QueryDr mô phỏng. Đã kiểm quyền xem đơn, phản hồi hợp lệ, gọi đồng thời, chữ ký hoặc dữ liệu không khớp, VNPay không phản hồi và trường hợp phải hoàn tiền theo quy tắc đơn hết hạn.

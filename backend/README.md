@@ -173,6 +173,8 @@ nơ và thiệp. Tồn cần giữ là tổng số mua lẻ và số món có tr
 - Khi dùng VNPay Sandbox, cấu hình M4_VNPAY_TMN_CODE, M4_VNPAY_HASH_SECRET
   và M4_PUBLIC_ORIGIN. Đăng ký IPN tại /api/order-flow/payments/vnpay/ipn.
   Khi cấu hình hợp lệ, checkout cho chọn **VNPay Sandbox** và mở cổng sau khi đặt đơn.
+  Khi mở trang kết quả mà giao dịch còn chờ, máy chủ gọi QueryDr. Lenly kiểm chữ ký,
+  mã Merchant, mã giao dịch và số tiền trước khi áp dụng cùng quy tắc ghi nhận với IPN.
   Chỉ IPN có chữ ký, mã Merchant, số tiền và kết quả hợp lệ mới được ghi nhận.
   Trang quay về đọc kết quả đã ghi nhận từ máy chủ và liên kết tới đơn
   trong Tài khoản. Khi IPN chưa đến, trang hiển thị đang chờ xác nhận.
