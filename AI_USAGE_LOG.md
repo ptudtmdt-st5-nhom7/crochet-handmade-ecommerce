@@ -1525,3 +1525,7 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 
 - Theo yêu cầu của Đức, Codex tích hợp QueryDr phía máy chủ cho trang kết quả thanh toán. Lenly kiểm chữ ký, đối chiếu Merchant, mã giao dịch và số tiền, rồi dùng cùng nghiệp vụ ghi nhận của IPN.
 - Kiểm thử trên PostgreSQL riêng với phản hồi QueryDr mô phỏng. Đã kiểm quyền xem đơn, phản hồi hợp lệ, gọi đồng thời, chữ ký hoặc dữ liệu không khớp, VNPay không phản hồi và trường hợp phải hoàn tiền theo quy tắc đơn hết hạn.
+
+## 14/12/2026 — Ảnh vật tư trong Admin
+
+- Codex dùng lại cách chọn ảnh của cửa hàng cho thẻ Sản phẩm trong Admin. Đối chiếu đủ 27 ảnh vật tư và gói quà trên Render. Đường dẫn ảnh do quản trị viên lưu vẫn được ưu tiên.

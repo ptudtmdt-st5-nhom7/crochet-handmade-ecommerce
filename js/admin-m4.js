@@ -1,5 +1,6 @@
 import { action, api, createForm, field, find, formatMoney, formatTime, getFields, labelFor, node, notice } from './m4-ui.js';
 import { formatOrderYarn } from './yarn.js';
+import { purchaseProductImage } from './purchase-catalog.js';
 
 const login = find('[data-admin-login]');
 const menu = find('[data-admin-sections]');
@@ -290,8 +291,9 @@ function recordSummary(section,row) {
 function productSummary(product) {
     const summary = node('summary',null,{class:'admin-product-summary'});
     const thumbnail = node('span',null,{class:'admin-product-thumbnail'});
-    if (product.image?.startsWith('images/')) {
-        const image = node('img',null,{src:new URL('../' + product.image,import.meta.url).href,alt:'',loading:'lazy',
+    const imagePath = purchaseProductImage(product);
+    if (imagePath?.startsWith('images/')) {
+        const image = node('img',null,{src:new URL('../' + imagePath,import.meta.url).href,alt:'',loading:'lazy',
             width:58,height:58});
         image.addEventListener('error',()=>{image.hidden = true;});
         thumbnail.append(image);
