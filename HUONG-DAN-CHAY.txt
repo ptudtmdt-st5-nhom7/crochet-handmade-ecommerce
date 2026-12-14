@@ -6,9 +6,10 @@ Chuẩn bị Node.js 24, PostgreSQL và pgAdmin. Mở thư mục Lenly trong VS 
    Mở Services trên Windows và Start dịch vụ PostgreSQL nếu đang dừng.
    Trong pgAdmin, kết nối máy chủ PostgreSQL và tạo database trống lenly_m5_demo.
    Mở Query Tool của đúng database này. Mở và lần lượt Execute các file trong
-   backend/sql, từ 001_schema.sql đến 019_voucher_category_and_product.sql.
+   backend/sql, từ 001_schema.sql đến 020_retire_legacy_gift_templates.sql.
    Chờ từng file chạy thành công rồi mới nạp file tiếp theo. Với database đã
-   nạp đủ 19 file, lần bật sau chỉ cần khởi động PostgreSQL và backend.
+   nạp đủ 20 file, lần bật sau chỉ cần khởi động PostgreSQL và backend.
+   Database đã nạp đến file 019 chỉ cần chạy thêm file 020 một lần.
 
 2. CẤU HÌNH BACKEND
    Chạy các lệnh sau trong Terminal PowerShell ở thư mục gốc Lenly.

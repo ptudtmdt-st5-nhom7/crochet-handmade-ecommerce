@@ -1529,3 +1529,8 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 ## 14/12/2026 — Ảnh vật tư trong Admin
 
 - Codex dùng lại cách chọn ảnh của cửa hàng cho thẻ Sản phẩm trong Admin. Đối chiếu đủ 27 ảnh vật tư và gói quà trên Render. Đường dẫn ảnh do quản trị viên lưu vẫn được ưu tiên.
+
+## 14/12/2026 — Bỏ ba mẫu bộ quà cũ
+
+- Đức yêu cầu Codex bỏ GIFT-01, GIFT-02 và GIFT-03, giữ Chọn quà theo ngân sách và lịch sử đơn.
+- Đã kiểm tra database mới và database nâng cấp trên PostgreSQL cục bộ. Chạy file 020 hai lần, xác nhận mẫu khác và thông tin đơn cũ được giữ. Chrome thử chọn quà theo ngân sách và thêm vào giỏ. API thử đặt COD và đọc lại bộ quà trong lịch sử.
