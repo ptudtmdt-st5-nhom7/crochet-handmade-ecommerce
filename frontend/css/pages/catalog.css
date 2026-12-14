@@ -462,3 +462,7 @@
 @media (max-width: 350px) {
   .products-page .product-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.material-image-link { display: block; min-width: 0; overflow: hidden; border-radius: inherit; }
+.material-image-link:focus-visible { outline: 3px solid #862d50; outline-offset: 2px; }
+.material-image-link:hover img { filter: brightness(.96); }

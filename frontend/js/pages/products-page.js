@@ -64,7 +64,8 @@ export function initProductsPage() {
 
   function addCategoryButtons(categories) {
     groups.replaceChildren();
-    for (const [id, { label, count }] of categories) {
+    const total = Array.from(categories.values()).reduce((sum, group) => sum + group.count, 0);
+    for (const [id, { label, count }] of [['', { label: 'Tất cả', count: total }], ...categories]) {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.productGroup = id;
@@ -139,9 +140,10 @@ export function initProductsPage() {
     }
 
     const materials = sourceProducts.filter(product => materialCategories.has(product.category));
-    if (materials.length > 0) {
+    showMaterials = parameters.get('view') === 'materials' ||
+      materialCategories.has(parameters.get('category') ?? location.hash.slice(1));
+    if (materials.length > 0 || showMaterials) {
       const finished = sourceProducts.filter(product => !materialCategories.has(product.category));
-      showMaterials = parameters.get('view') === 'materials';
       sourceProducts = showMaterials ? materials : finished;
       const finishedLink = views.querySelector('[data-catalog-finished]');
       const materialsLink = views.querySelector('[data-catalog-materials]');

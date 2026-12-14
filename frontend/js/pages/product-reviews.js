@@ -1,3 +1,4 @@
+import { purchaseProductImage } from '../services/purchase-catalog.js';
 import { api, field, getFields, node } from '../api/order-api.js';
 
 const ratingFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -70,12 +71,16 @@ async function initializeProductReviews(section) {
             field(form, 'Mã đơn hàng', 'code', { required: '', maxlength: 22 });
             field(form, 'Email hoặc số điện thoại đặt hàng', 'contact', { required: '', maxlength: 254 });
         }
-        field(form, 'Điểm đánh giá', 'rating', {
-            required: '',
-            choices: [['', 'Chọn số sao'], ...[5, 4, 3, 2, 1].map(
-                rating => [rating, '★'.repeat(rating) + ' ' + rating + ' sao']
-            )],
-        });
+        const stars = node('fieldset', null, { class: 'star-field' });
+        stars.append(node('legend', 'Điểm đánh giá'));
+        for (const rating of [5, 4, 3, 2, 1]) {
+            const label = node('label', '★', { title: rating + ' sao' });
+            label.append(node('input', null, {
+                type: 'radio', name: 'rating', value: rating, required: '', 'aria-label': rating + ' sao',
+            }));
+            stars.append(label);
+        }
+        form.append(stars);
         field(form, 'Nhận xét', 'comment', { type: 'textarea', required: '', maxlength: 500, rows: 3 });
         const button = node('button', 'Gửi đánh giá', { type: 'submit', class: 'button button-primary' });
         form.append(button);
@@ -142,8 +147,10 @@ async function initializeProductReviews(section) {
         const productLink = heading.querySelector('a');
         productLink.textContent = product.name;
         productLink.href = '../product-detail.html?id=' + encodeURIComponent(product.id);
-        if (product.image) {
-            photo.src = new URL('../../' + product.image, import.meta.url).href;
+        const image = purchaseProductImage(product);
+        if (image) {
+            photo.src = new URL('../../' + image, import.meta.url).href;
+            photo.alt = product.name;
             photo.hidden = false;
         }
         const accountLink = document.querySelector('[data-review-sign-in]');

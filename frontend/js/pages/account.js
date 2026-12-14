@@ -106,6 +106,7 @@ function renderOrderHistory(orders) {
     for (const order of orders) {
         const details = renderOrderDetails(order);
         const entry = node('tbody', null, { class: 'account-order-entry', role: 'rowgroup' });
+        entry.dataset.status = order.status;
         const row = node('tr', null, {
             id: 'don-' + order.code, class: 'account-order-summary', role: 'row',
         });
@@ -160,6 +161,9 @@ async function reload() {
     find('[data-account-admin]').hidden = current?.role !== 'admin';
     find('[data-account-title]').hidden = !current;
     guestPanel.hidden = Boolean(current);
+    document.body.classList.toggle('lenly-page', Boolean(current));
+    document.body.classList.toggle('page-account', Boolean(current));
+    document.body.classList.toggle('auth-page', !current);
     dashboard.hidden = !current;
     if (!current) {
         history.replaceChildren();

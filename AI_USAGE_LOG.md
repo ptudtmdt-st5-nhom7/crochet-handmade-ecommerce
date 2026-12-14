@@ -1546,3 +1546,10 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 - Quyết định của Nam: từng bạn tự tạo database và .env. scripts chỉ kiểm tra. Dùng nhánh riêng, chưa triển khai online.
 - Kết quả: chuẩn hóa đường dẫn, gom phần cập nhật Admin và bộ quà, thêm kiểm thử và hướng dẫn. Xem [bằng chứng kiểm thử](docs/testing/test-results.md).
 - Cần nhóm kiểm tra màn hình, dữ liệu cũ trên bản sao và thay đổi từ các nhánh khác trước khi hợp nhất. Người phản biện và quyết định cuối của nhóm chưa ghi nhận.
+
+## 2026-12-14 · Ghép M5 và kiểm thử Local
+
+- Công cụ OpenAI Codex. Nam yêu cầu đối chiếu bản của các thành viên, ghép luồng hoạt động và kiểm thử trước/sau.
+- Giữ API hiện tại, lấy giao diện tài khoản, đánh giá và thanh toán của Khanh, khôi phục lọc tất cả và liên kết ảnh theo biến thể. Tách số phụ kiện trong bộ quà khỏi số món, giữ giá và tồn kho.
+- Kiểm thử bằng Node, PostgreSQL riêng và trình duyệt. Tái hiện 7 thành 10 với ba phụ kiện. Chưa xác nhận đây là đúng thao tác ban đầu của người báo lỗi.
+- Nhóm cần duyệt giao diện, quy ước đếm và thử lại trên thiết bị thật trước khi hợp nhất. Chưa triển khai trực tuyến.

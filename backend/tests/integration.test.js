@@ -90,6 +90,7 @@ test('Danh mục, tồn kho, ảnh và mã không hợp lệ', async () => {
   assert.equal(data.filter(p=>/^(VT|GQ)-/.test(p.id)).length,27);
   const { purchaseProductImage } = await import('../../frontend/js/services/purchase-catalog.js');
   for (const p of data) {
+    assert.equal((await fetch(url+'/'+p.id)).status,200,p.id);
     assert.ok(p.variants.length);
     const img = purchaseProductImage(p);
     assert.equal((await fetch(origin+'/'+img)).status,200,img);
@@ -193,4 +194,18 @@ test('Sản phẩm mới và biến thể xuất hiện trên API rồi được
   assert.equal(data.variants[0].stockQuantity,3);
   await staff('/admin/manage/products/remove',{id:item.id});
   assert.equal((await fetch(url)).status,404);
+});
+
+test('Đơn quà lưu 7 món và 3 phụ kiện đúng số lượng', async () => {
+  const customer = session();
+  await customer('/account/register',{name:'Thử bộ quà',email:'gift@example.invalid',password:randomUUID()},201);
+  const items = ['KC-001','GQ-001','GQ-003','GQ-005'].map((id,i)=>({variantId:id+'-DEFAULT',quantity:i?1:7}));
+  const body = {items:[], gifts:[{giftSetId:'GIFT-TU-CHON',setQuantity:1,items}],
+    areaId:'province-79',recipient:'Khách mẫu',phone:'0900000000',address:'Địa chỉ mẫu',paymentMethod:'cod'};
+  const quote = await customer('/cod/quote',body);
+  const order = await customer('/cod/orders',{...body,quoteVersion:quote.quoteVersion,requestKey:randomUUID()},201);
+  assert.equal(order.total,quote.total);
+  const rows = await pool.query('SELECT i.variant_id, i.quantity FROM cod_order_items i JOIN cod_orders o ON i.order_id=o.id WHERE o.code=$1',[order.code]);
+  assert.deepEqual(Object.fromEntries(rows.rows.map(r=>[r.variant_id,r.quantity])),
+    Object.fromEntries(items.map(i=>[i.variantId,i.quantity])));
 });

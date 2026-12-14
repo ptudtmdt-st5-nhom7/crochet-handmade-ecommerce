@@ -97,6 +97,7 @@
   position: sticky; top: 92px; width: auto; margin: 0; padding: 22px;
   border: 1px solid #edd6d4; border-radius: 22px; background: linear-gradient(135deg, #f7e9e6, #fff8f4);
 }
+.cart-page [data-cart-summary] p[hidden] { display: none; }
 .cart-page [data-cart-summary] h2 { margin-bottom: 12px; color: var(--lenly-plum); font-size: 20px; letter-spacing: normal; }
 .cart-page [data-cart-summary] p.cart-summary__total { align-items: baseline; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--lenly-line); }
 .cart-page .cart-summary__total strong { color: var(--lenly-plum); font-size: 24px; }

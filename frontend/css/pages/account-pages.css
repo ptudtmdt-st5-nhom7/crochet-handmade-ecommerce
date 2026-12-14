@@ -1,0 +1,175 @@
+/* Giao diện riêng cho Tài khoản, Đánh giá và Kết quả thanh toán.
+   Chỉ tác động phần <main>, không đụng header/footer. */
+body.lenly-page { background:#fdfaf7; font-family:"Segoe UI",Arial,sans-serif; }
+.lenly-page main {
+  --primary:#733951; --primary-hover:#542638; --pink:#fbe6eb; --border:#e8d8d3;
+  --page:#fffcf9; --text:#38242d; --muted:#6f5a62; --sage:#e8efe4;
+  gap:22px; padding-block:28px 64px; color:var(--text);
+}
+
+/* Băng tiêu đề màu mận, viền nét khâu len */
+.lenly-page main > h1:not([hidden]) {
+  padding:34px clamp(22px,4vw,44px); border-radius:24px; color:#fff7f2;
+  background:radial-gradient(ellipse at 88% 120%,#a65471 0,transparent 58%),#542638;
+  outline:2px dashed #f4d0d899; outline-offset:-10px;
+  font-size:clamp(26px,4vw,38px); letter-spacing:-.5px; overflow-wrap:anywhere;
+}
+
+.lenly-page main .order-panel { border-radius:22px; padding:clamp(18px,3vw,32px); box-shadow:0 10px 30px #5426380d; }
+.lenly-page main h2 { color:#542638; font-size:22px; }
+.lenly-page main .button, .lenly-page main .order-panel button[type="submit"] { border-radius:999px; }
+.lenly-page main .button-primary { background:#542638; border-color:#542638; color:#fff; }
+.lenly-page main .button-primary:hover { background:#733951; border-color:#733951; }
+.lenly-page main .button-secondary { background:#fff; border-color:#c99aab; color:#542638; }
+.lenly-page main .button-secondary:hover { background:#fbe6eb; color:#542638; }
+.lenly-page main :is(input,select,textarea) { border-radius:12px; }
+.lenly-page main :focus-visible { outline:3px solid #9b4b66; outline-offset:3px; }
+
+/* Tài khoản */
+.lenly-page .account-dashboard:not([hidden]) { gap:clamp(16px,2.5vw,28px); }
+.lenly-page .account-sidebar { padding:18px; background:#fff; border:1px solid var(--border); border-radius:22px; }
+.lenly-page .account-greeting { padding:0 6px 14px; border-bottom:2px dashed #e5b9c5; color:#542638; font-size:18px; overflow-wrap:anywhere; }
+.lenly-page .account-sidebar nav a, .lenly-page .account-signout { border-radius:999px; padding-inline:16px; }
+.lenly-page .account-sidebar nav a[aria-current="location"] { background:#542638; color:#fff; }
+.lenly-page .account-order-table th { background:#fbe6eb; color:#542638; }
+.lenly-page .account-order-table th:first-child { border-radius:12px 0 0 12px; }
+.lenly-page .account-order-table th:last-child { border-radius:0 12px 12px 0; }
+.lenly-page [data-addresses] .order-line { padding:16px; border:1px solid var(--border); border-radius:16px; background:#fffcf9; }
+.lenly-page [data-addresses] summary { min-height:44px; align-content:center; }
+.lenly-page .detail-related-grid { max-width:none; grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr)); }
+.lenly-page .detail-related-card { padding:10px 10px 14px; border:1px solid var(--border); border-radius:18px; background:#fffcf9; }
+.lenly-page .detail-related-card:hover { border-color:#9b4b66; }
+
+/* Đánh giá */
+
+/* Kết quả thanh toán */
+.lenly-page.page-payment main { max-width:680px; }
+.lenly-page.page-payment main > h1 { text-align:center; }
+.lenly-page [data-payment] { justify-items:center; text-align:center; }
+.lenly-page [data-payment]::before {
+  content:"…"; display:grid; place-items:center; width:72px; height:72px; border-radius:50%;
+  background:#fbe6eb; color:#542638; font-size:34px; font-weight:700;
+  outline:2px dashed #c99aab; outline-offset:5px;
+}
+.lenly-page [data-payment][data-status="paid"]::before { content:"✓"; background:#e2eede; color:#294638; outline-color:#8fae9a; }
+.lenly-page [data-payment][data-status="failed"]::before { content:"!"; background:#fbe0e0; color:#8a2432; outline-color:#d99aa2; }
+.lenly-page [data-payment][data-status="cancelled"]::before { content:"✕"; }
+.lenly-page [data-payment][data-status="expired"]::before { content:"⌛"; background:#f8ebd1; color:#6b4a0c; outline-color:#d5b878; }
+.lenly-page [data-payment][data-status="refund"]::before { content:"↺"; background:#ebe2f7; color:#47326b; outline-color:#b3a0d4; }
+.lenly-page [data-payment] > * { margin-block:0; }
+.lenly-page .payment-details { width:100%; max-width:none; padding:18px 20px; border-radius:16px; background:#fff4ef; text-align:left; }
+.lenly-page .payment-actions { justify-content:center; }
+
+@media (max-width:720px) {
+  .lenly-page main { padding-block:18px 44px; }
+  .lenly-page main > h1:not([hidden]) { padding:26px 22px; border-radius:18px; }
+  .lenly-page .account-sidebar { padding:14px; }
+  .lenly-page .payment-actions > * { width:100%; }
+}
+.lenly-page main [data-addresses] .order-line .button { background:#fff; border-color:#c99aab; color:#733951; }
+.lenly-page main [data-addresses] .order-line .button:hover { background:#fbe6eb; }
+
+/* ===== Lớp trang trí: ảnh thương hiệu và bố cục mới ===== */
+.lenly-page main > h1:not([hidden]) {
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+  min-height:220px; padding-right:40%; text-align:left; color:#542638; outline-color:#c9869d99;
+  background:url("../../assets/images/banners/lenly-hero-tho-va-hoa.png") right 16px bottom -14px / auto 112% no-repeat,
+    linear-gradient(115deg,#fff1ee,#f7d5dd);
+  font-size:clamp(28px,4.4vw,44px); line-height:1.15;
+}
+.lenly-page main > h1:not([hidden])::after { margin-top:10px; font-size:16px; font-weight:400; letter-spacing:0; line-height:1.5; color:#6f4555; }
+.page-account main > h1:not([hidden])::after { content:"Đơn hàng, địa chỉ và những món len bạn yêu thích ở cùng một chỗ."; }
+.page-payment.lenly-page main { max-width:780px; }
+.page-payment.lenly-page main > h1 { padding-right:42%; background-image:url("../../assets/images/banners/lenly-hop-qua-banner.png"),linear-gradient(115deg,#fff1ee,#f7d5dd); }
+.page-payment main > h1::after { content:"Cảm ơn bạn đã chọn đồ len làm tay của Lenly."; }
+
+/* Menu tài khoản có biểu tượng */
+.lenly-page .account-sidebar nav a { display:flex; align-items:center; gap:10px; }
+.lenly-page .account-sidebar nav a::before { content:""; flex:none; width:10px; height:10px; border-radius:50%; border:2px solid currentColor; }
+.lenly-page .account-sidebar nav a[aria-current="location"]::before { background:currentColor; }
+.lenly-page .account-greeting { text-align:center; }
+.lenly-page .account-greeting::before {
+  content:""; display:block; width:88px; height:88px; margin:0 auto 10px; border-radius:50%;
+  background:#fbe6eb url("../../assets/images/banners/lenly-hero-tho-va-hoa.png") 12% 30% / 185% auto no-repeat;
+}
+.lenly-page #thong-tin:not([hidden]), .lenly-page #doi-mat-khau:not([hidden]) {
+  min-height:420px; align-content:start;
+  background:url("../../assets/images/banners/lenly-dat-moc-banner.png") right -20px bottom / 44% auto no-repeat,#fff;
+}
+.lenly-page :is(#thong-tin,#doi-mat-khau) .order-fields { max-width:min(100%,26rem); }
+
+/* Lịch sử đơn: mỗi đơn là một thẻ */
+.lenly-page .account-order-table, .lenly-page .account-order-table :where(tbody, tr:not([hidden]), td) { display:block; }
+.lenly-page .account-order-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.lenly-page .account-order-entry { margin-bottom:16px; border:1px solid var(--border); border-radius:18px; overflow:hidden; background:#fff; }
+.lenly-page .account-order-table tr.account-order-summary {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:18px;
+  grid-template-areas:"code code status" "date payment total" "address address address" "review review review";
+}
+.lenly-page .account-order-summary > td { border:0; padding:0; }
+.lenly-page td[data-order-column="code"] { grid-area:code; }
+.lenly-page td[data-order-column="date"] { grid-area:date; }
+.lenly-page td[data-order-column="payment"] { grid-area:payment; }
+.lenly-page td[data-order-column="total"] { grid-area:total; text-align:right; font-size:20px; font-weight:700; color:#542638; }
+.lenly-page td[data-order-column="address"] { grid-area:address; }
+.lenly-page td[data-order-column="review"] { grid-area:review; padding-top:12px; border-top:2px dashed #ecccd5; }
+.lenly-page td[data-order-column="status"] { grid-area:status; justify-self:end; align-self:center; padding:6px 14px; border-radius:999px; background:#f8ebd1; color:#6b4a0c; font-weight:700; }
+.lenly-page [data-status="completed"] td[data-order-column="status"] { background:#e2eede; color:#294638; }
+.lenly-page [data-status="shipping"] td[data-order-column="status"] { background:#ebe2f7; color:#47326b; }
+.lenly-page :is([data-status="cancelled"],[data-status="expired"],[data-status="delivery_failed"]) td[data-order-column="status"] { background:#fbe0e0; color:#8a2432; }
+.lenly-page .account-order-label { display:block; font-size:13px; font-weight:400; color:var(--muted); }
+.lenly-page td[data-order-column="status"] .account-order-label { display:none; }
+.lenly-page .account-order-table tr.account-order-details:not([hidden]) > td { padding:16px 18px; border:0; background:#fff4ef; }
+
+/* Đánh giá: khung trống và biểu mẫu */
+
+@media (max-width:720px) {
+  .lenly-page.lenly-page main > h1:not([hidden]) { min-height:0; padding:24px 22px 180px; background-position:center bottom; background-size:auto 170px,cover; }
+  .lenly-page #thong-tin:not([hidden]), .lenly-page #doi-mat-khau:not([hidden]) { background-image:none; min-height:0; }
+  .lenly-page .account-order-table tr.account-order-summary { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"code code" "status total" "date payment" "address address" "review review"; }
+  .lenly-page td[data-order-column="status"] { justify-self:start; }
+}
+
+/* Tinh chỉnh sau khi xem ảnh chụp */
+.lenly-page .account-sidebar nav a::before { display:none; }
+@media (max-width:720px) {
+  .lenly-page.lenly-page main > h1:not([hidden]) { padding:20px 20px 138px; background-size:auto 128px,cover; }
+  .lenly-page .account-greeting::before { display:none; }
+}
+
+/* ===== Trang đánh giá sản phẩm ===== */
+.lenly-page.page-reviews main { max-width:1080px; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:24px; align-items:start; align-content:start; }
+.page-reviews main > h1, .page-reviews main > .order-message { grid-column:1/-1; }
+.page-reviews.lenly-page main > h1 { min-height:200px; padding:28px 52% 28px 40px; outline:0; font-size:clamp(28px,3vw,36px);
+  background:url("../../assets/images/banners/lenly-goc-moc-len.png") right center / 50% 100% no-repeat,#f8ded9; }
+.page-reviews main > h1::after { content:"Vài lời của bạn giúp người sau chọn quà dễ hơn."; }
+.page-reviews .review-product:not([hidden]) { grid-column:1; flex-direction:column; text-align:center; gap:14px; padding:18px; background:#fff; border:1px solid var(--border); border-radius:22px; }
+.page-reviews .review-product img:not([hidden]) { width:100%; height:auto; aspect-ratio:1; border-radius:16px; }
+.page-reviews .review-product a { font-size:20px; font-weight:700; color:#542638; }
+.page-reviews .detail-reviews:not([hidden]) { grid-column:2; grid-row:span 2; gap:12px; align-content:start; }
+.page-reviews main > .detail-review-link { grid-column:1; justify-self:center; }
+.page-reviews [data-review-summary]:not(:empty) { padding:14px 18px; border-radius:14px; background:#fff1ee; }
+.page-reviews [data-review-submission]:empty, .page-reviews [data-review-submission] + p[hidden] { display:none; }
+.page-reviews .review-form { display:grid; gap:16px; max-width:none; }
+.page-reviews .review-form label { font-weight:700; }
+.page-reviews .review-form :is(input:not([type="radio"]),textarea) { width:100%; min-height:48px; padding:12px 14px; border:1px solid var(--border); background:#fffcf9; }
+.page-reviews .review-form textarea { min-height:120px; resize:vertical; }
+.page-reviews .review-form .button { justify-self:start; padding-inline:34px; }
+.page-reviews details { margin-top:4px; border:2px dashed #e5b9c5; border-radius:18px; background:#fffcf9; }
+.page-reviews details summary { width:auto; padding:14px 18px; font-weight:700; text-decoration:none; color:#542638; border-radius:16px; user-select:none; }
+.page-reviews details .review-form { margin:0; padding:4px 18px 20px; }
+.page-reviews .star-field { display:flex; flex-direction:row-reverse; justify-content:flex-end; margin:0; padding:0; border:0; }
+.page-reviews .star-field legend { padding:0 0 4px; font-weight:700; }
+.page-reviews .star-field label { position:relative; cursor:pointer; font-size:38px; line-height:1.1; padding:0 4px; color:#dccbc6; }
+.page-reviews .star-field input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.page-reviews .star-field label:has(input:checked), .page-reviews .star-field label:has(input:checked) ~ label,
+.page-reviews .star-field label:hover, .page-reviews .star-field label:hover ~ label { color:#e09a1f; }
+.page-reviews .star-field label:has(input:focus-visible) { outline:3px solid #9b4b66; border-radius:8px; }
+.page-reviews .review-list li { padding:18px; border:0; border-radius:16px; background:#fff4ef; }
+.page-reviews .review-stars { color:#b56a00; font-size:20px; letter-spacing:2px; }
+@media (max-width:720px) {
+  .lenly-page.page-reviews main { grid-template-columns:minmax(0,1fr); }
+  .page-reviews .review-product:not([hidden]), .page-reviews .detail-reviews:not([hidden]), .page-reviews main > .detail-review-link { grid-column:1; grid-row:auto; }
+  .page-reviews .review-product img:not([hidden]) { width:160px; }
+  .page-reviews.lenly-page main > h1 { padding:20px 20px 150px; background-position:center bottom; background-size:100% 135px; }
+}

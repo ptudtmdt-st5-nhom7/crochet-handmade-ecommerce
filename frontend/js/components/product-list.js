@@ -209,8 +209,12 @@ function materialCard(name, caption) {
   const price = document.createElement('p');
   price.className = 'product-price';
   content.append(meta, title);
-  card.append(image, content);
-  return { card, image, content, price, stock, detail };
+  const imageLink = document.createElement('a');
+  imageLink.className = 'material-image-link';
+  imageLink.setAttribute('aria-label', 'Xem chi tiết ' + name);
+  imageLink.append(image);
+  card.append(imageLink, content);
+  return { card, image, imageLink, content, price, stock, detail };
 }
 
 function materialDetailLink(productId, variantId, sampleMode) {
@@ -231,7 +235,7 @@ function materialChoice(labelText, options) {
 }
 
 function yarnCard(name, colors, cartReady, sampleMode) {
-  const { card, image, content, price, stock, detail } = materialCard(`Len ${name}`, 'Len sợi');
+  const { card, image, imageLink, content, price, stock, detail } = materialCard(`Len ${name}`, 'Len sợi');
   card.className += ' material-card--yarn';
   const color = materialChoice('Màu len', colors.map(product => [product.id, product.color || product.name]));
   const size = materialChoice('Cỡ cuộn', []);
@@ -254,7 +258,7 @@ function yarnCard(name, colors, cartReady, sampleMode) {
     updateAvailability(stock, available, product.name);
     button.dataset.addProduct = product.id;
     button.dataset.variantId = variant.id;
-    detail.href = materialDetailLink(product.id, variant.id, sampleMode);
+    imageLink.href = detail.href = materialDetailLink(product.id, variant.id, sampleMode);
     button.disabled = !cartReady || !available;
     button.hidden = !available;
     button.textContent = 'Thêm vào giỏ';
@@ -293,9 +297,9 @@ export function renderMaterials(list, { cartReady = false, sort = 'default', sam
   }
 
   for (const product of list.filter(product => !isYarn(product))) {
-    const { card, image, content, price, stock, detail } = materialCard(product.name, product.id);
+    const { card, image, imageLink, content, price, stock, detail } = materialCard(product.name, product.id);
     updateMaterialPhoto(image, product);
-    detail.href = materialDetailLink(product.id, product.variantId, sampleMode);
+    imageLink.href = detail.href = materialDetailLink(product.id, product.variantId, sampleMode);
     const unit = document.createElement('p');
     unit.className = 'material-unit';
     unit.textContent = product.saleUnit;

@@ -38,6 +38,7 @@ function renderResult(data) {
     let [heading, description] = statuses[data.status];
     const refund = data.refundStatus ?? (data.status === 'paid' && data.orderPaymentStatus.startsWith('refund')
         ? data.orderPaymentStatus : null);
+    panel.dataset.status = refund ? 'refund' : data.status;
     if (refund) {
         heading = 'Hoàn tiền giao dịch';
         description = 'Trạng thái hoàn tiền hiện tại: ' + labelFor(refund) + '.';

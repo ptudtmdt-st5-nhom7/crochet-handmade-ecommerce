@@ -1,36 +1,11 @@
-import { getProductById } from '../utils/product-utils.js';
+import { isGiftPackaging } from './gift-packaging.js';
 import { getPurchaseItem, purchaseItemsTotal } from './purchase-catalog.js';
 import { loadCart, saveCart } from '../utils/storage.js';
 import { gramsPerYarnUnit, isMeasuredYarn, maxYarnUnits, minMeasuredYarnGrams, minMeasuredYarnUnits, yarnRollGrams } from '../utils/yarn.js';
 
-// storage.js kiểm tra cấu trúc; cart.js đối chiếu mã với catalog hiện tại.
-function restoreAvailableCart() {
-    const savedCart = loadCart();
-    const lines = savedCart.lines.filter((line) => {
-        const items = line.type === 'single'
-            ? [line]
-            : line.items;
-        const missingIds = items
-            .filter((item) => !item.variantId && !getProductById(item.productId))
-            .map((item) => item.productId);
-
-        if (missingIds.length === 0) return true;
-
-        // Bỏ nguyên dòng/bộ lỗi, không tách bớt món làm thay cấu hình bộ quà.
-        console.warn(
-            '[Lenly cart] Bỏ qua dòng có mã sản phẩm không còn trong danh sách:',
-            line.lineId,
-            missingIds
-        );
-        return false;
-    });
-
-    // Không tự ghi lại/xóa localStorage khi mở trang.
-    // Các dòng còn hợp lệ được giữ; chỉ lưu sau thao tác thành công.
-    return { version: savedCart.version, lines };
-}
-
-let cart = restoreAvailableCart();
+// Catalog được tải sau khi khởi tạo. Giữ cả dòng chưa tra được mã,
+// trang giỏ sẽ báo hết hàng và chặn thanh toán nếu không còn bán.
+let cart = loadCart();
 
 function copyData(value) {
     return JSON.parse(JSON.stringify(value));
@@ -492,6 +467,7 @@ export function removeCartLine(lineId) {
 }
 export function getCartSummary() {
   let totalQuantity = 0;
+  let packagingQuantity = 0;
   const items = [];
   let totalSets = 0;
   let hasUnavailableItem = false;
@@ -507,13 +483,14 @@ export function getCartSummary() {
     }
 
     if (line.type === 'gift') {
-      const itemsPerSet = line.items.reduce(
-        (total, item) => total + item.quantity,
-        0
-      );
-
-      totalQuantity +=
-        itemsPerSet * line.setQuantity;
+      for (const item of line.items) {
+        const product = getPurchaseItem(item);
+        const quantity = item.quantity * line.setQuantity;
+        // Khi chưa tải catalog, nhận diện phụ kiện theo mã lưu trong giỏ.
+        if (product ? isGiftPackaging(product) : /^GQ-\d+$/.test(item.productId)) {
+          packagingQuantity += quantity;
+        } else totalQuantity += quantity;
+      }
       if (line.items.every(getPurchaseItem)) {
         items.push(...line.items.map(item => ({ ...item, quantity: item.quantity * line.setQuantity })));
       }
@@ -525,6 +502,7 @@ export function getCartSummary() {
 
   const totalAmount = purchaseItemsTotal(items);
   if (
+    !Number.isSafeInteger(packagingQuantity) ||
     !Number.isSafeInteger(totalQuantity) ||
     !Number.isSafeInteger(totalAmount) ||
     !Number.isSafeInteger(totalSets)
@@ -536,13 +514,14 @@ export function getCartSummary() {
 
   return {
     totalQuantity,
+    packagingQuantity,
     totalAmount: hasUnavailableItem ? null : totalAmount,
     totalSets
   };
 }
 
 export function removePurchasedLines(placedLines) {
-  const latest = restoreAvailableCart();
+  const latest = loadCart();
   const placedById = new Map(placedLines.map(line => [line.lineId, JSON.stringify(line)]));
   const lines = latest.lines.filter(line => placedById.get(line.lineId) !== JSON.stringify(line));
   return commitCart({ ...latest, lines }, 'Đã cập nhật giỏ sau khi đặt COD.');

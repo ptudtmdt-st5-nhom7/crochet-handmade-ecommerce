@@ -157,7 +157,7 @@ function createGiftCartLine(line) {
                     >
 
                     <span>
-                        <b>${escapeHtml(product.name)} × ${item.quantity}</b>
+                        <b>${isGiftPackaging(product) ? 'Gói quà · ' : ''}${escapeHtml(product.name)} × ${item.quantity}/bộ</b>
                         <small>${escapeHtml(describeVariant(product.variantName))}</small>
                     </span>
                 </li>
@@ -243,6 +243,9 @@ function renderCartPage() {
      */
     totalQuantityElement.textContent =
         String(summary.totalQuantity);
+    const packaging = document.querySelector('[data-cart-packaging]');
+    packaging.textContent = String(summary.packagingQuantity);
+    packaging.parentElement.hidden = !summary.packagingQuantity;
 
     totalSetsElement.textContent =
         String(summary.totalSets);

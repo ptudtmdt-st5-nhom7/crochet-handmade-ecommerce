@@ -302,7 +302,7 @@ async function checkout() {
                 const name = product ? [product.name, describeVariant(product.saleUnit), product.color].filter(Boolean).join(' · ') : variantId;
                 const part = node('li');
                 if (product) part.append(thumb(product));
-                part.append(node('span', `${name} × ${item.quantity}/bộ`));
+                part.append(node('span', `${isGiftPackaging(product) ? 'Gói quà · ' : ''}${name} × ${item.quantity}/bộ`));
                 parts.append(part);
                 return { variantId, quantity: item.quantity };
             });
