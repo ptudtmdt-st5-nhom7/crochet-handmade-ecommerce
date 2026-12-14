@@ -81,11 +81,6 @@ function createAccounts(pool) {
     const username = cleanText(identifier).toLowerCase();
     const adminEmail = /^[a-z][a-z0-9_-]{2,31}$/.test(username) ? username + adminEmailSuffix : null;
     const password = req.body?.password;
-    const now = Date.now();
-    const source = req.ip ?? "unknown";
-    for (const [key, value] of failed) if (value.until <= now) failed.delete(key);
-    const entry = failed.get(source);
-    if (entry?.count >= 5) throw new OrderError(429, "LOGIN_LIMITED", "Vui lòng thử lại sau 15 phút.");
     const { rows: [account] } = await pool.query(
       "SELECT * FROM shop_accounts WHERE email = $1 OR phone = $2 OR (role = 'admin' AND email = $3)",
       [email, phone, adminEmail],
@@ -94,10 +89,9 @@ function createAccounts(pool) {
     const value = typeof password === "string" && password.length <= 128 ? password : "";
     const actual = await passwordHash(value, salt, 64);
     if (!account?.active || !timingSafeEqual(actual, Buffer.from(hex, "hex"))) {
-      failed.set(source, { count: (entry?.count ?? 0) + 1, until: entry?.until ?? now + 900_000 });
+      await new Promise(resolve => setTimeout(resolve, 750));
       throw new OrderError(401, "LOGIN_FAILED", "Thông tin đăng nhập hoặc mật khẩu chưa đúng.");
     }
-    failed.delete(source);
     return start(req, res, account, req.body?.remember === true);
   }
 
@@ -118,6 +112,7 @@ function createAccounts(pool) {
     }
     const key = "change:" + account.id;
     const now = Date.now();
+    for (const [id, value] of failed) if (value.until <= now) failed.delete(id);
     const saved = failed.get(key);
     const attempt = saved?.until > now ? saved : null;
     if (attempt?.count >= 5) throw new OrderError(429, "LOGIN_LIMITED", "Vui lòng thử lại sau 15 phút.");

@@ -388,3 +388,24 @@ test('OTP email có hạn, giới hạn nhập sai, dùng một lần và thu h�
   await client('/account/login',user,401);
   await client('/account/login',{email,password:newPassword});
 });
+
+test('Quản trị nhập đúng vẫn đăng nhập được sau sáu lần sai cùng IP', async () => {
+  const admin = session();
+  for (let i = 0; i < 6; i++) {
+    await admin('/admin/login', { password: 'invalid' }, 401);
+  }
+  await admin('/admin/login', { password: process.env.M3_ADMIN_PASSWORD });
+  await admin('/admin/logout', {});
+});
+
+test('Khách nhập đúng vẫn đăng nhập được sau sáu lần sai cùng IP', async () => {
+  const customer = session();
+  const user = { name: 'Khách thử', email: 'retry@example.invalid', password: randomUUID() };
+  await customer('/account/register', user, 201);
+  await customer('/account/logout', {});
+  for (let i = 0; i < 6; i++) {
+    await customer('/account/login', { email: user.email, password: 'invalid' }, 401);
+  }
+  await customer('/account/login', user);
+  await customer('/account/logout', {});
+});

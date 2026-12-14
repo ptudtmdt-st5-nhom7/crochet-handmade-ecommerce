@@ -1612,3 +1612,6 @@ Yêu cầu của Nam: gom tài liệu và thử cài từ GitHub. Đã phân nh�
 Theo yêu cầu dọn file trùng và kiểm thử trước khi push, gom tài liệu dự án, bỏ bản vá cũ, dùng chung 7 file SQL và dẫn xuất giá, tồn dự phòng từ danh mục mẫu. Thêm kiểm thử ưu tiên dữ liệu máy chủ. Nhóm duyệt lại trước khi commit.
 
 - Codex chuyển bộ SQL cũ vào backend/tests/fixtures/legacy theo đề nghị của nhóm, cập nhật đường dẫn và giữ kiểm tra SHA-256 cho cả 20 bước.
+
+- Codex bỏ khóa theo số lần sai ở đăng nhập quản trị bằng mật khẩu riêng theo yêu cầu nhóm. Giữ độ trễ cho phản hồi sai và thêm kiểm thử đăng nhập lại.
+- Áp dụng cùng thay đổi cho đăng nhập khách hàng, giữ giới hạn đổi mật khẩu và OTP.

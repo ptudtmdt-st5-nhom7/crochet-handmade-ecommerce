@@ -1,6 +1,6 @@
 # Kết quả ngày 14/12/2026
 
-Windows, Node.js 26.13.1, PostgreSQL 18 local cô lập. npm test đạt 24/24. Lệnh tạo database thử tên ngẫu nhiên rồi dọn khi kết thúc, cần quyền CREATEDB. Không trỏ test vào Neon.
+Windows, Node.js 26.13.1, PostgreSQL 18 local cô lập. npm test đạt 26/26. Lệnh tạo database thử tên ngẫu nhiên rồi dọn khi kết thúc, cần quyền CREATEDB. Không trỏ test vào Neon.
 
 - Kiểm tra nạp lại migration và seed, bảo vệ checkout, đường dẫn tài nguyên, ảnh sản phẩm, danh mục và tồn, quyền Admin, CRUD danh mục và sản phẩm có biến thể.
 - Kiểm tra đăng ký, đăng nhập, báo giá, đơn COD đến hoàn thành, đánh giá trùng, thanh toán mô phỏng, URL cũ, kiểm tra giỏ, phí vận chuyển, điện thoại và import JS.
@@ -13,3 +13,5 @@ Windows, Node.js 26.13.1, PostgreSQL 18 local cô lập. npm test đạt 24/24. 
 Chưa xác nhận hết thao tác giao diện trong [phiếu thủ công](test-cases.md), thiết bị di động, SMTP thật, thanh toán bên ngoài, Render, Neon hay môi trường của từng thành viên.
 
 - Kiểm tra giá và tồn kho dự phòng khớp danh mục mẫu, sau khi tải API chỉ dùng dữ liệu máy chủ. Xác minh nội dung 20 bước SQL cũ bằng SHA-256 sau khi chuẩn hóa xuống dòng.
+
+- Đăng nhập khách và quản trị bằng mật khẩu riêng đều thành công khi nhập đúng sau sáu lần sai cùng IP.

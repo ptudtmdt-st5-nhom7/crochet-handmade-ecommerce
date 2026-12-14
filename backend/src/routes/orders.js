@@ -8,7 +8,6 @@ const { createFulfillment } = require("../services/fulfillment");
 const { addReviewRoutes } = require("../routes/reviews");
 
 const sessionAge = 8 * 60 * 60 * 1000;
-const loginWindow = 15 * 60 * 1000;
 const passwordHash = value => createHash("sha256").update(value).digest();
 
 function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable }) {
@@ -16,7 +15,6 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
   const orders = createOrdersService(pool);
   const fulfillment = createFulfillment(pool);
   const sessions = new Map();
-  const rejectedLogins = new Map();
   const adminName = process.env.M3_ADMIN_NAME?.trim() || "admin";
   const password = process.env.M3_ADMIN_PASSWORD;
   const expectedPassword = password && password.length >= 12 && password.length <= 256 ? passwordHash(password) : null;
@@ -109,22 +107,15 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
       return sendError(res, 503, "ADMIN_NOT_CONFIGURED", "Đăng nhập quản trị bằng mật khẩu riêng chưa được cấu hình. Hãy dùng tài khoản Lenly có quyền quản trị.");
     }
     const now = Date.now();
-    let entry = rejectedLogins.get(req.ip);
-    if (entry?.expires <= now) {
-      rejectedLogins.delete(req.ip);
-      entry = undefined;
-    }
-    if (entry?.count >= 5) {
-      return sendError(res, 429, "LOGIN_LIMITED", "Vui lòng đợi trước khi thử đăng nhập lại.");
-    }
     const supplied = req.body?.password;
     const valid = typeof supplied === "string" && supplied.length <= 256
       && timingSafeEqual(expectedPassword, passwordHash(supplied));
     if (!valid) {
-      rejectedLogins.set(req.ip, { count: (entry?.count ?? 0) + 1, expires: entry?.expires ?? now + loginWindow });
-      return sendError(res, 401, "LOGIN_FAILED", "Mật khẩu quản trị không đúng.");
+      // Làm chậm phản hồi sai mà không khóa người dùng chung IP.
+      return setTimeout(() => {
+        if (!res.destroyed) sendError(res, 401, "LOGIN_FAILED", "Mật khẩu quản trị không đúng.");
+      }, 750);
     }
-    rejectedLogins.delete(req.ip);
     const { token: previous } = sessionFrom(req);
     sessions.delete(previous);
     const token = randomBytes(32).toString("hex");
@@ -171,9 +162,6 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
     const now = Date.now();
     for (const [key, session] of sessions) {
       if (session.expires <= now) sessions.delete(key);
-    }
-    for (const [key, attempt] of rejectedLogins) {
-      if (attempt.expires <= now) rejectedLogins.delete(key);
     }
     orders.maintain().catch(error => console.error("Bảo trì đơn COD:", error.code ?? error.name));
     maintainCustom().catch(error => console.error("Bảo trì đơn đặt làm:", error.code ?? error.name));
