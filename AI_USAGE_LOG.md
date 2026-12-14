@@ -1534,3 +1534,91 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 
 - Đức yêu cầu Codex bỏ GIFT-01, GIFT-02 và GIFT-03, giữ Chọn quà theo ngân sách và lịch sử đơn.
 - Đã kiểm tra database mới và database nâng cấp trên PostgreSQL cục bộ. Chạy file 020 hai lần, xác nhận mẫu khác và thông tin đơn cũ được giữ. Chrome thử chọn quà theo ngân sách và thêm vào giỏ. API thử đặt COD và đọc lại bộ quà trong lịch sử.
+
+## 14/12/2026 — Bỏ mục Mẫu bộ quà trong Admin
+
+- Theo yêu cầu của Đức, Codex bỏ mục quản lý mẫu sẵn khỏi menu Admin. Chrome với PostgreSQL cục bộ kiểm tra phần Sản phẩm, lịch sử đơn và gợi ý bộ quà theo ngân sách vẫn hoạt động.
+
+
+## 14/12/2026 · Hỗ trợ cấu trúc và thực hành local
+
+- Công cụ: OpenAI Codex. Yêu cầu của Nam là tách frontend, backend, SQL, thêm npm Workspaces, migration, seed, kiểm tra và tài liệu để cả nhóm tự chạy Local.
+- Quyết định của Nam: từng bạn tự tạo database và .env. scripts chỉ kiểm tra. Dùng nhánh riêng, chưa triển khai online.
+- Kết quả: chuẩn hóa đường dẫn, gom phần cập nhật Admin và bộ quà, thêm kiểm thử và hướng dẫn. Xem [bằng chứng kiểm thử](docs/testing/test-results.md).
+- Cần nhóm kiểm tra màn hình, dữ liệu cũ trên bản sao và thay đổi từ các nhánh khác trước khi hợp nhất. Người phản biện và quyết định cuối của nhóm chưa ghi nhận.
+
+## 2026-12-14 · Ghép M5 và kiểm thử Local
+
+- Công cụ OpenAI Codex. Nam yêu cầu đối chiếu bản của các thành viên, ghép luồng hoạt động và kiểm thử trước/sau.
+- Giữ API hiện tại, lấy giao diện tài khoản, đánh giá và thanh toán của Khanh, khôi phục lọc tất cả và liên kết ảnh theo biến thể. Tách số phụ kiện trong bộ quà khỏi số món, giữ giá và tồn kho.
+- Kiểm thử bằng Node, PostgreSQL riêng và trình duyệt. Tái hiện 7 thành 10 với ba phụ kiện. Chưa xác nhận đây là đúng thao tác ban đầu của người báo lỗi.
+- Nhóm cần duyệt giao diện, quy ước đếm và thử lại trên thiết bị thật trước khi hợp nhất. Chưa triển khai trực tuyến.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu bỏ gợi ý và lịch sử khỏi đăng nhập, đăng ký. Chỉ tải lịch sử khi đã đăng nhập, ẩn khi đăng xuất. Đăng ký không có hai mục này. Nhóm cần duyệt lại giao diện tài khoản.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu sửa các luồng mua hàng, tồn kho và dữ liệu cũ. Tách giỏ, lịch sử theo tài khoản trên trình duyệt, khóa ghi giữa các tab, trừ đúng biến thể ở checkout, kiểm tra tồn giữ trước khi sửa, xác nhận và giao. Tiếp nhận danh mục cũ bằng cờ riêng. 16 bài thử đạt trên PostgreSQL riêng, gồm hủy đơn, hoàn kho và hoàn tiền mô phỏng. Nhóm cần thử lại trên thiết bị thật trước khi ghép.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu bỏ ba ảnh thu nhỏ ở chi tiết sản phẩm. Đã gỡ hàng ảnh và xử lý chọn góc, giữ ảnh chính và chức năng phóng to. Nhóm duyệt lại bố cục.
+
+- 14/12/2026 · OpenAI Codex · Nam muốn căn liên kết quay lại với đáy ảnh và giảm khoảng trống trước mô tả. Điều chỉnh CSS hai cột, giữ bố cục di động. Nhóm xem lại trên Preview.
+
+- 14/12/2026 · OpenAI Codex · Nam muốn giãn khoảng trước mô tả cho đều. Đặt 48px theo khoảng dưới khối mô tả trên desktop. Nhóm xem lại bố cục.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu căn đều ba khoảng dọc. Dùng chung khoảng cách và căn mép chữ tiêu đề gợi ý. Cần xem lại trên trình duyệt.
+
+- 14/12/2026 · OpenAI Codex · Nam nhận thấy hai hàng sản phẩm lệch nhau. Đồng bộ lưới, tiêu đề và khoảng cách của gợi ý và lịch sử, giữ số lượng lịch sử. Cần xem lại trên các màn hình.
+
+- 14/12/2026 · OpenAI Codex · Nam muốn căn chữ hai tiêu đề gợi ý và lịch sử theo khối đánh giá. Thụt 32px và tăng lên 26px, màn hình nhỏ dùng 18px và 21px. Giữ lưới ảnh. Nhóm duyệt trên Preview.
+
+- 14/12/2026 · OpenAI Codex · Theo góp ý của Nam, giảm lề hai tiêu đề về 14px và 8px trên màn hình nhỏ. Giữ cỡ chữ, chờ duyệt giao diện.
+
+- 14/12/2026 · OpenAI Codex · Nam xác nhận căn theo viền ngoài. Bỏ lề thụt của cả hai tiêu đề, giữ chữ lớn. Chờ duyệt trên Preview.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu căn liên kết quay lại của vật tư như thành phẩm. Cho liên kết nằm cuối cột, giữ viền thông tin phía trên và khôi phục khoảng cách chung. Nhóm duyệt lại trên Preview.
+
+- 14/12/2026 · OpenAI Codex · Nam yêu cầu chỉ hiện ba sản phẩm xem gần nhất. Giảm giới hạn chung xuống ba, giữ lọc trùng và bỏ qua sản phẩm hiện tại. Nhóm xem lại trên Preview.
+
+- 14/12/2026 · OpenAI Codex · Nam chỉ ra hàng thẻ vật tư không đều. Kéo đều chiều cao từng hàng và neo giá cùng nút mua ở đáy. Chờ kiểm tra trực quan.
+
+## 2026-12-14 – Kiểm thử khách vãng lai
+- Công cụ Codex, Chrome, Node.js và PostgreSQL thử nghiệm.
+- Yêu cầu kiểm thử luồng mua hàng. Tìm VT-003 từ trang chủ trả 0 dù vật tư còn hàng.
+- Dùng bộ lọc hiện có để chuyển nhóm khi chỉ nhóm kia có kết quả. Đã thử VT-003, KC-001, Len Milk Cotton, từ khóa sai, giỏ hai tab và bộ quà trên localhost.
+- Nhóm cần duyệt lại cách tìm khi từ khóa khớp cả hai nhóm (ưu tiên nhóm đang mở).
+
+## 2026-12-14 – Kiểm tra tài khoản và COD
+- Codex, Chrome, PostgreSQL thử nghiệm. Theo yêu cầu kiểm thử, đã chuẩn hóa tên miền quốc tế ở ô đăng nhập để khớp với email lúc đăng ký trên Chrome.
+- Đã đăng nhập lại tài khoản thử, giỏ 7 gấu đặt 4 còn 3, PostgreSQL ghi nhận 4. Nhóm cần kiểm tra thêm trên các trình duyệt khác.
+
+## 2026-12-14 – Đồng bộ đơn hàng và đăng xuất quản trị
+- Codex, Chrome và Node test. Yêu cầu cập nhật đơn khi quay lại tab và giữ phiên khách khi thoát quản trị riêng. Đã tách thao tác xóa phiên theo vai trò và tải lại lịch sử khi tab hoạt động.
+- Đơn QA tự chuyển sang Đang giao, phiên khách còn sau F5. 17 bài kiểm thử đạt, gồm đổi mật khẩu biết mật khẩu cũ. Quên mật khẩu hiện chỉ dẫn tới liên hệ. Nhóm kiểm tra thêm trường hợp đăng nhập bằng tài khoản có vai trò admin.
+
+## 2026-12-14 – Danh sách sản phẩm và khôi phục bằng email
+- Codex, Chrome, Node.js, PostgreSQL. Theo yêu cầu, làm mới danh sách khi quay lại tab, giữ bộ lọc và thêm OTP cho khách qua Nodemailer. Có công cụ cấu hình Gmail cá nhân trong scripts/setup-gmail.js.
+- Chrome xác nhận thêm, sửa, xóa ZZ-928 không cần F5. Kiểm thử OTP gồm hết hạn, nhập sai, dùng lại và thu hồi phiên. Cần chủ tài khoản cấu hình gửi thư thật để xác minh Gmail.
+Điều chỉnh scripts/setup-gmail.js để báo độ dài và cho nhập lại khi sai định dạng, giữ kín mật khẩu.
+- Đã nhận thư Gmail thật trên local, đặt lại mật khẩu và đăng nhập thành công. Render dùng 0.0.0.0 và PORT do nền tảng cấp.
+- Render Free chặn SMTP. Bổ sung tùy chọn Brevo HTTPS khi có cấu hình riêng. Kiểm thử giả lập HTTP 201, 401 và thiếu cấu hình, chưa xác nhận gửi thật từ Render.
+
+## 14/12/2026 · Codex
+
+Yêu cầu của Nam: gom tài liệu và thử cài từ GitHub. Đã phân nhóm tài liệu, cập nhật liên kết và thử bản 60649d3 với PostgreSQL 18 riêng. Qua 20/20 kiểm thử, API trả 42 sản phẩm. Nhóm chưa xác nhận trên máy thứ hai.
+
+- Codex hỗ trợ Nam chuẩn bị bản local trước khi push. Tách route trang và cấu hình thanh toán, kiểm tra admin local, phân loại bản vá, bổ sung kiểm thử VNPay với IPN giả lập. Thành viên nhóm cần tự rà soát trước khi commit.
+
+## 14/12/2026 · Codex
+
+Theo yêu cầu dọn file trùng và kiểm thử trước khi push, gom tài liệu dự án, bỏ bản vá cũ, dùng chung 7 file SQL và dẫn xuất giá, tồn dự phòng từ danh mục mẫu. Thêm kiểm thử ưu tiên dữ liệu máy chủ. Nhóm duyệt lại trước khi commit.
+
+- Codex chuyển bộ SQL cũ vào backend/tests/fixtures/legacy theo đề nghị của nhóm, cập nhật đường dẫn và giữ kiểm tra SHA-256 cho cả 20 bước.
+
+- Codex bỏ khóa theo số lần sai ở đăng nhập quản trị bằng mật khẩu riêng theo yêu cầu nhóm. Giữ độ trễ cho phản hồi sai và thêm kiểm thử đăng nhập lại.
+- Áp dụng cùng thay đổi cho đăng nhập khách hàng, giữ giới hạn đổi mật khẩu và OTP.
+
+- Codex sửa số 0 tạm khi chuyển trang, khởi tạo nhận diện giỏ sớm và kiểm thử các trang có giỏ hàng.
+- Tải sớm module giỏ và giao diện, cache tài nguyên tĩnh trên Render. Không cache API người dùng.
+
+- Codex tái hiện bộ đếm nhảy từ 6 lên 9 khi mua len cân. Giữ đơn vị khi lưu giỏ, kiểm tra giỏ cũ, cuộn, phụ liệu và mua một phần.
+
+Đối chiếu với main ngày 15/12/2026, Codex khôi phục Mẫu bộ quà trong giao diện quản trị theo commit 0b6978b và thêm kiểm thử phân quyền, tạo và sửa mẫu.

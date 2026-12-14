@@ -1,0 +1,57 @@
+Bản lưu trước khi tách thư mục. Lệnh và đường dẫn dưới đây thuộc bản cũ.
+
+LENLY CROCHET M5 — CHẠY TRONG VS CODE TRÊN WINDOWS
+
+Chuẩn bị Node.js 24, PostgreSQL và pgAdmin. Mở thư mục Lenly trong VS Code.
+
+1. BẬT POSTGRESQL VÀ NẠP DỮ LIỆU LẦN ĐẦU
+   Mở Services trên Windows và Start dịch vụ PostgreSQL nếu đang dừng.
+   Trong pgAdmin, kết nối máy chủ PostgreSQL và tạo database trống lenly_m5_demo.
+   Mở Query Tool của đúng database này. Mở và lần lượt Execute các file trong
+   backend/sql, từ 001_schema.sql đến 020_retire_legacy_gift_templates.sql.
+   Chờ từng file chạy thành công rồi mới nạp file tiếp theo. Với database đã
+   nạp đủ 20 file, lần bật sau chỉ cần khởi động PostgreSQL và backend.
+   Database đã nạp đến file 019 chỉ cần chạy thêm file 020 một lần.
+
+2. CẤU HÌNH BACKEND
+   Chạy các lệnh sau trong Terminal PowerShell ở thư mục gốc Lenly.
+
+     cd backend
+     if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+
+   Mở backend/.env và điền các biến bên dưới.
+
+     HOST=127.0.0.1
+     PORT=3000
+     PGHOST=127.0.0.1
+     PGPORT=5432
+     PGDATABASE=lenly_m5_demo
+     PGUSER=postgres
+     PGPASSWORD=<mật khẩu PostgreSQL trên máy>
+     M3_ADMIN_PASSWORD=<mật khẩu quản trị demo do nhóm đặt, ít nhất 12 ký tự>
+     M4_PAYMENT_MODE=demo
+
+   Điền đúng cổng và tên người dùng PostgreSQL của máy nếu khác ví dụ.
+   Điền giá trị do nhóm tự đặt khi cài đặt, bỏ dấu <>. Giữ .env ở máy local.
+
+3. CHẠY NODE.JS TRONG TERMINAL VS CODE
+   Tại thư mục backend, chạy hai lệnh bên dưới.
+
+     npm.cmd ci
+     npm.cmd start
+
+   Cài thư viện lần đầu hoặc khi package-lock.json thay đổi. Những lần bật
+   sau chạy npm.cmd start. Giữ Terminal mở khi demo. Nhấn Ctrl+C để dừng Node.js.
+
+4. MỞ WEB VÀ KIỂM TRA
+   Trang chủ      http://127.0.0.1:3000/
+   Kiểm tra CSDL  http://127.0.0.1:3000/health/db
+   Quản trị       http://127.0.0.1:3000/admin-m4.html
+
+   /health/db trả status ok và tên database đã cấu hình. Trang sản phẩm có
+   15 thành phẩm, 27 mã vật tư và đồ gói quà. Xem ca kiểm thử trong README.md.
+   Đăng ký một tài khoản khách mẫu để thử đặt hàng. Dùng mật khẩu quản trị
+   đã cấu hình trong .env để mở trang Admin. Chế độ demo mô phỏng thanh toán.
+
+   Khi trình bày, mở pgAdmin để xem dữ liệu và mở Terminal VS Code để thấy
+   lệnh npm.cmd start trước khi thử luồng đặt hàng trên trình duyệt.

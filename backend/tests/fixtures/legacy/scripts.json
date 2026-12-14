@@ -1,0 +1,22 @@
+[
+  "backend/tests/fixtures/legacy/001_schema.sql",
+  "backend/tests/fixtures/legacy/002_seed.sql",
+  "backend/tests/fixtures/legacy/003_guest_cod_orders.sql",
+  "backend/tests/fixtures/legacy/004_demo_shipping.sql",
+  "backend/tests/fixtures/legacy/005_gift_checkout.sql",
+  "backend/tests/fixtures/legacy/006_m4_functions.sql",
+  "backend/tests/fixtures/legacy/007_demo_rabbit_materials.sql",
+  "database/seeds/demo/005_diy_catalog.sql",
+  "database/seeds/demo/006_product_images.sql",
+  "database/seeds/demo/007_yarn_rolls.sql",
+  "database/seeds/demo/008_yarn_10g.sql",
+  "backend/tests/fixtures/legacy/012_demo_gift_packaging.sql",
+  "database/migrations/005_product_reviews.sql",
+  "database/seeds/required/002_shipping_provinces.sql",
+  "database/migrations/006_account_phone.sql",
+  "backend/tests/fixtures/legacy/016_demo_product_promotions.sql",
+  "backend/tests/fixtures/legacy/017_shipping_rates.sql",
+  "backend/tests/fixtures/legacy/018_admin_product_removal.sql",
+  "backend/tests/fixtures/legacy/019_voucher_category_and_product.sql",
+  "backend/tests/fixtures/legacy/020_retire_legacy_gift_templates.sql"
+]
