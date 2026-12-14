@@ -1,5 +1,3 @@
-BEGIN;
-
 CREATE TABLE shop_accounts (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email text NOT NULL UNIQUE,
@@ -188,5 +186,3 @@ CREATE TABLE shop_admin_events (
     event text NOT NULL,
     occurred_at timestamptz NOT NULL DEFAULT now()
 );
-
-COMMIT;

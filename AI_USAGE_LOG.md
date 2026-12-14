@@ -1538,3 +1538,11 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 ## 14/12/2026 — Bỏ mục Mẫu bộ quà trong Admin
 
 - Theo yêu cầu của Đức, Codex bỏ mục quản lý mẫu sẵn khỏi menu Admin. Chrome với PostgreSQL cục bộ kiểm tra phần Sản phẩm, lịch sử đơn và gợi ý bộ quà theo ngân sách vẫn hoạt động.
+
+
+## 14/12/2026 · Hỗ trợ cấu trúc và thực hành local
+
+- Công cụ: OpenAI Codex. Yêu cầu của Nam là tách frontend, backend, SQL, thêm npm Workspaces, migration, seed, kiểm tra và tài liệu để cả nhóm tự chạy Local.
+- Quyết định của Nam: từng bạn tự tạo database và .env. scripts chỉ kiểm tra. Dùng nhánh riêng, chưa triển khai online.
+- Kết quả: chuẩn hóa đường dẫn, gom phần cập nhật Admin và bộ quà, thêm kiểm thử và hướng dẫn. Xem [bằng chứng kiểm thử](docs/testing/test-results.md).
+- Cần nhóm kiểm tra màn hình, dữ liệu cũ trên bản sao và thay đổi từ các nhánh khác trước khi hợp nhất. Người phản biện và quyết định cuối của nhóm chưa ghi nhận.

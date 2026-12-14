@@ -1,5 +1,5 @@
 /* Trang đặt hàng theo quy chuẩn trang chủ.
-   Màu lấy từ biến --lenly-* trong home-page.css; mọi selector giới hạn trong .checkout-page. */
+   Màu lấy từ biến --lenly-* trong home.css; mọi selector giới hạn trong .checkout-page. */
 .lenly-storefront.checkout-page { min-height: 60vh; padding-bottom: clamp(32px, 5vw, 56px); }
 
 /* Dải tiêu đề: cùng nền màu mận với banner trang chủ và trang giỏ hàng. */

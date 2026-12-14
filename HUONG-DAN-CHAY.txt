@@ -1,55 +1,62 @@
-LENLY CROCHET M5 — CHẠY TRONG VS CODE TRÊN WINDOWS
+# Từ GitHub đến đơn hàng đầu tiên trên Windows
 
-Chuẩn bị Node.js 24, PostgreSQL và pgAdmin. Mở thư mục Lenly trong VS Code.
+## 1 · Mở đúng dự án
 
-1. BẬT POSTGRESQL VÀ NẠP DỮ LIỆU LẦN ĐẦU
-   Mở Services trên Windows và Start dịch vụ PostgreSQL nếu đang dừng.
-   Trong pgAdmin, kết nối máy chủ PostgreSQL và tạo database trống lenly_m5_demo.
-   Mở Query Tool của đúng database này. Mở và lần lượt Execute các file trong
-   backend/sql, từ 001_schema.sql đến 020_retire_legacy_gift_templates.sql.
-   Chờ từng file chạy thành công rồi mới nạp file tiếp theo. Với database đã
-   nạp đủ 20 file, lần bật sau chỉ cần khởi động PostgreSQL và backend.
-   Database đã nạp đến file 019 chỉ cần chạy thêm file 020 một lần.
+Cài Git, Node.js 24 kèm npm, PostgreSQL 18 kèm pgAdmin 4 và VS Code. Ghi nhớ mật khẩu đã tự đặt cho PostgreSQL. Mở GitHub Desktop → File → Clone repository → chọn repo và thư mục lưu → Clone. Chọn nhánh chứa cấu trúc mới, bấm Open in Visual Studio Code. Nếu chỉ tải ZIP, giải nén rồi dùng File → Open Folder. Muốn thực hành pull và push hãy dùng bản clone.
 
-2. CẤU HÌNH BACKEND
-   Chạy các lệnh sau trong Terminal PowerShell ở thư mục gốc Lenly.
+Chọn Terminal → New Terminal. Thư mục hiện tại phải có frontend, backend, database và package.json. Kiểm tra node -v, npm -v và git --version. Nếu PowerShell chặn npm.ps1, dùng npm.cmd thay cho npm hoặc mở terminal Command Prompt.
 
-     cd backend
-     if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+## 2 · Tự tạo database và cấu hình
 
-   Mở backend/.env và điền các biến bên dưới.
+Trong pgAdmin, mở Servers → PostgreSQL → Databases → chuột phải → Create → Database. Tạo crochet_dev và Save. Nếu tên đó đang có dữ liệu, tạo tên mới như lenly_practice để tập, giữ nguyên bản cũ.
 
-     HOST=127.0.0.1
-     PORT=3000
-     PGHOST=127.0.0.1
-     PGPORT=5432
-     PGDATABASE=lenly_m5_demo
-     PGUSER=postgres
-     PGPASSWORD=<mật khẩu PostgreSQL trên máy>
-     M3_ADMIN_PASSWORD=<mật khẩu quản trị demo do nhóm đặt, ít nhất 12 ký tự>
-     M4_PAYMENT_MODE=demo
+Trong VS Code chọn backend/.env.example, Ctrl+C, Ctrl+V trong cùng thư mục. Đổi tên bản sao thành .env. Điền các dòng sau bằng thông tin máy mình, giữ lại các dòng khác của mẫu rồi Ctrl+S.
 
-   Điền đúng cổng và tên người dùng PostgreSQL của máy nếu khác ví dụ.
-   Điền giá trị do nhóm tự đặt khi cài đặt, bỏ dấu <>. Giữ .env ở máy local.
+dotenv
+PORT=3000
+HOST=127.0.0.1
+PGHOST=127.0.0.1
+PGPORT=5432
+PGDATABASE=crochet_dev
+PGUSER=postgres
+PGPASSWORD=
+M3_ADMIN_PASSWORD=
+M3_SECURE_COOKIES=0
+M4_PAYMENT_MODE=demo
 
-3. CHẠY NODE.JS TRONG TERMINAL VS CODE
-   Tại thư mục backend, chạy hai lệnh bên dưới.
 
-     npm.cmd ci
-     npm.cmd start
+Điền mật khẩu PostgreSQL ở PGPASSWORD, dùng dấu nháy đôi nếu có ký tự #. Đặt mật khẩu quản trị web riêng từ 12 đến 256 ký tự. Đừng đưa file thật lên GitHub hoặc chia sẻ màn hình có mật khẩu. Dùng tên database đã tạo. PORT là cổng HTTP, PGPORT là cổng PostgreSQL. Khi chạy local, bỏ DATABASE_URL khỏi cả Terminal và file. Không nhập chuỗi Neon. Có thể dùng COD mà không cấu hình thanh toán mô phỏng.
 
-   Cài thư viện lần đầu hoặc khi package-lock.json thay đổi. Những lần bật
-   sau chạy npm.cmd start. Giữ Terminal mở khi demo. Nhấn Ctrl+C để dừng Node.js.
+## 3 · Khởi tạo từ thư mục gốc
 
-4. MỞ WEB VÀ KIỂM TRA
-   Trang chủ      http://127.0.0.1:3000/
-   Kiểm tra CSDL  http://127.0.0.1:3000/health/db
-   Quản trị       http://127.0.0.1:3000/admin-m4.html
+| Thứ tự | Lệnh | Điều cần quan sát |
+|---|---|---|
+| 1 | npm install | npm đọc workspace backend, cài thư viện theo lockfile chung |
+| 2 | npm run db:migrate | Tạo bảng và lịch sử trong database đã chọn |
+| 3 | npm run db:seed | Nạp danh mục, khu vực và phí vận chuyển |
+| 4 | npm run db:demo | Nạp sản phẩm và khuyến mãi mẫu để thực hành |
+| 5 | npm run db:status | Kiểm tra từng file đã áp dụng hoặc còn chờ |
+| 6 | npm run check | Kiểm tra môi trường, trạng thái dữ liệu và cổng |
+| 7 | npm start | Giữ terminal mở khi web đang chạy |
 
-   /health/db trả status ok và tên database đã cấu hình. Trang sản phẩm có
-   15 thành phẩm, 27 mã vật tư và đồ gói quà. Xem ca kiểm thử trong README.md.
-   Đăng ký một tài khoản khách mẫu để thử đặt hàng. Dùng mật khẩu quản trị
-   đã cấu hình trong .env để mở trang Admin. Chế độ demo mô phỏng thanh toán.
+Tại pgAdmin, chọn đúng database → Schemas → public → Tables → Refresh. Mở Query Tool của database đó và nhấn F5 với truy vấn sau.
 
-   Khi trình bày, mở pgAdmin để xem dữ liệu và mở Terminal VS Code để thấy
-   lệnh npm.cmd start trước khi thử luồng đặt hàng trên trình duyệt.
+sql
+SELECT current_database(), count(*) AS so_san_pham FROM public.products;
+
+
+Bản demo mới có 42 sản phẩm trong SQL. Trang thành phẩm chỉ hiển thị 15, vật tư và dụng cụ hiển thị 18 mục vì nhiều màu len được gom lại. Mở http://127.0.0.1:3000/health/db để đối chiếu tên database, rồi /api/products và /products.html. Dùng đúng cổng trong Terminal. Mở /register.html để đăng ký tài khoản khách với email thử và mật khẩu ít nhất 10 ký tự. Đăng nhập, thêm một sản phẩm, chọn địa chỉ và đặt COD. Kiểm tra đơn theo docs/testing/huong-dan-thuc-hanh.md.
+
+## 4 · Khi gặp lỗi
+
+| Dấu hiệu | Kiểm tra |
+|---|---|
+| Không tìm thấy script | Kiểm tra nhánh và thư mục gốc, chạy npm run để xem danh sách |
+| ECONNREFUSED | Kiểm tra dịch vụ PostgreSQL trong Services, PGHOST và PGPORT |
+| 28P01 | Kiểm tra PGUSER và PGPASSWORD, lưu file rồi khởi động lại server |
+| 42P01 | Đối chiếu tên database với /health/db, đọc lịch sử và tên bảng thiếu trước khi chạy migration |
+| EADDRINUSE | Dừng đúng server cũ bằng Ctrl+C hoặc đổi PORT. Tránh dừng tiến trình chưa xác định |
+| Web hiện giao diện nhưng không có sản phẩm | Xem /api/products, kiểm tra đã nạp demo và chọn đúng cổng. Mở qua Express thay vì Live Server |
+| Không đăng nhập được Admin | Dùng /admin.html và mật khẩu M3_ADMIN_PASSWORD, khởi động lại sau khi sửa .env |
+
+Lần sau bật dịch vụ PostgreSQL rồi chạy npm start. Chỉ cần mở pgAdmin khi muốn quản trị dữ liệu. Sau khi cập nhật code, kiểm tra lockfile, đọc npm run db:status và áp dụng các file mới theo thứ tự. Chạy npm test trong terminal thứ hai bằng tài khoản local có quyền CREATEDB. Test tự tạo và dọn database tạm riêng.

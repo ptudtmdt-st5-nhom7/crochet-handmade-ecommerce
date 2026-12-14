@@ -1,5 +1,3 @@
-BEGIN;
-
 CREATE TABLE gift_sets (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL CHECK (btrim(name) <> ''),
@@ -19,5 +17,3 @@ CREATE TABLE gift_set_variants (
 ALTER TABLE cod_orders
     ADD COLUMN gift_sets JSONB NOT NULL DEFAULT '[]'::jsonb
     CHECK (jsonb_typeof(gift_sets) = 'array');
-
-COMMIT;

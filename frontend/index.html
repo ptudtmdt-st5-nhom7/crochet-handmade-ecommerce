@@ -3,28 +3,28 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Lenly Crochet — sản phẩm móc len handmade, bộ quà theo ngân sách và đặt làm theo mẫu.">
 <title>Lenly Crochet — Một món quà nhỏ, gửi điều muốn nói</title>
-  <link rel="icon" type="image/png" href="images/logo.png">
-  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="icon" type="image/png" href="assets/images/brand/logo.png">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
 <!-- CSS nền nạp trước. Các file header, footer, trang chủ và hiệu ứng ghi đè theo đúng phạm vi. -->
 <link rel="stylesheet" href="css/base/style.css">
-<link rel="stylesheet" href="css/components/home-header.css">
-<link rel="stylesheet" href="css/components/home-footer.css">
-<link rel="stylesheet" href="css/pages/home-page.css">
-<link rel="stylesheet" href="css/components/home-effects.css">
+<link rel="stylesheet" href="css/components/header.css">
+<link rel="stylesheet" href="css/components/footer.css">
+<link rel="stylesheet" href="css/pages/home.css">
+<link rel="stylesheet" href="css/components/effects.css">
 </head><body>
 <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
 <!-- Header dùng chung. aria-current đánh dấu trang hiện tại; site.js khởi tạo menu, tìm kiếm và số món trong giỏ. -->
 <header class="site-header home-header">
   <div class="container header-top">
     <a class="site-brand" href="index.html" aria-label="Lenly Crochet — Trang chủ">
-      <img src="images/logo.png" alt="Lenly Crochet — Trang chủ" width="402" height="430">
+      <img src="assets/images/brand/logo.png" alt="Lenly Crochet — Trang chủ" width="402" height="430">
     </a>
     <nav class="site-nav" aria-label="Điều hướng chính">
       <a href="index.html" aria-current="page">Trang chủ</a>
       <a href="products.html">Sản phẩm</a>
       <a href="about.html">Giới thiệu</a>
       <a href="gift-builder.html">Chọn quà</a>
-      <a href="custom-m4.html">Đặt làm</a>
+      <a href="custom.html">Đặt làm</a>
     </nav>
     <!-- site.js đọc site-search rồi chuyển sang danh sách sản phẩm theo từ khóa. sr-only giữ nhãn cho trình đọc màn hình. -->
     <div class="home-header-search" role="search">
@@ -36,13 +36,13 @@
       <p class="sr-only" id="search-note">Tìm theo tên hoặc mã sản phẩm.</p>
     </div>
     <div class="header-actions">
-      <a class="account-shortcut" data-account-shortcut href="account-m4.html"><span class="account-shortcut-icon" aria-hidden="true"></span><span class="sr-only">Tài khoản</span></a>
+      <a class="account-shortcut" data-account-shortcut href="account.html"><span class="account-shortcut-icon" aria-hidden="true"></span><span class="sr-only">Tài khoản</span></a>
       <a class="header-cart" href="cart.html" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.3a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg><span class="home-header-cart-label">Giỏ hàng</span><span class="cart-badge" data-cart-count>0</span></a>
     </div>
   </div>
 </header>
 <main id="noi-dung" class="lenly-storefront">
-  <!-- Banner chính: đổi ảnh minh họa trong thẻ img, chỉnh màu và cỡ chữ trong home-page.css. -->
+  <!-- Banner chính: đổi ảnh minh họa trong thẻ img, chỉnh màu và cỡ chữ trong home.css. -->
   <section class="home-hero lenly-hero" aria-labelledby="hero-title">
     <div class="container lenly-hero-inner">
       <div class="hero-copy"><p class="eyebrow">Lenly Crochet · Móc len handmade</p>
@@ -51,7 +51,7 @@
       <div class="hero-actions"><a class="button button-primary" href="products.html">Khám phá sản phẩm</a><a class="button button-secondary" href="#qua-theo-ngan-sach">Tìm hiểu bộ quà</a></div>
     </div>
       <figure class="hero-image">
-        <img src="images/lenly-hero-tho-va-hoa.png" alt="Thỏ len kem thắt nơ hồng bên bó hoa tulip móc len" width="1536" height="1024" fetchpriority="high">
+        <img src="assets/images/banners/lenly-hero-tho-va-hoa.png" alt="Thỏ len kem thắt nơ hồng bên bó hoa tulip móc len" width="1536" height="1024" fetchpriority="high">
       </figure>
     </div>
   </section>
@@ -59,35 +59,35 @@
   <section class="home-section container lenly-categories" aria-labelledby="categories-title">
     <div class="lenly-section-heading"><h2 id="categories-title">Bạn muốn tìm món quà nào?</h2><a class="lenly-section-all" href="products.html">Xem tất cả <span aria-hidden="true">→</span></a></div>
     <div class="home-category-grid"><a class="home-category" href="products.html#moc-khoa">
-  <img src="images/product-1.webp" alt="" width="400" height="300" loading="lazy">
+  <img src="assets/images/products/product-1.webp" alt="" width="400" height="300" loading="lazy">
   <h3>Móc khóa len</h3><p>Một điểm nhấn nhỏ xinh cho chìa khóa, túi xách hoặc ba lô.</p></a>
 <a class="home-category" href="products.html#thu-len">
-  <img src="images/product-3.webp" alt="" width="400" height="300" loading="lazy">
+  <img src="assets/images/products/product-3.webp" alt="" width="400" height="300" loading="lazy">
   <h3>Thú len</h3><p>Những người bạn mềm mại để trang trí góc nhỏ hoặc dành tặng người thương.</p></a>
 <a class="home-category" href="products.html#hoa-len">
-  <img src="images/product-5.webp" alt="" width="400" height="300" loading="lazy">
+  <img src="assets/images/products/product-5.webp" alt="" width="400" height="300" loading="lazy">
   <h3>Hoa len</h3><p>Gửi lời chúc qua những bông hoa được tạo nên từ từng mũi móc.</p></a>
 <a class="home-category" href="products.html#phu-kien">
-  <img src="images/product-7.webp" alt="" width="400" height="300" loading="lazy">
+  <img src="assets/images/products/product-7.webp" alt="" width="400" height="300" loading="lazy">
   <h3>Phụ kiện móc len</h3><p>Khám phá những món đồ thủ công để thêm nét riêng cho cuộc sống hằng ngày.</p></a></div>
   </section>
   <section class="home-section home-featured" aria-labelledby="featured-title"><div class="container">
     <div class="lenly-section-heading"><h2 id="featured-title">Những món len đáng để bạn khám phá</h2><a class="lenly-section-all" href="products.html">Xem tất cả <span aria-hidden="true">→</span></a></div>
     <!-- Các thẻ HTML là nội dung ban đầu. home-promotions.js dùng data-home-featured-products và mã sản phẩm để cập nhật từ API. -->
     <div class="home-product-grid" data-home-featured-products><article class="product-card">
-      <div class="product-image"><img src="images/product-1.webp" alt="Móc khóa gấu len" width="400" height="300" loading="lazy"></div>
+      <div class="product-image"><img src="assets/images/products/product-1.webp" alt="Móc khóa gấu len" width="400" height="300" loading="lazy"></div>
       <div class="product-content"><p class="product-code">KC-001</p><h3>Móc khóa gấu len</h3>
       <p class="product-price">45.000đ</p><a class="product-link" href="product-detail.html?id=KC-001" aria-label="Xem thông tin Móc khóa gấu len">Xem thông tin <span aria-hidden="true">↗</span></a></div>
     </article><article class="product-card">
-      <div class="product-image"><img src="images/product-3.webp" alt="Thú len thỏ" width="400" height="300" loading="lazy"></div>
+      <div class="product-image"><img src="assets/images/products/product-3.webp" alt="Thú len thỏ" width="400" height="300" loading="lazy"></div>
       <div class="product-content"><p class="product-code">TL-001</p><h3>Thú len thỏ</h3>
       <p class="product-price">125.000đ</p><a class="product-link" href="product-detail.html?id=TL-001" aria-label="Xem chi tiết Thú len thỏ">Xem chi tiết <span aria-hidden="true">↗</span></a></div>
     </article><article class="product-card">
-      <div class="product-image"><img src="images/product-6.webp" alt="Bó hoa len nhỏ" width="400" height="300" loading="lazy"></div>
+      <div class="product-image"><img src="assets/images/products/product-6.webp" alt="Bó hoa len nhỏ" width="400" height="300" loading="lazy"></div>
       <div class="product-content"><p class="product-code">HL-002</p><h3>Bó hoa len nhỏ</h3>
       <p class="product-price">99.000đ</p><a class="product-link" href="product-detail.html?id=HL-002" aria-label="Xem thông tin Bó hoa len nhỏ">Xem thông tin <span aria-hidden="true">↗</span></a></div>
     </article><article class="product-card">
-      <div class="product-image"><img src="images/product-8.webp" alt="Kẹp tóc hoa len" width="400" height="300" loading="lazy"></div>
+      <div class="product-image"><img src="assets/images/products/product-8.webp" alt="Kẹp tóc hoa len" width="400" height="300" loading="lazy"></div>
       <div class="product-content"><p class="product-code">PK-002</p><h3>Kẹp tóc hoa len</h3>
       <p class="product-price">25.000đ</p><a class="product-link" href="product-detail.html?id=PK-002" aria-label="Xem thông tin Kẹp tóc hoa len">Xem thông tin <span aria-hidden="true">↗</span></a></div>
     </article></div>
@@ -101,7 +101,7 @@
         <p>Lenly gợi ý bộ quà theo mức chi bạn chọn. Bạn có thể xem từng món và điều chỉnh bộ quà theo sở thích của người nhận.</p>
         <a class="lenly-gift-cta" href="gift-builder.html">Chọn quà theo ngân sách <span aria-hidden="true">→</span></a>
       </div>
-      <img class="lenly-gift-image" src="images/lenly-hop-qua-banner.png" alt="Hộp quà minh họa với thỏ len và hoa tulip móc len" width="1536" height="1024" loading="lazy">
+      <img class="lenly-gift-image" src="assets/images/banners/lenly-hop-qua-banner.png" alt="Hộp quà minh họa với thỏ len và hoa tulip móc len" width="1536" height="1024" loading="lazy">
     </div>
     <div class="lenly-gift-details">
       <ol class="home-steps"><li><span class="step-number">01</span><h3>Chọn ngân sách</h3><p>Xác định số tiền bạn muốn dành cho bộ quà.</p></li><li><span class="step-number">02</span><h3>Xem gợi ý</h3><p>Tham khảo các bộ quà còn hàng có tổng giá không vượt ngân sách và xem rõ từng thành phần đi kèm.</p></li><li><span class="step-number">03</span><h3>Điều chỉnh lựa chọn</h3><p>Xem những món có thể đổi hoặc thêm, sau đó kiểm tra lại thành phần và tổng giá trước khi đặt.</p></li></ol>
@@ -112,9 +112,9 @@
     <div class="home-gift-panel lenly-custom-panel">
       <div class="lenly-gift-intro">
         <h2 id="custom-title">Thêm dấu ấn riêng vào món quà của bạn</h2><p>Bạn muốn thay đổi màu sắc, kích thước hoặc trao đổi về một mẫu móc len yêu thích? Hãy chia sẻ mẫu tham khảo và những chi tiết mong muốn để Lenly Crochet xem xét khả năng thực hiện.</p>
-        <a class="lenly-gift-cta" href="custom-m4.html">Liên hệ đặt móc len <span aria-hidden="true">→</span></a>
+        <a class="lenly-gift-cta" href="custom.html">Liên hệ đặt móc len <span aria-hidden="true">→</span></a>
       </div>
-      <img class="lenly-gift-image lenly-custom-image" src="images/lenly-dat-moc-banner.png" alt="Bó tulip móc len bên cuộn len và kim móc" width="1536" height="1024" loading="lazy">
+      <img class="lenly-gift-image lenly-custom-image" src="assets/images/banners/lenly-dat-moc-banner.png" alt="Bó tulip móc len bên cuộn len và kim móc" width="1536" height="1024" loading="lazy">
     </div>
     <div class="lenly-gift-details">
       <ol class="home-steps"><li><span class="step-number" aria-hidden="true">01</span><h3>Chia sẻ mong muốn</h3><p>Cung cấp mẫu tham khảo, số lượng, chi tiết cần thay đổi và ngày mong muốn nhận.</p></li><li><span class="step-number" aria-hidden="true">02</span><h3>Trao đổi phương án</h3><p>Làm rõ những chi tiết có thể thực hiện, giá và thời gian hoàn thành.</p></li><li><span class="step-number" aria-hidden="true">03</span><h3>Xem lại yêu cầu</h3><p>Kiểm tra nội dung đã trao đổi trước khi quyết định đặt làm.</p></li></ol>
@@ -122,7 +122,7 @@
   </section>
   <section class="home-section container lenly-story" aria-labelledby="about-title">
     <div class="lenly-story-panel">
-      <img class="lenly-story-photo" src="images/lenly-goc-moc-len.png" alt="Đôi tay đang móc một cánh hoa len hồng bên những cuộn len" width="1536" height="1024" loading="lazy">
+      <img class="lenly-story-photo" src="assets/images/banners/lenly-goc-moc-len.png" alt="Đôi tay đang móc một cánh hoa len hồng bên những cuộn len" width="1536" height="1024" loading="lazy">
       <div class="lenly-story-copy"><p class="eyebrow">ĐÔI ĐIỀU VỀ LENLY</p><h2 id="about-title">Gửi sự quan tâm qua từng món đồ len</h2><p>Lenly Crochet là cửa hàng móc len dành cho những người yêu thích đồ thủ công và muốn tìm một món quà mang dấu ấn riêng. Bên cạnh các sản phẩm có sẵn, cửa hàng hướng đến việc giúp bạn lựa chọn bộ quà phù hợp với ngân sách và trao đổi những mong muốn riêng khi đặt làm theo mẫu.</p><p>Dù mua cho bản thân hay dành tặng ai đó, bạn đều có thể bắt đầu từ một món đồ nhỏ mang ý nghĩa riêng.</p><a class="lenly-story-link" href="about.html">Tìm hiểu về cửa hàng <span aria-hidden="true">→</span></a></div>
     </div>
   </section>
@@ -132,7 +132,7 @@
   <div class="site-footer-inner">
     <div class="site-footer-brand">
       <a class="site-footer-wordmark" href="index.html">
-        <img src="images/logo.png" alt="Lenly Crochet — Trang chủ" width="402" height="430" loading="lazy">
+        <img src="assets/images/brand/logo.png" alt="Lenly Crochet — Trang chủ" width="402" height="430" loading="lazy">
       </a>
       <p class="site-footer-description">Lenly Crochet — Sản phẩm móc len, bộ quà theo ngân sách và những món quà mang dấu ấn riêng.</p>
     </div>
@@ -203,8 +203,8 @@
     <p class="site-footer-note">Lenly Crochet — Những món len, những lời thương.</p>
   </div>
 </footer>
-<script type="module" src="js/site.js"></script>
-<script type="module" src="js/home-promotions.js"></script>
+<script type="module" src="js/components/site.js"></script>
+<script type="module" src="js/pages/home-promotions.js"></script>
 <!-- Script chỉ điều khiển hiệu ứng xuất hiện. Giá, giỏ hàng và tìm kiếm có module riêng. -->
-<script type="module" src="js/home-effects.js"></script>
+<script type="module" src="js/components/home-effects.js"></script>
 </body></html>

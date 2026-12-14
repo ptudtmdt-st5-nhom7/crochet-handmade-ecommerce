@@ -1,5 +1,3 @@
-BEGIN;
-
 -- Danh mục sản phẩm.
 CREATE TABLE categories (
     id TEXT PRIMARY KEY,
@@ -48,5 +46,3 @@ COMMENT ON COLUMN product_variants.price
 
 COMMENT ON COLUMN product_variants.stock_quantity
     IS 'Lượng hàng trong môi trường đang chạy. Seed từ stockDemo chỉ là dữ liệu minh họa, không xác nhận tồn kho thực tế.';
-
-COMMIT;

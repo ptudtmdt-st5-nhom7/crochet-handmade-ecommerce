@@ -1,5 +1,3 @@
-BEGIN;
-
 -- Cho phép voucher chọn cả danh mục và sản phẩm.
 DO $$
 DECLARE item record;
@@ -12,5 +10,3 @@ BEGIN
     EXECUTE format('ALTER TABLE shop_vouchers DROP CONSTRAINT %I', item.conname);
   END LOOP;
 END $$;
-
-COMMIT;

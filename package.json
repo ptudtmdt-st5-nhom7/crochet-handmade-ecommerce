@@ -1,0 +1,21 @@
+{
+  "name": "lenly-crochet",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "npm start --workspace=backend",
+    "dev": "npm run dev --workspace=backend",
+    "check": "node scripts/check-env.js",
+    "db:migrate": "node database/migrate.js",
+    "db:status": "node database/migrate.js status",
+    "db:seed": "node database/seed.js required",
+    "db:demo": "node database/seed.js demo",
+    "test": "npm test --workspace=backend"
+  },
+  "workspaces": [
+    "backend"
+  ]
+}

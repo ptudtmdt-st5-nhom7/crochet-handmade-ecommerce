@@ -1,0 +1,196 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const { once } = require('node:events');
+const path = require('node:path');
+const fs = require('node:fs');
+const { Client, Pool } = require('pg');
+const { run, status, migrations, required, demo } = require('../../database/migrate');
+require('../src/config/local')();
+require('dotenv').config({path:path.resolve(__dirname,'../.env'),quiet:true});
+
+// Chỉ tạo và dọn database có tên ngẫu nhiên của chính lần chạy này.
+const name = 'lenly_test_' + randomUUID().replaceAll('-','');
+let admin, created, pool, server, origin;
+before(async () => {
+  if (process.env.DATABASE_URL || !['127.0.0.1','localhost','::1'].includes(process.env.PGHOST)) {
+    throw Error('Chỉ chạy test PostgreSQL local qua PGHOST.');
+  }
+  process.env.M3_ADMIN_PASSWORD = randomUUID();
+  process.env.M4_PAYMENT_MODE = 'demo';
+  admin = new Client({database:'postgres'});
+  await admin.connect();
+  await admin.query('CREATE DATABASE ' + name);
+  created = true;
+  pool = new Pool({database:name});
+  for (const mode of ['migrate','required','demo']) await run(pool,mode);
+  server = require('../src/app').createApp(pool).listen(0,'127.0.0.1');
+  await once(server,'listening');
+  origin = 'http://127.0.0.1:' + server.address().port;
+});
+after(async () => {
+  if (server) await new Promise(resolve => server.close(resolve));
+  if (pool) await pool.end();
+  try { if (created) await admin.query('DROP DATABASE ' + name); }
+  finally { if (admin) await admin.end(); }
+});
+
+function session() {
+  let cookie = '';
+  return async (route, body, expected = 200) => {
+    const res = await fetch(origin + '/api/order-flow' + route, {
+      method:body ? 'POST' : 'GET', headers:{'Content-Type':'application/json',cookie},
+      body:body && JSON.stringify(body)
+    });
+    const data = await res.json();
+    assert.equal(res.status,expected,route + ' ' + JSON.stringify(data.error));
+    if (res.headers.has('set-cookie')) cookie = res.headers.getSetCookie().at(-1).split(';')[0];
+    return data.data;
+  };
+}
+
+test('Chạy lại migration và seed không đổi giá, số khuyến mãi, sản phẩm và lịch sử', async () => {
+  const summary = async () => (await pool.query(`SELECT
+    (SELECT count(*)::int FROM products) AS products,
+    (SELECT count(*)::int FROM shop_promotions) AS promos,
+    (SELECT price FROM product_variants WHERE id='TL-001-DEFAULT') AS price,
+    (SELECT count(*)::int FROM gift_sets) AS gifts`)).rows[0];
+  const first = await summary();
+  assert.deepEqual(first,{products:42,promos:4,price:175000,gifts:0});
+  for (const mode of ['migrate','required','demo']) await run(pool,mode);
+  assert.deepEqual(await summary(),first);
+  assert.equal((await status(pool)).size,migrations.length+required.length+demo.length);
+});
+
+test('Trang, tài nguyên, chuyển hướng và bảo vệ checkout', async () => {
+  const files = fs.readdirSync(path.resolve(__dirname,'../../frontend/pages'));
+  const urls = new Set();
+  for (const f of ['index.html', ...files]) {
+    const url = origin + '/' + f;
+    const r = await fetch(url,{redirect:'manual'});
+    if (f === 'checkout.html') {
+      assert.equal(r.status,302);
+      assert.match(r.headers.get('location'),/account/);
+      continue;
+    }
+    assert.equal(r.status,200,url);
+    for (const [,src] of (await r.text()).matchAll(/(?:href|src)=["']([^"']+\.(?:js|css|svg|png|webp))["']/g)) {
+      const asset = new URL(src,url);
+      if (asset.origin === origin) urls.add(asset.href);
+    }
+  }
+  for (const url of urls) assert.equal((await fetch(url)).status,200,url);
+  assert.equal((await fetch(origin+'/pages/checkout.html')).url.includes('account'),true);
+});
+
+test('Danh mục, tồn kho, ảnh và mã không hợp lệ', async () => {
+  const url = origin+'/api/products';
+  const {data} = await (await fetch(url)).json();
+  assert.equal(data.length,42);
+  assert.equal(data.filter(p=>/^(VT|GQ)-/.test(p.id)).length,27);
+  const { purchaseProductImage } = await import('../../frontend/js/services/purchase-catalog.js');
+  for (const p of data) {
+    assert.ok(p.variants.length);
+    const img = purchaseProductImage(p);
+    assert.equal((await fetch(origin+'/'+img)).status,200,img);
+  }
+  assert.equal((await fetch(url+'/KC-001')).status,200);
+  assert.equal((await fetch(url+'/bad')).status,400);
+  assert.equal((await fetch(url+'/ZZ-999')).status,404);
+});
+
+test('Quản trị thêm, sửa, xóa danh mục và kiểm tra quyền', async () => {
+  const api = session();
+  const route = '/admin/manage/categories';
+  const body = {id:'tap-demo',name:'Danh mục thử'};
+  await api(route,body,401);
+  await api('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  await api(route,body);
+  await api(route,{...body,name:'Đã sửa'});
+  assert.equal((await pool.query('SELECT name FROM categories WHERE id=$1',[body.id])).rows[0].name,'Đã sửa');
+  await api(route+'/remove',{id:body.id});
+  assert.equal((await pool.query('SELECT id FROM categories WHERE id=$1',[body.id])).rowCount,0);
+});
+
+test('Đăng ký, đăng nhập, giỏ hàng, COD, giao hàng và thanh toán mô phỏng', async () => {
+  const customer = session(), staff = session();
+  const user = {name:'Khách mẫu',email:'test@example.invalid',password:randomUUID()};
+  await customer('/account/register',user,201);
+  await customer('/account/logout',{});
+  await customer('/account/login',user);
+  await staff('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  const item = {variantId:'KC-001-DEFAULT',quantity:1};
+  const cart = {items:[item],areaId:'province-79',recipient:user.name,phone:'0900000000',address:'Địa chỉ mẫu'};
+  await customer('/cod/quote',{...cart,items:[{...item,quantity:99}]},409);
+  for (const paymentMethod of ['cod','sandbox']) {
+    const body = {...cart,paymentMethod};
+    const quote = await customer('/cod/quote',body);
+    const order = await customer('/cod/orders',{...body,quoteVersion:quote.quoteVersion,requestKey:randomUUID()},201);
+    assert.equal(order.total,quote.total);
+    if (paymentMethod === 'cod') {
+      const route = '/admin/orders/'+order.code;
+      await staff(route+'/confirm',{});
+      for (const action of ['preparing','shipping','completed']) {
+        await staff(route+'/status',{action,collected:true});
+      }
+      assert.equal((await staff(route)).status,'completed');
+      const review = {rating:5, comment:'Đánh giá thử',orderCode:order.code};
+      await customer('/products/KC-001/reviews',review,201);
+      await customer('/products/KC-001/reviews',review,409);
+    } else {
+      const payment = await customer('/payments/start',{kind:'ready',code:order.code});
+      const ticket = new URL(payment.url,origin).searchParams.get('ticket');
+      await customer('/payments/demo',{id:payment.id,ticket,outcome:'paid'});
+      assert.equal((await staff('/admin/orders/'+order.code)).paymentStatus,'paid');
+    }
+  }
+});
+
+test('Liên kết cũ giữ tham số và không công khai file cấu hình', async () => {
+  for (const page of ['admin','register','account','payment','custom']) {
+    const res = await fetch(origin + '/pages/' + page + '-m4.html?id=123');
+    assert.equal(res.url,origin + '/' + page + '.html?id=123');
+    assert.equal(res.status,200);
+  }
+  for (const url of ['/backend/.env','/.env','/database/migrate.js']) {
+    assert.equal((await fetch(origin+url)).status,404);
+  }
+});
+
+test('SQL cũ phải có xác nhận, lỗi hoàn tác và giữ nguyên sản phẩm', async () => {
+  const oldName = name + '_legacy';
+  await admin.query('CREATE DATABASE ' + oldName);
+  const old = new Pool({database:oldName});
+  try {
+    const dir = path.resolve(__dirname,'../../database/legacy');
+    const scripts = fs.readdirSync(dir).filter(f=>f.endsWith('.sql')).sort();
+    for (const f of scripts) await old.query(fs.readFileSync(path.join(dir,f),'utf8'));
+    const products = async () => (await old.query('SELECT * FROM products ORDER BY id')).rows;
+    const initial = await products();
+    assert.ok(initial.length);
+    await assert.rejects(run(old,'migrate'),/adopt/);
+    assert.equal((await status(old)).size,0);
+    await run(old,'migrate',['--adopt']);
+    await run(old,'required');
+    await assert.rejects(run(old,'demo'),/include-existing/);
+    assert.deepEqual(await products(),initial);
+  } finally {
+    await old.end();
+    await admin.query('DROP DATABASE ' + oldName);
+  }
+});
+
+test('Sản phẩm mới và biến thể xuất hiện trên API rồi được gỡ', async () => {
+  const staff = session();
+  await staff('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  const item = {id:'ZZ-123',name:'Móc thử',categoryId:'moc-khoa',image:'images/product-1.webp',displayOrder:211};
+  const url = origin + '/api/products/' + item.id;
+  await staff('/admin/manage/products',item);
+  await staff('/admin/manage/variants',{id:'ZZ-123-DEFAULT',productId:item.id,name:'Mẫu',price:15000,stock:3});
+  await staff('/admin/manage/products',{...item,name:'Đã đổi tên'});
+  const {data} = await (await fetch(url)).json();
+  assert.equal(data.name,'Đã đổi tên');
+  assert.equal(data.variants[0].stockQuantity,3);
+  await staff('/admin/manage/products/remove',{id:item.id});
+  assert.equal((await fetch(url)).status,404);
+});

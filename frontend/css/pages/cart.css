@@ -1,5 +1,5 @@
 /* Giỏ hàng theo quy chuẩn trang chủ.
-   Màu lấy từ biến --lenly-* trong home-page.css; mọi selector giới hạn trong .cart-page. */
+   Màu lấy từ biến --lenly-* trong home.css; mọi selector giới hạn trong .cart-page. */
 .lenly-storefront.cart-page { width: auto; margin: 0; padding: 0 0 clamp(32px, 5vw, 56px); min-height: 60vh; }
 
 /* Dải tiêu đề: cùng nền màu mận với banner trang chủ. */

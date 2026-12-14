@@ -1,5 +1,3 @@
-BEGIN;
-
 CREATE TABLE IF NOT EXISTS cod_shipping_areas (
     id TEXT PRIMARY KEY,
     province TEXT NOT NULL,
@@ -71,5 +69,3 @@ CREATE TABLE IF NOT EXISTS cod_pending_emails (
     next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     sent_at TIMESTAMPTZ
 );
-
-COMMIT;
