@@ -560,7 +560,9 @@ test('Phân quyền ngay cả khi chưa mua, kiểm tra lại quyền trên phi�
   await grant('stock');
   await employee('/admin/manage/variants');
   await employee('/admin/orders',null,403);
+  assert.equal((await employee('/admin/revision?access=1')).sections.includes('dashboard'),false);
   await grant('manager');
+  assert.ok((await employee('/admin/revision?access=1')).sections.includes('dashboard'));
   await employee('/admin/manage/dashboard');
   await employee('/admin/manage/users',null,403);
   await grant(null);

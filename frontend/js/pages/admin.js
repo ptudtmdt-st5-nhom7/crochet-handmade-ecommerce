@@ -1558,8 +1558,15 @@ async function syncAdmin(){
     checking=true;
     try{
         const version=browseVersion;
-        const next=await request('/admin/revision');
-        if(!idle()||version!==browseVersion||next===revision)return;
+        const {revision:next,sections}=await request('/admin/revision?access=1');
+        if(!idle()||version!==browseVersion)return;
+        if(JSON.stringify(sections)!==JSON.stringify(allowedSections)){
+            allowedSections=sections;
+            await browse(allowed(activeSection)?activeSection:sections[0]);
+            if(version+1===browseVersion)revision=next;
+            return;
+        }
+        if(next===revision)return;
         const reportOpen=panel.querySelector('.live-report')?.open;
         const metric=panel.querySelector('[aria-label="Chỉ tiêu"]')?.value;
         const search=panel.querySelector('.live-list input[type=search]')?.value;

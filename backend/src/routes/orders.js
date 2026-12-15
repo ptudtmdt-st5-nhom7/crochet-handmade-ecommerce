@@ -21,7 +21,8 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
     next();
   });
   router.get('/admin/revision',requireAdmin,(req,res)=>{
-    res.set('Cache-Control','no-store').json({data:revision});
+    const data = req.query.access === '1' ? { revision, sections:req.allowedSections ?? null } : revision;
+    res.set('Cache-Control','no-store').json({data});
   });
   const orders = createOrdersService(pool);
   const fulfillment = createFulfillment(pool);
