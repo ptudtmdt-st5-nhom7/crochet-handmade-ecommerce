@@ -1,3 +1,4 @@
+import { pet } from '../components/pets.js';
 import { purchaseProductImage } from '../services/purchase-catalog.js';
 import { api, field, getFields, node } from '../api/order-api.js';
 
@@ -41,7 +42,14 @@ function reviewItem(review, publicReview = false) {
     const stars = node('span', '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating), {
         class: 'review-stars', 'aria-hidden': 'true',
     });
-    item.append(stars, node('strong', publicReview ? `${review.rating}/5 · Khách đã mua` : `${review.rating}/5`),
+    if (publicReview) {
+        const author = node('div', null, { class: 'review-author' });
+        author.innerHTML = pet(review.avatar);
+        if (review.reviewerName) author.append(node('strong', review.reviewerName));
+        author.append(node('small', 'Khách đã mua'));
+        item.append(author);
+    }
+    item.append(stars, node('strong', review.rating + '/5'),
         node('time', dateFormat.format(new Date(review.createdAt)), { datetime: review.createdAt }));
     if(review.comment)item.append(node('p', review.comment));
     if (review.reply) {

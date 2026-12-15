@@ -1,3 +1,4 @@
+import { pet } from '../components/pets.js';
 import { action, api, createForm, field, find, formatMoney, formatTime, getFields, goToPayment, labelFor, node, notice } from '../api/order-api.js';
 import { switchShopper } from '../utils/shopper.js';
 import { readViewedProductIds, renderRecentlyViewed } from '../components/product-shelf.js';
@@ -324,7 +325,9 @@ async function reload() {
             if (version === loadVersion) renderRecentlyViewed(catalog);
         }).catch(() => {});
     }
-    find('[data-account-greeting]').textContent = 'Xin chào, ' + current.name;
+    const greeting = find('[data-account-greeting]');
+    greeting.innerHTML = pet(current.avatar);
+    greeting.append('Xin chào, ' + current.name);
     const edit = createForm(async form => {
         await api('/account/profile',getFields(form));
         notice('Đã lưu hồ sơ.');

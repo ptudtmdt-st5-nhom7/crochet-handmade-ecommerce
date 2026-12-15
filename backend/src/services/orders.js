@@ -236,7 +236,7 @@ function createOrdersService(pool) {
         let order;
         if (orderCodePattern.test(code) && (email || phone)) {
           const result = await db.query(`
-            SELECT *, CASE WHEN status IN ('pending','awaiting_payment') AND expires_at <= now()
+            SELECT *, (SELECT studio_avatar FROM shop_accounts WHERE id=cod_orders.account_id) AS studio_avatar, CASE WHEN status IN ('pending','awaiting_payment') AND expires_at <= now()
               THEN CASE WHEN status = 'awaiting_payment' THEN 'cancelled' ELSE 'expired' END ELSE status END AS actual_status
             FROM cod_orders
             WHERE code = $1 AND (email = $2 OR phone = $3) AND (NOT $4 OR account_id IS NULL)
@@ -275,9 +275,9 @@ function createOrdersService(pool) {
       const status = cleanText(filters.status);
       const code = cleanText(filters.q).toUpperCase();
       const result = await pool.query(`
-        SELECT code, recipient, payment_method AS "paymentMethod", total, "createdAt", "confirmedAt", status, "needsReminder"
+        SELECT code, studio_avatar, recipient, payment_method AS "paymentMethod", total, "createdAt", "confirmedAt", status, "needsReminder"
         FROM (
-          SELECT id, code, recipient, payment_method,
+          SELECT id, code, (SELECT studio_avatar FROM shop_accounts WHERE id=cod_orders.account_id) AS studio_avatar, recipient, payment_method,
             subtotal + shipping_fee - product_discount - voucher_discount + redelivery_fee AS total,
             created_at AS "createdAt", confirmed_at AS "confirmedAt",
             CASE WHEN status = 'pending' AND expires_at <= now() THEN 'expired' ELSE status END AS status,
@@ -315,7 +315,7 @@ function createOrdersService(pool) {
       return {
         ...publicOrder({ ...order, status: order.actual_status }, await orderItems(pool, order.id)),
         internalNote:order.internal_note,
-        recipient: order.recipient,
+        recipient: order.recipient, studio_avatar: order.studio_avatar,
         email: order.email,
         phone: order.phone,
         address: order.address,

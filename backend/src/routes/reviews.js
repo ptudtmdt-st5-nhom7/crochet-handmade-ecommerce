@@ -1,6 +1,14 @@
 const { eligibleOrder } = require('../repositories/review.repository');
 const { OrderError, cleanText, orderCodePattern } = require("../validators/order");
 
+// Keep contact details and shipping recipient names out of public reviews.
+function reviewerName(value) {
+  const name = cleanText(value).normalize('NFC');
+  if (!/^\p{L}[\p{L}\p{M} '’-]*$/u.test(name)) return null;
+  const parts = name.split(' ');
+  return parts.length === 1 ? name : Array.from(parts[0])[0] + '. ' + parts.at(-1);
+}
+
 function productId(req) {
   const id = req.params.id;
   if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id)) {
@@ -23,11 +31,13 @@ function addReviewRoutes(router, pool, orders, accounts, endpoint) {
     const code = requestedOrder(req.query.order);
     const account = await accounts.current(req);
     const { rows } = await pool.query(`
-      SELECT rating, comment, reply, created_at AS "createdAt",
+      SELECT a.display_name, a.studio_avatar, r.rating, r.comment, r.reply, r.created_at AS "createdAt",
         count(*) OVER ()::integer AS count, avg(rating) OVER ()::double precision AS average
-      FROM product_reviews
-      WHERE product_id = $1 AND visible
-      ORDER BY created_at DESC, order_id DESC
+      FROM product_reviews r
+      JOIN cod_orders o ON o.id=r.order_id
+      LEFT JOIN shop_accounts a ON a.id=o.account_id
+      WHERE r.product_id = $1 AND r.visible
+      ORDER BY r.created_at DESC, r.order_id DESC
       LIMIT 20
     `, [id]);
     const canReview = account?.role === "customer" &&
@@ -35,7 +45,7 @@ function addReviewRoutes(router, pool, orders, accounts, endpoint) {
     res.json({ data: {
       count: rows[0]?.count ?? 0,
       average: rows[0]?.average ?? null,
-      reviews: rows.map(({ rating, comment, createdAt, reply }) => ({ rating, comment, createdAt, reply })),
+      reviews: rows.map(({ rating, comment, createdAt, reply, display_name, studio_avatar }) => ({ avatar: studio_avatar, reviewerName: reviewerName(display_name), rating, comment, createdAt, reply })),
       canReview,
     } });
   }));

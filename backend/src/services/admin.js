@@ -71,8 +71,8 @@ function createAdmin(pool) {
     if(['salesReport','buyerReport'].includes(section)){
       const params=[filters.from,filters.to];
       if(params.some(v=>!/^\d{4}-\d{2}-\d{2}$/.test(v))||params[0]>params[1]) throw invalid('Kỳ báo cáo không hợp lệ.');
-      const sql=section==='buyerReport'?reporting+`SELECT a.display_name,a.email,count(*) purchases,sum(o.paid_amount) spent FROM recognized o
-        JOIN shop_accounts a ON a.id=o.account_id WHERE o.status='completed' AND o.day BETWEEN $1 AND $2 GROUP BY a.id,a.display_name,a.email ORDER BY spent DESC`:
+      const sql=section==='buyerReport'?reporting+`SELECT a.studio_avatar,a.display_name,a.email,count(*) purchases,sum(o.paid_amount) spent FROM recognized o
+        JOIN shop_accounts a ON a.id=o.account_id WHERE o.status='completed' AND o.day BETWEEN $1 AND $2 GROUP BY a.id,a.display_name,a.email,a.studio_avatar ORDER BY spent DESC`:
         reporting+`, lines AS (SELECT i.product_name name,v.product_id,i.quantity,i.unit_price*i.quantity amount,o.subtotal,coalesce(rec.cost_amount,rec.estimate) cost_amount,o.product_discount+o.voucher_discount discount
         FROM cod_orders o JOIN recognized rec ON rec.id=o.code JOIN cod_order_items i ON i.order_id=o.id JOIN product_variants v ON v.id=i.variant_id
         WHERE o.status='completed' AND rec.day BETWEEN $1 AND $2)
@@ -112,9 +112,9 @@ function createAdmin(pool) {
     }
 
     const sql = {
-      reviews:`SELECT r.order_id,r.product_id,r.rating,r.comment,r.created_at,r.visible,r.reply,p.name,p.image,o.code,o.recipient,false AS grouped
+      reviews:`SELECT r.order_id,r.product_id,r.rating,r.comment,r.created_at,r.visible,r.reply,p.name,p.image,o.code,o.recipient,(SELECT studio_avatar FROM shop_accounts WHERE id=o.account_id) AS studio_avatar,false AS grouped
           FROM product_reviews r JOIN products p ON p.id=r.product_id JOIN cod_orders o ON o.id=r.order_id
-          UNION ALL SELECT g.order_id,g.group_key,g.rating,g.comment,g.created_at,g.visible,g.reply,g.name,g.image,o.code,o.recipient,true
+          UNION ALL SELECT g.order_id,g.group_key,g.rating,g.comment,g.created_at,g.visible,g.reply,g.name,g.image,o.code,o.recipient,(SELECT studio_avatar FROM shop_accounts WHERE id=o.account_id) AS studio_avatar,true
           FROM order_review_groups g JOIN cod_orders o ON o.id=g.order_id WHERE g.rating IS NOT NULL
           ORDER BY created_at DESC,order_id DESC`,
       costs:reporting+`SELECT id,day::text,paid_amount,cost_amount,estimate FROM recognized

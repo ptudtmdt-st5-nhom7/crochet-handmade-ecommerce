@@ -141,7 +141,7 @@ function createCustom(pool) {
 
   async function list(account) {
     return (await pool.query(
-      "SELECT r.id,r.kind,r.status,r.details->>'subject' AS subject,r.requested_date::text,r.created_at,o.status AS order_status, "
+      "SELECT r.id,(SELECT studio_avatar FROM shop_accounts WHERE id=r.account_id) AS studio_avatar,r.kind,r.status,r.details->>'subject' AS subject,r.requested_date::text,r.created_at,o.status AS order_status, "
       + "COALESCE((SELECT a.display_name FROM shop_accounts a WHERE a.id=r.account_id),r.details->'contact'->>'recipient') AS recipient,r.account_id<0 AS \"presentationSample\", "
       + "(SELECT q.subtotal FROM custom_quotes q WHERE q.request_id=r.id ORDER BY q.version DESC LIMIT 1) AS price "
       + "FROM custom_requests r LEFT JOIN custom_orders o ON o.request_id=r.id "

@@ -88,9 +88,9 @@ body.lenly-page { background:#fdfaf7; font-family:"Segoe UI",Arial,sans-serif; }
 .lenly-page .account-sidebar nav a::before { content:""; flex:none; width:10px; height:10px; border-radius:50%; border:2px solid currentColor; }
 .lenly-page .account-sidebar nav a[aria-current="location"]::before { background:currentColor; }
 .lenly-page .account-greeting { text-align:center; }
-.lenly-page .account-greeting::before {
-  content:""; display:block; width:88px; height:88px; margin:0 auto 10px; border-radius:50%;
-  background:#fbe6eb url("../../assets/images/banners/lenly-hero-tho-va-hoa.png") 12% 30% / 185% auto no-repeat;
+.lenly-page .account-greeting .petIcon {
+  display:block; width:88px; height:88px; margin:0 auto 10px; border-radius:50%;
+
 }
 .lenly-page #thong-tin:not([hidden]), .lenly-page #doi-mat-khau:not([hidden]) {
   min-height:420px; align-content:start;
@@ -134,7 +134,7 @@ body.lenly-page { background:#fdfaf7; font-family:"Segoe UI",Arial,sans-serif; }
 .lenly-page .account-sidebar nav a::before { display:none; }
 @media (max-width:720px) {
   .lenly-page.lenly-page main > h1:not([hidden]) { padding:20px 20px 138px; background-size:auto 128px,cover; }
-  .lenly-page .account-greeting::before { display:none; }
+  .lenly-page .account-greeting .petIcon { display:none; }
 }
 
 /* ===== Trang đánh giá sản phẩm ===== */

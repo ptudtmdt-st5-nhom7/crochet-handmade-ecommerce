@@ -11,7 +11,7 @@ const cookieOptions = req => ({
 });
 const tokenHash = token => createHash("sha256").update(token).digest("hex");
 const tokenFrom = req => req.headers.cookie?.match(/(?:^|;\s*)lenly_account=([a-f0-9]{64})(?:;|$)/)?.[1];
-const publicAccount = row => ({ id: row.id, email: row.email, name: row.display_name, role: row.role, staffRole: row.staff_role ?? null, phone: row.phone });
+const publicAccount = row => ({ id: row.id, email: row.email, name: row.display_name, avatar: row.studio_avatar, role: row.role, staffRole: row.staff_role ?? null, phone: row.phone });
 const adminEmailSuffix = "@admin.lenly.test";
 
 function requirePassword(value) {

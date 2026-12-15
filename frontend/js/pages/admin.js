@@ -1,3 +1,4 @@
+import { pets, pet } from '../components/pets.js';
 import { icon } from './studio-icons.js';
 import {overview,ledger,month,comparison,picker,compareState,calculate} from './studio.js';
 import { action, api as request, createForm, field, find, formatMoney, formatTime, getFields, labelFor, node, notice } from '../api/order-api.js';
@@ -645,7 +646,7 @@ function requestList(view,rows){
     }
     const status=r=>states[r.step];
     const headers=['Mã yêu cầu','Khách hàng','Mẫu đặt làm','Hạn giao','Báo giá','Trạng thái'];
-    const cells=r=>[node('b',r.code,{title:r.id}),customerCell(r.recipient||'Khách hàng'),r.subject,r.requested_date.split('-').reverse().join('/'),r.price==null?'—':formatMoney(r.price),badge(status(r))];
+    const cells=r=>[node('b',r.code,{title:r.id}),customerCell(r.recipient||'Khách hàng',r.studio_avatar),r.subject,r.requested_date.split('-').reverse().join('/'),r.price==null?'—':formatMoney(r.price),badge(status(r))];
     function change(r,mode){
         const next=mode==='next',cancel=mode==='cancel';
         const form=createForm(async f=>{
@@ -927,7 +928,7 @@ async function studioPage(section,view){
     const rows=await api(sectionPath(section)+(['salesReport','buyerReport'].includes(section)?query(dashboardFilters):''));
     const report={
         salesReport:[['Sản phẩm','Đã bán','Tiền hàng','Lãi gộp'],r=>[photo(r),r.sold,formatMoney(r.revenue),r.profit==null?'—':formatMoney(r.profit)],'Lãi gộp phân bổ giá vốn và giảm giá theo tỷ trọng tiền hàng của từng món, chưa gồm phí vận chuyển.'],
-        buyerReport:[['Khách hàng','Số đơn','Chi tiêu','Trung bình mỗi đơn'],r=>[customerCell(r.display_name),r.purchases,formatMoney(r.spent),formatMoney(Math.round(r.spent/r.purchases))],'Chỉ tính đơn đã hoàn thành của khách có tài khoản.'],
+        buyerReport:[['Khách hàng','Số đơn','Chi tiêu','Trung bình mỗi đơn'],r=>[customerCell(r.display_name,r.studio_avatar),r.purchases,formatMoney(r.spent),formatMoney(Math.round(r.spent/r.purchases))],'Chỉ tính đơn đã hoàn thành của khách có tài khoản.'],
         stockReport:[['Sản phẩm','Tồn khả dụng','Giá trị tồn ước tính','Trạng thái'],r=>[photo(r),r.available,r.cost==null?'Chưa có định mức':formatMoney(r.inventory_value),badge(+r.available===0?'Hết hàng':+r.available<=5?'Sắp hết':'Còn hàng')],'Giá trị ước tính theo định mức nguyên liệu hiện tại, chưa tính công làm.'],
         history:[['Thời gian','Người thực hiện','Thao tác','Đối tượng'],r=>[formatTime(r.occurred_at),({customer:'Khách hàng',admin:'Quản trị viên'})[r.actor]||r.actor,({saved:'Lưu thay đổi',created:'Đặt hàng',placed:'Đặt hàng',recipient_updated:'Sửa người nhận'})[r.event]||labelFor(r.event),r.subject]]
     }[section];
@@ -1005,7 +1006,7 @@ async function manage(section, view) {
             popForm('Phản hồi đánh giá',form);
         };
         listing(view,section,rows,['Sản phẩm','Khách hàng','Điểm','Nhận xét','Trạng thái'],
-            r=>[photo({...r,id:r.product_id}),customerCell(r.recipient),'★'.repeat(r.rating)+'☆'.repeat(5-r.rating),r.comment,badge(status(r))],
+            r=>[photo({...r,id:r.product_id}),customerCell(r.recipient,r.studio_avatar),'★'.repeat(r.rating)+'☆'.repeat(5-r.rating),r.comment,badge(status(r))],
             {status,states:['Hiển thị','Tạm ẩn'],edit,editLabel:'Phản hồi',editIcon:'message-circle',more:(r,add)=>add(r.visible?'Ẩn đánh giá':'Hiển thị lại','ellipsis',async()=>{
                 if(!confirm(r.visible?'Ẩn đánh giá này?':'Hiển thị lại đánh giá này?'))return;
                 await api(sectionPath(section),{id:r.order_id,productId:r.product_id,grouped:r.grouped,reply:r.reply||'',visible:!r.visible});await browse(section);
@@ -1129,7 +1130,7 @@ async function readyDetail(code) {
     detail.append(header,body);body.append(meta);
     const recipient=node('section',null,{class:'st-recipient'});
     const address=node('div');
-    address.append(node('h3','Người nhận'),customerCell(order.recipient.replace(/^\[Mẫu\] /,'')),node('p',order.phone),
+    address.append(node('h3','Người nhận'),customerCell(order.recipient.replace(/^\[Mẫu\] /,''),order.studio_avatar),node('p',order.phone),
         node('p',[order.address,order.ward,order.district,order.province].filter(Boolean).join(', ')));
     recipient.append(address);
     const sample=presentation&&order.recipient.startsWith('[Mẫu] ');
@@ -1372,7 +1373,7 @@ function ordersView(orders,detail,id){
     };
     const state=row=>orderStatusLabel(row.status);
     const grid=listing(view,'orders',orders,['Mã đơn','Khách hàng','Thời gian đặt','Đặt cách đây','Tổng tiền','Thanh toán','Trạng thái'],
-        row=>[node('b',row.code),customerCell(row.recipient),when(row),age(row),formatMoney(row.total),row.paymentMethod==='cod'?'COD':'VNPay',badge(state(row))],
+        row=>[node('b',row.code),customerCell(row.recipient,row.studio_avatar),when(row),age(row),formatMoney(row.total),row.paymentMethod==='cod'?'COD':'VNPay',badge(state(row))],
         {open,status:state,filter:orderSelection?.filter,states:readyStatuses.filter(s=>orders.some(o=>o.status===s)||['pending','preparing','shipping','completed','cancelled'].includes(s)).map(orderStatusLabel),
         more:(row,add)=>{
             add('Chỉnh sửa','pencil',()=>open(row,true));
@@ -1432,28 +1433,6 @@ function ordersView(orders,detail,id){
     if(detail)view.append(detail);
     return [view];
 }
-const pets=['Gấu nâu','Thỏ hồng','Gấu trúc','Mèo cam','Ếch xanh','Koala','Cún con','Heo hồng']
-function pet(n){
- let [bg,c,accent]=[['f9e5d5','c58a60','91543e'],['f6dbe4','fff9ed','ef9aae'],['d8ede7','fffdf6','443941'],['fae7cb','f3ae61','bd663c'],['e2f0cc','99ca77','659151'],['dce7fa','adbaca','fff3e6'],['f6e3bd','fff3d8','b67344'],['ede2f8','ffb3bc','ea8196']][n].map(x=>'#'+x)
- let oval=(x,y,a,b,f,angle=0)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+f+'" transform="rotate('+angle+' '+x+' '+y+')"/>',ink='#432d32',art=oval(32,32,32,32,bg)
- for(let d of [-1,1]){
- let x=32+16*d
- art+=n===1?oval(32+10*d,18,7,16,c,d*12)+oval(32+10*d,17,3,10,accent,d*12):n===3?'<path fill="'+c+'" d="M'+(32+d*21)+' 34l0 -22 -'+(d===1?'14':'0')+' 10Z"/>'.replace(' -0 10',' 14 10'):n===6?oval(x,34,10,17,accent,-d*20):oval(x,22,n===5?12:9,n===5?12:9,n===2?accent:c)+(n===2||n===4?'':oval(x,22,n===5?8:5,n===5?8:5,accent))
- }
- art+=oval(32,37,n===6?19:22,19,c)
- if(n===3)art+='<path stroke="'+accent+'" stroke-width="3" stroke-linecap="round" d="M26 21l1 4M32 20v6M38 21l-1 4"/>'
- for(let d of [-1,1]){
- let x=32+10*d,y=n===4?25:35
- if(n===2)art+=oval(x,y,6,7,accent,-d*30)
- if(n===4)art+=oval(x,y,8,8,c)+oval(x,y,6,6,'white')
- art+=oval(x,y,2.7,3.4,n===2?'#201823':ink)+oval(x-.7,y-1,1,1,'white')+oval(32+14*d,41,4,2.4,'#f58e92')
- }
- if(n===7)art+=oval(32,42,10,7,accent)+oval(28,42,1.5,2.3,ink)+oval(36,42,1.5,2.3,ink)
- else if(n===4)art+='<path d="M24 38q8 9 16 0" stroke="'+ink+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
- else art+=oval(32,43,9,7,'#fff4e2')+oval(32,39,n===5?4:3,n===5?5:2,n===1?accent:ink)+'<path d="M32 41v2q-2 4-5 1m5-1q2 4 5 1" stroke="'+ink+'" stroke-width="1.6" stroke-linecap="round" fill="none"/>'
- return '<svg class="petIcon" viewBox="0 0 64 64" aria-label="'+pets[n]+'">'+art+'<circle cx="32" cy="32" r="29.7" fill="none" stroke="white" stroke-dasharray="2 3" stroke-width="1.4"/></svg>'
-}
-
 function customerCell(name,avatar){
     const el=node('span',null,{class:'customerName'});
     const index=[...String(name).replace(/^\[Mẫu\] /,'')].reduce((n,c)=>n+c.codePointAt(0),0)%pets.length;
