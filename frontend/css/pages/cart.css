@@ -89,6 +89,7 @@
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px;
   padding: 14px 12px 12px; border: 1px solid #eee5e1; border-radius: 14px; background: #fff; box-shadow: 0 3px 14px #5426380b; text-align: center;
 }
+.cart-page .gift-add-on-list img { width: min(96px, 100%); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
 .cart-page .gift-add-on-list .button { min-height: 44px; padding: 5px 14px; border-color: transparent; border-radius: 999px; background: #f6edf1; color: var(--lenly-plum); font-size: 13px; }
 .cart-page .gift-add-on-list .button:hover { background: var(--lenly-plum); color: #fff8f4; }
 
@@ -143,6 +144,8 @@
   .cart-page .cart-gift-items { grid-template-columns: minmax(0, 1fr); }
   .cart-page .gift-add-on-list { grid-template-columns: minmax(0, 1fr); }
   .cart-page .gift-add-on-list li { flex-direction: row; text-align: left; }
+  .cart-page .gift-add-on-list img { width: 56px; flex: none; }
+  .cart-page .gift-add-on-list .button { flex: none; padding-inline: 10px; }
 }
 
 /* style.css đặt #search-note rộng 100%, đè lên .sr-only và làm trang cuộn ngang.

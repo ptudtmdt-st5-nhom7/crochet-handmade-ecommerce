@@ -1,3 +1,4 @@
+import { purchaseProductImage } from './purchase-catalog.js';
 import { giftPackagingGroups } from './gift-packaging.js';
 import { node } from '../api/order-api.js';
 import { formatPrice } from '../utils/product-utils.js';
@@ -21,6 +22,8 @@ export function renderGiftAddOns(section, lines, catalog, addToCart) {
                 type: 'button', class: 'button button-secondary', 'aria-label': 'Thêm ' + product.name + ' vào giỏ',
             });
             button.addEventListener('click', () => addToCart(product.id, variant.id));
+            const src = purchaseProductImage(product);
+            if (src) item.append(node('img', null, { src, alt: '', loading: 'lazy', width: 96, height: 96 }));
             item.append(node('span', label), button);
             list.append(item);
         }
