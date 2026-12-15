@@ -1,5 +1,6 @@
-<h1 align="center">Lenly Crochet</h1>
-<p align="center"><strong>Môn Phát triển ứng dụng thương mại điện tử · Nhóm 7</strong></p>
+# Lenly Crochet
+
+*Môn Phát triển ứng dụng thương mại điện tử · Nhóm 7*
 
 **Cửa hàng đồ len online, phối quà và nhận đặt làm**
 
@@ -27,15 +28,6 @@ Nhập ngân sách và số món để xem các bộ quà gợi ý. Khách có t
 | **Tài khoản và quyền truy cập** | Quản lý hồ sơ, địa chỉ và khôi phục mật khẩu. | Quản lý tài khoản khách và gán vai trò cho nhân viên. |
 
 **Dashboard của Lenly Studio** tổng hợp doanh thu từ đơn hoàn thành, giá vốn và chi phí vận hành.
-
-### Luồng đặt hàng thành công
-
-**Chọn hàng → Đặt hàng → Xử lý và giao → Nhận hàng và đánh giá**
-
-1. **Chọn hàng · Khách hàng** — Chọn thành phẩm, bộ nguyên liệu hoặc bộ quà rồi thêm vào giỏ.
-2. **Đặt hàng · Khách hàng và hệ thống** — Khách chọn địa chỉ và phương thức thanh toán. Hệ thống kiểm tra giá, phí và tồn kho trước khi lưu đơn.
-3. **Xử lý và giao · Cửa hàng** — Xác nhận, chuẩn bị hàng và cập nhật trạng thái trong Lenly Studio.
-4. **Nhận hàng và đánh giá · Khách hàng** — Theo dõi trong lịch sử đơn và gửi đánh giá khi đủ điều kiện.
 
 ## Chạy dự án trên máy
 
