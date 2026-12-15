@@ -1,25 +1,29 @@
-# NHẬT KÝ SỬ DỤNG AI TRONG DỰ ÁN NHÓM
-> **Môn học:** Phát triển ứng dụng thương mại điện tử  
-> **Nhóm:** 7  
-> **Nhiệm vụ:** T10 – Quy trình sử dụng AI trong dự án nhóm  
-> **Đề tài:** Website kinh doanh sản phẩm móc len handmade, hỗ trợ đặt làm theo mẫu và tạo giỏ quà theo ngân sách  
-> **Quy mô nhóm:** 7 người
+# Nhật ký sử dụng AI · Lenly Crochet
 
----
+**Học phần:** Phát triển ứng dụng thương mại điện tử · **Nhóm:** 07 · **Hồ sơ:** T10
 
-## 1. Quy trình sử dụng AI của nhóm
+README tóm tắt những nội dung cần cho buổi bảo vệ. Trang này lưu prompt, đánh giá, quyết định của nhóm và các ghi nhận theo đợt để kiểm tra lại khi cần.
 
-1. **Phân tích yêu cầu tại T03:** Thành viên phụ trách sử dụng Gemini để phân tích đề tài, xác định mục tiêu, phạm vi, tác nhân, chức năng, quy trình nghiệp vụ và yêu cầu phi chức năng.
-2. **Phản biện tại T04:** Sử dụng ChatGPT để đánh giá kết quả T03, tìm yêu cầu còn thiếu, chưa rõ, trùng lặp, chưa phù hợp phạm vi hoặc có rủi ro khi triển khai.
-3. **Đối chiếu kết quả:** So sánh đề xuất T03 với phản biện T04 và thông tin đầu vào từ T01–T02.
-4. **Quyết định của nhóm:** Với từng nội dung quan trọng, nhóm chọn giữ nguyên, chỉnh sửa, hoãn hoặc loại bỏ; ghi rõ lý do và vấn đề cần xác minh.
-5. **Cập nhật yêu cầu:** Chỉnh sửa tài liệu yêu cầu dự án theo quyết định đã thống nhất. Nội dung chưa được xác nhận không tự động trở thành yêu cầu chính thức.
-6. **Ghi nhật ký:** Người trực tiếp sử dụng AI cung cấp công cụ, ngày sử dụng, prompt, kết quả, phản biện, quyết định và người kiểm tra cho Châu.
-7. **Rà soát và bàn giao:** Châu tổng hợp, kiểm tra trường thông tin còn thiếu và cập nhật `AI_USAGE_LOG.md`. Đức kiểm tra chéo hồ sơ, nội dung đối chiếu và minh chứng trước khi bàn giao tại T11.
+| Giai đoạn | Công cụ và mục đích | Cách nhóm xem xét |
+|---|---|---|
+| T03–T04 | Gemini phân tích yêu cầu, ChatGPT phản biện. | Tuấn thực hiện, Bảo kiểm tra chéo. Nhóm chốt phạm vi và điều kiện nghiệm thu. |
+| Buổi 2–3 | ChatGPT hỗ trợ dữ liệu và ảnh minh họa. Codex hỗ trợ giao diện và tích hợp JavaScript. | Đối chiếu ảnh, tên tệp, liên kết, khả năng hiển thị và hành vi giỏ. |
+| M3–M4 | Codex hỗ trợ backend, PostgreSQL, checkout và ghép các chức năng. | Kiểm tra lần lượt giao diện, phản hồi API và dữ liệu lưu trong môi trường thử. |
+| M5 và bàn giao | Codex hỗ trợ ghép giao diện, rà mã, kiểm thử và tài liệu. | Đối chiếu kết quả theo bản chạy local hoặc Render. Giữ nguyên trạng thái chờ ghi nhận ở các mục chưa có người xác nhận. |
 
-**Nguyên tắc chung:** AI chỉ hỗ trợ phân tích và phản biện. Nhóm chịu trách nhiệm đánh giá, xác minh và đưa ra quyết định cuối cùng. Không ghi thông tin nhạy cảm, mật khẩu hoặc token vào nhật ký.
+## Quy trình và trách nhiệm
 
----
+1. Thành viên sử dụng AI ghi công cụ, mục đích, đầu vào và kết quả.
+2. Người phụ trách đối chiếu với yêu cầu, mã nguồn hoặc kết quả thử, rồi ghi quyết định giữ, sửa hoặc bỏ.
+3. Châu tổng hợp hồ sơ. Đức kiểm tra chéo phần tổng hợp. Giữ dữ liệu đăng nhập, khóa dịch vụ và thông tin cá nhân ngoài nhật ký.
+
+## Hồ sơ chi tiết theo giai đoạn
+
+Mở đúng đợt cần đọc. Các mục bên trong là ghi nhận lịch sử, bao gồm quyết định và trạng thái kiểm tra tại từng thời điểm.
+
+
+<details>
+<summary>01. Phân tích yêu cầu, phản biện và các ghi nhận đầu tiên</summary>
 
 ## 2. Nhật ký sử dụng AI
 
@@ -367,6 +371,10 @@ Các chức năng bổ trợ như danh sách yêu thích được đưa vào nh�
 
 ---
 
+</details>
+
+<details>
+<summary>02. Buổi 2 và Buổi 3 · giao diện, giỏ hàng và tích hợp</summary>
 
 ## 5. Nhật ký bổ sung
 
@@ -961,6 +969,11 @@ Các nội dung cần kiểm thử sau khi tích hợp:
 - Kiểm tra bằng công cụ: rà nội dung công nghệ trong tài liệu hiện hành, đối chiếu các ô đã sửa với bản trước; giữ người phụ trách, trạng thái và các deadline đã chốt. Chỉ thay tài liệu/kế hoạch, không sửa mã frontend, không thêm backend hoặc database đang chạy.
 - Giới hạn: việc chọn công nghệ và cập nhật phân công không xác nhận thành viên đã cài/chạy PostgreSQL hoặc hoàn thành task. Các log và hồ sơ giai đoạn trước được giữ để đối chiếu.
 
+</details>
+
+<details>
+<summary>03. Backend, PostgreSQL và các mốc M3–M4</summary>
+
 ## DA01 — Khởi tạo môi trường backend
 
 - Ngày thực hiện: 15/11/2026.
@@ -1060,6 +1073,11 @@ Các nội dung cần kiểm thử sau khi tích hợp:
   điều khiển. Khách xem được hồ sơ, quay lại bước thanh toán khi có yêu cầu,
   và bị từ chối truy cập dữ liệu quản trị. Bộ kiểm thử Node đạt 43/43.
 - Xác nhận của nhóm và quyết định ghép: chờ rà soát.
+
+</details>
+
+<details>
+<summary>04. Ngày 10–11/12 · danh mục, đặt hàng và quản trị</summary>
 
 ## 10/12/2026 — Thử hai cách mua cho mẫu Thú len thỏ
 
@@ -1478,6 +1496,11 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 - ChatGPT hỗ trợ bổ sung bộ lọc thời gian cho dashboard, phân biệt tổng giá trị đơn hàng/tiền thực thu/đơn hủy, trình bày trạng thái voucher và tài khoản, cùng CSS responsive.
 - Đã kiểm tra cú pháp JavaScript bằng `node --check`. Chưa chạy kiểm thử tích hợp PostgreSQL hoặc xác nhận giao diện trên trình duyệt của người thực hiện; Châu cần tự chạy và đối chiếu dữ liệu trước khi nghiệm thu.
 
+</details>
+
+<details>
+<summary>05. Ngày 13–15/12 · ghép M5, kiểm thử và bàn giao</summary>
+
 ## 13/12/2026 — Ghép bản giao diện M5 để chạy thử
 
 - Đức yêu cầu Codex ghép bốn bản bàn giao của Quyến, Châu, Bảo và Tuấn thành một gói chạy local.
@@ -1696,3 +1719,12 @@ Yêu cầu chính của nhóm là tích hợp Lenly Studio trên main local và 
 - Nhóm yêu cầu Codex thay logo bằng ảnh sản phẩm trong danh mục và triển khai bản sửa.
 - API trả thêm mã sản phẩm đại diện để giao diện tìm đúng ảnh vật tư và bao bì. Giữ nguyên ảnh tùy chỉnh và mã danh mục khi chỉnh sửa.
 - Chờ nhóm kiểm tra trên Render.
+
+</details>
+
+## Ghi nhận cập nhật tài liệu bàn giao
+
+- **Công cụ:** OpenAI Codex.
+- **Yêu cầu:** Đưa nội dung cần cho đồ án vào README, trình bày rõ phân công và giảm điều hướng.
+- **Kết quả:** Đối chiếu vai trò với Project Plan, cập nhật README và nhóm nhật ký theo giai đoạn. Các chi tiết cũ vẫn tra cứu được trong từng mục.
+- **Nghiệm thu:** Chờ nhóm xác nhận nội dung bàn giao.
