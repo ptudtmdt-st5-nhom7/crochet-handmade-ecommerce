@@ -121,11 +121,19 @@ function createAdmin(pool) {
         WHERE status='completed' ORDER BY cost_amount IS NOT NULL,day DESC,id`,
       expenses:`SELECT id,title,category,amount,spent_on::text,paid FROM studio_expenses
         WHERE NOT voided ORDER BY spent_on DESC,id DESC`,
-      cash:reporting+`SELECT * FROM (
-        SELECT s.id,s.day::text,s.method,s.paid_amount AS amount,'receipt' AS kind,
-          EXISTS(SELECT 1 FROM shop_payments p LEFT JOIN cod_orders o ON o.id=p.cod_order_id
-            WHERE coalesce(o.code,p.custom_request_id::text)=s.id AND p.provider='demo' AND p.status='paid') AS simulated
-          FROM recognized s WHERE s.paid_amount>0
+      cash:reporting+`, receipts AS (
+        SELECT coalesce(o.code,p.custom_request_id::text) id,p.amount,p.kind,p.provider,
+          (coalesce(e.occurred_at,c.occurred_at,p.created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS day
+        FROM shop_payments p LEFT JOIN cod_orders o ON o.id=p.cod_order_id
+        LEFT JOIN cod_order_events e ON e.order_id=p.cod_order_id AND e.actor='payment' AND e.details->>'id'=p.id::text
+        LEFT JOIN custom_events c ON c.request_id=p.custom_request_id AND c.actor='payment' AND c.details->>'id'=p.id::text
+        WHERE p.status='paid'
+      ) SELECT * FROM (
+        SELECT id,day::text,provider method,amount,CASE WHEN kind='ready' THEN 'receipt' ELSE kind END AS kind,provider='demo' AS simulated FROM receipts
+        UNION ALL
+        SELECT s.id,s.day::text,s.method,(s.paid_amount-coalesce(t.online,0))::int,'receipt',false
+        FROM recognized s LEFT JOIN (SELECT id,sum(amount) online FROM receipts GROUP BY id) t USING(id)
+        WHERE s.paid_amount>coalesce(t.online,0)
         UNION ALL
         SELECT coalesce(o.code,r.custom_request_id::text),(r.handled_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date::text,
                r.method,-r.amount,'refund',EXISTS(SELECT 1 FROM shop_payments p WHERE p.id=r.payment_id AND p.provider='demo') FROM shop_refunds r LEFT JOIN cod_orders o ON o.id=r.cod_order_id WHERE r.status='refunded'

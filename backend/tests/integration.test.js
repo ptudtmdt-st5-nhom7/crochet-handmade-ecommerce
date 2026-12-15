@@ -579,3 +579,40 @@ test('Admin preview adds sample orders only to the selected read',async()=>{
   assert.equal(total(mixed)-total(real),50000000);
   assert.equal(total(await staff(path)),total(real));
 });
+
+test('Đặt làm từ admin, duyệt báo giá, cọc, giao và ghi nhận một lần',async()=>{
+  const a=session(),admin=session();
+  const email='customqa@example.invalid';
+  await a('/account/register',{name:'Khách đặt làm',email,password:randomUUID()},201);
+  await admin('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  const date=new Date(Date.now()+10*86400000).toISOString().slice(0,10);
+  const body={email,areaId:'province-79',recipient:'Khách thử',phone:'0900000000',address:'Địa chỉ mẫu',
+    requestedDate:date,variantId:'KC-002-DEFAULT',quantity:2,subject:'Hoa cúc',color:'Trắng',size:'5 cm'};
+  const {id}=await admin('/admin/custom/new',body,201);
+  const path='/admin/custom/'+id, own='/custom/requests/'+id;
+  assert.equal((await a(own)).request.id,id);
+  const quote=await admin(path+'/review',{action:'quote',unitPrice:45000,promisedDate:date});
+  assert.equal(quote.subtotal,90000);
+  assert.equal(quote.deposit,45000);
+  await a(own+'/decision',{action:'accept',version:quote.version+1},409);
+  await a(own+'/decision',{action:'accept',version:quote.version});
+  await admin(path+'/progress',{action:'crafting'},409);
+  const payment=await a('/payments/start',{kind:'deposit',requestId:id});
+  const ticket=new URL(payment.url,origin).searchParams.get('ticket');
+  await a('/payments/demo',{id:payment.id,ticket,outcome:'paid'});
+  for(const action of ['crafting','packed','shipping'])await admin(path+'/progress',{action});
+  await admin(path+'/progress',{action:'completed'},409);
+  await admin(path+'/progress',{action:'completed',collected:true});
+  await admin(path+'/progress',{action:'completed',collected:true},409);
+  const receipts=(await admin('/admin/manage/cash')).filter(r=>r.id===id);
+  assert.equal(receipts.length,2);
+  assert.equal(receipts.find(r=>r.kind==='deposit').amount,quote.deposit);
+  assert.equal(receipts.find(r=>r.kind==='receipt').amount,quote.subtotal+quote.shipping_fee-quote.deposit);
+  assert.equal(receipts.find(r=>r.kind==='receipt').simulated,false);
+  assert.equal(receipts.find(r=>r.kind==='deposit').simulated,true);
+  const {order}=await a(own);
+  assert.equal(order.status,'completed');
+  assert.equal(order.paid_amount,quote.subtotal+quote.shipping_fee);
+  const {rows:[row]}=await pool.query("SELECT estimated_cost FROM custom_orders WHERE request_id=$1",[id]);
+  assert.ok(row.estimated_cost>0);
+});
