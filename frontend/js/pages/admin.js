@@ -156,7 +156,7 @@ function otherTable(view,key,rows,catalog){
     const day=d=>d?new Date(d).toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'—';
     const defs={
         gifts:['Thêm bộ quà',['Tên bộ quà','Thành phần','Giá theo món','Trạng thái'],r=>[photo(r),r.items.filter(x=>x.quantity).map(x=>(catalog.find(v=>v.id===x.variantId)?.product_name||x.variantId)+' × '+x.quantity).join(', ')||'Tùy chọn',r.items.some(x=>x.quantity)?formatMoney(r.items.reduce((n,x)=>n+(catalog.find(v=>v.id===x.variantId)?.price||0)*x.quantity,0)):'Theo lựa chọn',badge(status(r))]],
-        categories:['Thêm danh mục',['Danh mục','Đường dẫn','Số sản phẩm'],r=>[photo(r),r.id,r.product_count]],
+        categories:['Thêm danh mục',['Danh mục','Đường dẫn','Số sản phẩm'],r=>[photo({...r,id:r.image_product_id}),r.id,r.product_count]],
         vouchers:['Tạo mã giảm giá',['Mã voucher','Giảm giá','Đơn tối thiểu','Đã dùng','Ngày hết hạn','Trạng thái'],r=>[node('b',(r.presentationSample?'[Mẫu] ':'')+r.code),r.kind==='percent'?r.amount+'%':formatMoney(r.amount),formatMoney(r.minimum),r.used+' / '+r.max_uses,day(r.ends_at),badge(status(r))]],
         promotions:['Thêm khuyến mãi',['Mã sản phẩm','Mức giảm','Bắt đầu','Kết thúc','Trạng thái'],r=>[r.product_id,r.percent+'%',day(r.starts_at),day(r.ends_at),badge(status(r))]]
     };

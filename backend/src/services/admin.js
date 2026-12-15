@@ -142,6 +142,7 @@ function createAdmin(pool) {
         UNION ALL SELECT id::text||' / '||title,day::text,method,amount,'manual',false FROM studio_cash WHERE NOT voided
         ) ledger ORDER BY day DESC,id`,
       categories:`SELECT c.*, count(p.id)::int AS product_count,
+        (array_agg(p.id ORDER BY p.display_order,p.id))[1] AS image_product_id,
         (array_agg(p.image ORDER BY p.display_order,p.id))[1] AS image
         FROM categories c LEFT JOIN products p ON p.category_id=c.id AND p.deleted_at IS NULL GROUP BY c.id ORDER BY c.id`,
       gifts:"SELECT g.*,(SELECT p.image FROM gift_set_variants gv JOIN product_variants pv ON pv.id=gv.variant_id JOIN products p ON p.id=pv.product_id WHERE gv.gift_set_id=g.id ORDER BY gv.default_quantity DESC,gv.variant_id LIMIT 1) AS image,coalesce(jsonb_agg(jsonb_build_object('variantId',v.variant_id,'quantity',v.default_quantity)) "

@@ -1690,3 +1690,9 @@ Yêu cầu chính của nhóm là tích hợp Lenly Studio trên main local và 
 - Công cụ: Codex. Yêu cầu: đối chiếu đề xuất nhóm và viết README ngắn gọn, tập trung vào sản phẩm.
 - Kết quả: cập nhật chức năng, cách khởi chạy, liên kết kiến trúc, nguồn dữ liệu mẫu và kết quả kiểm thử local.
 - Nhóm kiểm tra và ghi nhận quyết định nghiệm thu sau khi rà soát.
+
+## 15/12/2026 – Ảnh đại diện danh mục quản trị
+
+- Nhóm yêu cầu Codex thay logo bằng ảnh sản phẩm trong danh mục và triển khai bản sửa.
+- API trả thêm mã sản phẩm đại diện để giao diện tìm đúng ảnh vật tư và bao bì. Giữ nguyên ảnh tùy chỉnh và mã danh mục khi chỉnh sửa.
+- Chờ nhóm kiểm tra trên Render.
