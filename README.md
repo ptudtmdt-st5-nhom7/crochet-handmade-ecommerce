@@ -8,38 +8,28 @@ Lenly Crochet giúp khách mua đồ len, vật tư hoặc bộ nguyên liệu, 
 
 [Mở cửa hàng trên Render](https://lenly-crochet-nhom7.onrender.com/) · [Mở Lenly Studio](https://lenly-crochet-nhom7.onrender.com/admin.html)
 
-## Những gì bản bàn giao làm được
+## Chức năng
 
-| Người dùng | Nghiệp vụ | Cách kiểm tra |
+- **Cửa hàng:** Tìm và lọc sản phẩm, chọn biến thể, quản lý giỏ, đặt COD hoặc thanh toán qua VNPay Sandbox, theo dõi đơn và đánh giá sau khi nhận.
+- **Chọn quà:** Nhập ngân sách, tùy chỉnh bộ gợi ý và chọn hộp, nơ, thiệp.
+- **Đặt làm:** Khách liên hệ qua Zalo. Gửi yêu cầu trực tuyến phụ thuộc cấu hình.
+- **Lenly Studio:** Quản lý đơn, sản phẩm, tồn kho, voucher, hoàn tiền, phân quyền và doanh thu.
+
+Máy chủ kiểm tra lại giá và tồn trước khi tạo đơn. Đơn còn hiệu lực giữ hàng, tồn vật lý giảm khi xuất giao, doanh thu được ghi nhận khi đơn hoàn thành.
+
+## Phân công và đóng góp
+
+Bảng dựa trên phân công của nhóm và minh chứng trong FINAL REPORT. Mỗi commit minh họa một phần việc.
+
+| Thành viên | Phần phụ trách | Minh chứng |
 |---|---|---|
-| Khách chưa đăng nhập | Xem, tìm và lọc sản phẩm. Chọn biến thể, xem tồn và chuẩn bị giỏ. | Thêm một biến thể, mở giỏ và thử vào checkout. Hệ thống yêu cầu đăng nhập trước khi đặt đơn. |
-| Khách đã đăng nhập | Đặt đơn COD hoặc thanh toán thử. Lưu địa chỉ, theo dõi đơn, hủy khi đủ điều kiện và đánh giá sau khi nhận. | Tạo đơn COD rồi kiểm tra mã đơn và trạng thái trong lịch sử mua hàng. |
-| Người chọn quà | Nhập ngân sách và số món, nhận gợi ý, đổi món, chọn hộp, nơ, thiệp và thêm bộ vào giỏ. | Thay số bộ hoặc cách gói rồi đối chiếu tổng tiền và tồn kho. |
-| Người muốn đặt làm | Xem hướng dẫn và liên hệ qua Zalo. Luồng gửi yêu cầu trực tuyến phụ thuộc cấu hình cửa hàng. | Kiểm tra trang Đặt làm và nút liên hệ. Việc mở Zalo chỉ bắt đầu trao đổi. |
-| Nhân viên và quản trị viên | Xử lý đơn, hàng hóa, biến thể, tồn kho, voucher, hoàn tiền, tài khoản và báo cáo theo quyền. | Dùng đúng vai trò, mở cùng mã đơn và đối chiếu trạng thái với phía khách. |
-
-**Quy tắc nghiệp vụ cần giải thích khi bảo vệ**
-
-- **Đặt đơn:** Máy chủ tính lại giá, khuyến mãi, phí giao và tồn. Gửi lại cùng khóa và cùng nội dung trả lại đơn đã tạo.
-- **Tồn kho:** Đơn còn hiệu lực giữ hàng. Khi xuất giao, tồn vật lý giảm và phần đang giữ của đơn được giải phóng.
-- **Thanh toán:** Trạng thái đơn và trạng thái thanh toán được theo dõi riêng. Local mặc định dùng mô phỏng. VNPay Sandbox cần cấu hình cửa hàng và chỉ dùng giao dịch thử.
-- **Báo cáo:** Doanh thu được ghi nhận khi đơn hoàn thành. Giá vốn tạm tính có thể lấy theo định mức khi đủ dữ liệu. Kết quả trình bày với dữ liệu mẫu phục vụ minh họa.
-
-## Thành viên và phân công
-
-Bảng ghi trách nhiệm chính và đầu ra theo kế hoạch nhóm. Mỗi thành viên tự chạy, kiểm tra và giải thích phần mình. Vai trò dưới đây là vai trò trong đồ án.
-
-| Thành viên | Vai trò chính | Công việc phụ trách | Đầu ra và phần trình bày |
-|---|---|---|---|
-| **Nguyễn Quang Đức** | Trưởng nhóm, nghiệp vụ và bộ quà | Chốt phạm vi, phân công, điều phối tiến độ và tích hợp. Phụ trách gợi ý theo ngân sách, tùy chỉnh và kết nối bộ quà với giỏ. | Kế hoạch, chức năng chọn quà, báo cáo tổng hợp và hồ sơ nộp. Trình bày tiêu chí gợi ý và cách kiểm ngân sách. |
-| **Đặng Đình Quyến** | UI/UX và giao diện khách hàng | Phụ trách nhận diện, thành phần dùng chung, trang chủ, danh mục, tìm kiếm, bộ lọc và chi tiết sản phẩm. Phối hợp kết nối dữ liệu và xử lý trạng thái giao diện. | Giao diện thống nhất và kiểm tra responsive. Trình bày cách tổ chức trang và bộ lọc. |
-| **Trần Quốc Bảo** | Giỏ hàng, checkout và đơn mua sẵn | Phụ trách thêm, sửa, xóa giỏ, địa chỉ giao nhận, phí vận chuyển, áp voucher, tạo đơn và lịch sử mua. Phối hợp xử lý đơn phía quản trị. | Luồng giỏ, báo giá và đơn COD. Trình bày cách tính tiền, kiểm tồn và xử lý trạng thái đơn. |
-| **Nguyễn Anh Tuấn** | Đặt làm và báo giá | Phụ trách đề xuất yêu cầu, quy trình đặt theo mẫu, báo giá và theo dõi tiến độ. Phối hợp Khanh về tiền cọc. | Luồng đặt làm, kịch bản demo và tổng duyệt. Giải thích phạm vi của kênh Zalo và luồng trực tuyến có bật cấu hình. |
-| **Đỗ Trọng Khanh** | Tài khoản, phân quyền và thanh toán | Phụ trách đăng ký, đăng nhập, hồ sơ, sổ địa chỉ, kiểm tra quyền phía máy chủ và tích hợp thanh toán thử. | Luồng xác thực, quyền và thanh toán. Trình bày các tình huống thành công, hủy, lỗi và thông báo lặp. |
-| **Nguyễn Thanh Nam** | Dữ liệu, sản phẩm và tích hợp | Phụ trách schema, dữ liệu mẫu, danh mục, biến thể, giá, tồn và API sản phẩm. Hỗ trợ Git, ghép giao diện và triển khai. | Schema, seed, API và hướng dẫn chạy. Trình bày cách dữ liệu đi từ PostgreSQL tới trang sản phẩm. |
-| **Nguyễn Đình Châu** | Quản trị, ưu đãi, thống kê và QA | Phụ trách khung Lenly Studio, voucher, khuyến mãi và Dashboard. Điều phối kiểm thử, theo dõi lỗi và tổng hợp nhật ký AI. | Giao diện quản trị, ca kiểm thử và hồ sơ AI. Trình bày cách kiểm tra số liệu đơn hàng và doanh thu. |
-
-**Kiểm tra chéo:** Đức ↔ Tuấn, Quyến ↔ Nam, Bảo ↔ Khanh. Đức kiểm tra phần tổng hợp của Châu và trực tiếp nộp bài.
+| Nguyễn Quang Đức | Trưởng nhóm, điều phối nghiệp vụ, bộ quà và tổng hợp báo cáo. | `0b6978b` · Quản lý bộ quà mẫu |
+| Đặng Đình Quyến | UI/UX khách hàng, trang chủ, danh mục, bộ lọc và chi tiết sản phẩm. | `d7a46c3` · CSS và bàn giao giao diện |
+| Trần Quốc Bảo | Giỏ hàng, checkout, phí vận chuyển, áp voucher và đơn mua sẵn. | `9455eb7` · Giao diện và thao tác giỏ hàng |
+| Nguyễn Anh Tuấn | Luồng đặt theo mẫu, báo giá và trang liên hệ. | `286bd7f` · Trang đặt làm và giới thiệu |
+| Đỗ Trọng Khanh | Tài khoản, phân quyền và thanh toán thử. | `cf6f681` · Kết nối PostgreSQL và máy chủ |
+| Nguyễn Thanh Nam | Schema, dữ liệu mẫu, biến thể, API sản phẩm và tích hợp. | `0ca1d54` · Nhận diện Admin và ảnh mua kèm |
+| Nguyễn Đình Châu | Quản trị, voucher, Dashboard, kiểm thử và tổng hợp nhật ký AI. | `5fdc91f` · Kiểm tra danh mục qua API |
 
 ## Kiến trúc và cấu trúc mã nguồn
 
@@ -95,19 +85,12 @@ Mở `http://127.0.0.1:3000/` hoặc `http://127.0.0.1:3000/admin.html`. Để c
 
 **Bảo mật cấu hình:** Giữ `backend/.env`, mật khẩu, khóa VNPay và khóa dịch vụ gửi OTP ngoài Git. Dùng tài khoản và dữ liệu thử khi demo.
 
-## Kịch bản bảo vệ và kiểm thử
+## Kiểm thử
 
-1. **Mua hàng:** Tìm một sản phẩm, chọn biến thể, thêm giỏ, đăng nhập rồi tạo đơn COD. Đối chiếu phí giao, tổng tiền và mã đơn trong lịch sử.
-2. **Chọn quà:** Đặt khoảng ngân sách, chọn một đề xuất, đổi món hoặc hộp quà và đối chiếu giá mới với giỏ.
-3. **Quản trị:** Tìm cùng mã đơn từ bước 1, xem trạng thái và đối chiếu hàng đang giữ, tồn kho và số liệu khi đơn hoàn thành. Thực hiện chuyển trạng thái trên môi trường thử.
-4. **Kiểm tra kỹ thuật:** `npm run check` kiểm tra cấu hình và dữ liệu local. `npm test` chạy các ca tự động bằng tài khoản PostgreSQL local có quyền `CREATEDB`. Bộ kiểm thử tự tạo và dọn database thử. Dùng kết nối local cho bước này.
+Chạy `npm run check` để kiểm tra cấu hình local. Chạy `npm test` bằng tài khoản PostgreSQL local có quyền `CREATEDB`. Bộ kiểm thử tự tạo và dọn database thử.
 
-Kết quả lưu ngày **15/12/2026** ghi nhận **34/34 ca tự động đạt** trên máy local với Node.js 26.13.1. Kết quả đó thuộc đợt kiểm thử đã ghi chép. Các luồng phụ thuộc dịch vụ ngoài như mở Zalo, gửi OTP thật và nhận thông báo VNPay cần kiểm tra riêng theo môi trường.
+Đợt kiểm thử local ngày **15/12/2026** ghi nhận **34/34 ca tự động đạt**. OTP thật, mở Zalo trên thiết bị và thông báo VNPay qua mạng cần kiểm tra theo môi trường.
 
-## Sử dụng AI trong đồ án
+## Sử dụng AI
 
-- **Phân tích yêu cầu:** Tuấn dùng Gemini ở T03 và ChatGPT phản biện ở T04. Bảo kiểm tra chéo. Nhóm chốt phạm vi, quy tắc giỏ quà, đặt làm, thanh toán và tiêu chí kiểm thử.
-- **Thiết kế và triển khai:** ChatGPT hỗ trợ nội dung và tạo ảnh sản phẩm minh họa. Codex hỗ trợ chỉnh giao diện, ghép các mô-đun, rà soát mã và chuẩn bị ca kiểm thử.
-- **Trách nhiệm:** Thành viên phụ trách đối chiếu với yêu cầu, chạy thử và ghi quyết định giữ, sửa hoặc bỏ. Châu tổng hợp nhật ký, Đức kiểm tra chéo. Hồ sơ chưa có xác nhận thì giữ trạng thái chờ nghiệm thu.
-
-Chỉ mở [nhật ký AI chi tiết](AI_USAGE_LOG.md) khi cần đối chiếu prompt, người kiểm tra hoặc minh chứng theo từng đợt. Bộ sơ đồ và tài liệu kỹ thuật chi tiết nằm trong `docs/`.
+Tuấn dùng Gemini để phân tích yêu cầu và ChatGPT để phản biện, Bảo kiểm tra chéo. ChatGPT hỗ trợ nội dung và ảnh minh họa. Codex hỗ trợ triển khai và kiểm thử. Thành viên phụ trách xác minh đầu ra, Châu tổng hợp và Đức kiểm tra chéo. [Xem prompt, kết quả và quyết định của nhóm](AI_USAGE_LOG.md).
