@@ -118,7 +118,7 @@ không kết nối được PostgreSQL.
 - [API danh sách](http://127.0.0.1:3000/api/products) trả `{ "data": [...] }` với 8 sản phẩm sau khi nạp dữ liệu mẫu.
 - [API chi tiết KC-001](http://127.0.0.1:3000/api/products/KC-001) trả một sản phẩm và các biến thể đang bán.
 - [Trang danh sách](http://127.0.0.1:3000/products.html) gọi API cùng địa chỉ. Thử tìm theo tên hoặc mã, lọc danh mục và sắp xếp theo giá.
-- Kết quả của bản kết nối được ghi ở [báo cáo DA05](history/ban-giao-da05.md).
+- Kết quả của bản kết nối được ghi ở [báo cáo DA05](../archive/handover/ban-giao-da05.md).
 
 ### Kiểm tra luồng COD M3
 
@@ -127,7 +127,7 @@ Mở [giỏ hàng](http://127.0.0.1:3000/cart.html) sau khi thêm hàng lẻ, ho
 Kiểm tra đơn mới trong [Tài khoản](http://127.0.0.1:3000/account-m4.html)
 và [Đơn hàng trong Admin](http://127.0.0.1:3000/admin-m4.html).
 Quy tắc và giới hạn hiện tại nằm trong
-[bảng tổng hợp quy tắc Lenly](../architecture/history/bang-tong-hop-quy-tac-lenly.md).
+[bảng tổng hợp quy tắc Lenly](../archive/architecture/bang-tong-hop-quy-tac-lenly.md).
 
 ### Kiểm tra checkout chung M4.2
 
@@ -150,7 +150,7 @@ Sau 006, nạp lần lượt [013_product_reviews.sql](../../database/migrations
 [017_shipping_rates.sql](../../backend/tests/fixtures/legacy/017_shipping_rates.sql) để bật hai mức phí giao
 và [018_admin_product_removal.sql](../../backend/tests/fixtures/legacy/018_admin_product_removal.sql) để hỗ trợ xóa sản phẩm trong Admin.
 Quản lý Lenly lưu hai mức phí cho TP. Hồ Chí Minh và các tỉnh/thành khác.
-Mở [bàn giao M4](history/ban-giao-m4-chuc-nang.md) để thử ba luồng trên trình duyệt.
+Mở [bàn giao M4](../archive/handover/ban-giao-m4-chuc-nang.md) để thử ba luồng trên trình duyệt.
 
 Với database M5 đã nạp đủ 19 file SQL, mở `/product-detail.html?id=TL-001` để thử
 mua vật tư Thú len thỏ. [016_demo_product_promotions.sql](../../backend/tests/fixtures/legacy/016_demo_product_promotions.sql)
@@ -192,7 +192,7 @@ nơ và thiệp. Tồn cần giữ là tổng số mua lẻ và số món có tr
 - Khởi động bằng npm start: đã chạy được.
 - GET /health: trả về status ok và service crochet-backend.
 - GET /health/db: trả về status ok và database crochet_dev.
-- Minh chứng được lưu tại ../docs/evidence/minh-chung-da01/.
+- Minh chứng được lưu tại ../docs/evidence/milestones/minh-chung-da01/.
 
 Đã chạy thử npm run dev thành công; backend tự khởi động lại khi lưu thay đổi server.js.
 

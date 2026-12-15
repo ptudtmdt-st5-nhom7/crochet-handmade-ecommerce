@@ -42,7 +42,7 @@ Trang chủ được kiểm tra trên Chromium qua HTTP cục bộ, tại ba đ�
 
 `scrollWidth` bằng `clientWidth`, lần lượt 1351, 753 và 375 px trong môi trường kiểm tra. Không phát hiện ảnh lỗi trên trang chủ sau khi tải. Menu có vùng bấm cao 44 px. Nút “Tìm hiểu bộ quà” dẫn đúng khu vực; skip link nhận Tab và có viền focus.
 
-Ảnh minh chứng: [1366 px](../evidence/minh-chung-buoc4/home-1366.png), [768 px](../evidence/minh-chung-buoc4/home-768.png), [390 px](../evidence/minh-chung-buoc4/home-390.png), [focus bàn phím](../evidence/minh-chung-buoc4/focus-ban-phim.png).
+Ảnh minh chứng: [1366 px](../evidence/tasks/minh-chung-buoc4/home-1366.png), [768 px](../evidence/tasks/minh-chung-buoc4/home-768.png), [390 px](../evidence/tasks/minh-chung-buoc4/home-390.png), [focus bàn phím](../evidence/tasks/minh-chung-buoc4/focus-ban-phim.png).
 
 ## 5. Sản phẩm bàn giao và phạm vi tích hợp
 

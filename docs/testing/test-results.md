@@ -1,4 +1,17 @@
-# Kết quả ngày 14/12/2026
+# Kết quả kiểm thử Lenly Crochet
+
+## 15/12/2026 · Sau khi tách giao diện quản trị
+
+| Phạm vi | Kết quả trên máy local |
+|---|---|
+| `npm test` | 34/34 bài đạt, không bỏ qua bài nào |
+| `npm run check` | 35 bảng, 10 danh mục, 42 sản phẩm và 34 khu vực cấp tỉnh |
+| Quản trị trên cổng 3010 | Đăng nhập, mở 25 mục từ danh sách công cụ và đăng xuất thành công |
+| Trang khách hàng | Trang chủ, sản phẩm, tài khoản và giỏ hàng trả HTTP 200 |
+
+Môi trường kiểm tra dùng Node.js 26.13.1 và PostgreSQL local. Kiểm tra mở trang chưa bao gồm mọi thao tác ghi, thanh toán qua cổng ngoài hoặc gửi email thật. Kết quả trên máy local không xác nhận tình trạng bản triển khai trên Render.
+
+## Kết quả ngày 14/12/2026
 
 Windows, Node.js 26.13.1, PostgreSQL 18 local cô lập. npm test đạt 26/26. Lệnh tạo database thử tên ngẫu nhiên rồi dọn khi kết thúc, cần quyền CREATEDB. Không trỏ test vào Neon.
 

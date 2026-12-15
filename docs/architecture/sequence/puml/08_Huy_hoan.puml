@@ -1,0 +1,83 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Khách hủy đơn mua sẵn và xử lý hoàn tiền
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Khách hàng" as K
+boundary "Lịch sử đơn" as U
+control "AccountController" as C
+control "fulfillment.js" as S
+database "PostgreSQL" as D
+actor "Nhân viên" as N
+control "Hoàn tiền" as F
+K -> U : <b>$step().</b> Chọn hủy và nhập lý do
+U -> C : <b>$step().</b> POST /account/orders/:code/cancel
+activate C
+C -> S : <b>$step().</b> Kiểm tra quyền hủy
+activate S
+S -> D : <b>$step().</b> Khóa và đọc đơn theo\nmã và chủ sở hữu
+activate D
+D --> S : <b>$step().</b> Trạng thái và tiền đã thu
+deactivate D
+alt Không thuộc khách hoặc đã qua bước cho phép hủy
+ S -> S : <b>$step().</b> Từ chối hủy
+else Chờ thanh toán hoặc chờ xác nhận, lý do hợp lệ
+ S -> D : <b>$step().</b> Hủy đơn và giải phóng\nvoucher nếu áp dụng
+ opt Có tiền cần hoàn
+ S -> F : <b>$step().</b> Tạo yêu cầu hoàn
+ activate F
+ F -> D : <b>$step().</b> Ghi shop_refunds ở trạng\nthái refund_pending
+activate D
+D --> F : <b>$step().</b> Kết quả lưu
+deactivate D
+ F --> S : <b>$step().</b> Đã ghi yêu cầu
+ deactivate F
+ end
+end
+S --> C : <b>$step().</b> Trạng thái đơn hoặc lỗi
+deactivate S
+C --> U : <b>$step().</b> Trạng thái đơn hoặc lỗi
+deactivate C
+U --> K : <b>$step().</b> Thông báo kết quả
+opt Có yêu cầu hoàn tiền
+ N -> F : <b>$step().</b> Bắt đầu xử lý qua quản trị
+ activate F
+ F -> D : <b>$step().</b> Ghi refunding
+activate D
+D --> F : <b>$step().</b> Đã lưu
+deactivate D
+ F --> N : <b>$step().</b> Đang hoàn
+ deactivate F
+ N -> F : <b>$step().</b> Ghi nhận kết quả thực tế
+ activate F
+ alt Hoàn thành công
+ F -> D : <b>$step().</b> Ghi refunded và thông tin đối chiếu
+ else Hoàn thất bại
+ F -> D : <b>$step().</b> Ghi refund_failed
+ end
+ F -> D : <b>$step().</b> Đồng bộ trạng thái\nthanh toán của đơn
+activate D
+D --> F : <b>$step().</b> Kết quả
+deactivate D
+ F --> N : <b>$step().</b> Hiển thị trạng thái hoàn tiền
+ deactivate F
+end
+@enduml

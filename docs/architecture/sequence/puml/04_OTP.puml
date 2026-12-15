@@ -1,0 +1,87 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Khôi phục mật khẩu qua email
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Khách hàng" as K
+boundary "Quên mật khẩu" as U
+control "API tài khoản" as C
+control "recovery.js" as S
+database "PostgreSQL" as D
+participant "Dịch vụ email" as M
+K -> U : <b>$step().</b> Nhập email
+U -> C : <b>$step().</b> POST /account/forgot-password
+activate C
+C -> S : <b>$step().</b> Yêu cầu cấp OTP
+activate S
+S -> D : <b>$step().</b> Tìm tài khoản khách đang hoạt động
+activate D
+D --> S : <b>$step().</b> Kết quả tra cứu
+deactivate D
+alt Không có tài khoản phù hợp
+ S -> S : <b>$step().</b> EMAIL_NOT_REGISTERED
+else Đủ điều kiện cấp mã
+ S -> D : <b>$step().</b> Lưu mã đã băm và hạn dùng
+activate D
+D --> S : <b>$step().</b> Kết quả kiểm tra thời gian gửi lại
+deactivate D
+ alt Chưa đủ 60 giây
+ S -> S : <b>$step().</b> OTP_COOLDOWN
+ else Được gửi
+ S -> M : <b>$step().</b> Gửi OTP
+ M --> S : <b>$step().</b> Kết quả tiếp nhận
+ alt Gửi lỗi
+ S -> D : <b>$step().</b> Xóa bản ghi mã vừa cấp
+ else Đã tiếp nhận
+ M ->> K : <b>$step().</b> Chuyển thư chứa OTP
+ end
+ end
+end
+S --> C : <b>$step().</b> Kết quả gửi mã
+deactivate S
+C --> U : <b>$step().</b> Kết quả gửi mã
+deactivate C
+U --> K : <b>$step().</b> Báo lỗi hoặc mở bước nhập OTP
+opt Khách đã nhận mã
+ K -> U : <b>$step().</b> Nhập OTP và mật khẩu mới
+ U -> C : <b>$step().</b> POST /account/reset-password
+activate C
+C -> S : <b>$step().</b> Kiểm tra thông tin đặt lại
+activate S
+ S -> D : <b>$step().</b> Đọc và khóa bản ghi đặt lại
+activate D
+D --> S : <b>$step().</b> Mã băm, hạn dùng và số lần thử
+deactivate D
+ alt Mã sai, hết hạn hoặc quá số lần thử
+ S -> S : <b>$step().</b> Từ chối đặt lại
+ else Mã hợp lệ
+ S -> D : <b>$step().</b> Đổi mật khẩu đã băm,\nxóa phiên và OTP
+activate D
+D --> S : <b>$step().</b> Đã lưu
+deactivate D
+ end
+ S --> C : <b>$step().</b> Kết quả đặt lại
+deactivate S
+C --> U : <b>$step().</b> Kết quả đặt lại
+deactivate C
+U --> K : <b>$step().</b> Báo lỗi hoặc mời đăng nhập lại
+end
+@enduml

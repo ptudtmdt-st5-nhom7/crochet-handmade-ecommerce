@@ -55,6 +55,6 @@ F18 đánh giá cơ bản là **Nên có**; F27 yêu thích là **Phát triển 
 - Mỗi PIC cập nhật tài liệu, nguồn và thông tin AI thực tế của mình; Châu tổng hợp [AI_USAGE_LOG.md](../../AI_USAGE_LOG.md). Kiểm tra công cụ được phân biệt với thao tác cá nhân; mỗi người chuẩn bị giải thích mã khi demo.
 - Các quyết định thay đổi quy tắc, API, vai trò hoặc deadline cần ghi lại và cập nhật tài liệu liên quan trước khi bên nhận tiếp tục.
 
-Hồ sơ kế thừa: [README và hướng dẫn chạy](../../README.md), [phân công Chương 1](phan-cong-chuong1.md), [tích hợp Buổi 3](../handover/history/ban-giao-tich-hop-buoi3.md), [soạn nhiều bộ quà](../architecture/history/chon-nhieu-bo-qua.md).
+Hồ sơ kế thừa: [README và hướng dẫn chạy](../../README.md), [phân công Chương 1](phan-cong-chuong1.md), [tích hợp Buổi 3](../archive/handover/ban-giao-tich-hop-buoi3.md), [soạn nhiều bộ quà](../archive/architecture/chon-nhieu-bo-qua.md).
 
 [Kế hoạch tổng thể](PROJECT_PLAN.md)

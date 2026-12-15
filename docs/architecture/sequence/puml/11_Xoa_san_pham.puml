@@ -1,0 +1,80 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Xóa sản phẩm
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Quản trị viên" as K
+boundary "Trang sản phẩm" as U
+control "AdminController" as C
+control "admin.js" as S
+database "PostgreSQL" as D
+K -> U : <b>$step().</b> Chọn Xóa và xác nhận
+
+U -> C : <b>$step().</b> POST /admin/manage/products/remove
+activate C
+C -> C : <b>$step().</b> Kiểm tra phiên và\nquyền qua middleware
+break Không có quyền truy cập
+ C --> U : <b>$step().</b> 401 hoặc 403
+ U --> K : <b>$step().</b> Yêu cầu đăng nhập\nhoặc báo thiếu quyền
+end
+C -> S : <b>$step().</b> removeProduct(dữ liệu,\nngười thực hiện)
+activate S
+S -> D : <b>$step().</b> BEGIN
+S -> D : <b>$step().</b> Khóa các biến thể rồi khóa sản phẩm
+activate D
+D --> S : <b>$step().</b> Sản phẩm chưa xóa hoặc rỗng
+deactivate D
+alt Không tìm thấy sản phẩm
+ S -> D : <b>$step().</b> ROLLBACK
+ S -> S : <b>$step().</b> Báo PRODUCT_NOT_FOUND
+else Có sản phẩm
+ S -> D : <b>$step().</b> Kiểm tra biến thể\ntrong yêu cầu đặt làm
+ D --> S : <b>$step().</b> Kết quả tham chiếu
+ opt Chưa dùng trong yêu cầu đặt làm
+ S -> D : <b>$step().</b> Tạo SAVEPOINT rồi xóa\nbiến thể và sản phẩm
+ activate D
+ D --> S : <b>$step().</b> Thành công hoặc lỗi ràng buộc
+ deactivate D
+ opt Bị chặn bởi ràng buộc 23001 hoặc 23503
+ S -> D : <b>$step().</b> Khôi phục đến SAVEPOINT
+ end
+ S -> D : <b>$step().</b> Giải phóng SAVEPOINT
+ end
+ alt Có tham chiếu đặt làm hoặc bị chặn xóa
+ S -> D : <b>$step().</b> Tắt bán, ghi deleted_at\nvà nhật ký archived
+ else Đã xóa khỏi cơ sở dữ liệu
+ S -> D : <b>$step().</b> Ghi nhật ký removed
+ end
+ S -> D : <b>$step().</b> COMMIT
+ D --> S : <b>$step().</b> Đã lưu
+end
+S --> C : <b>$step().</b> Kết quả kèm softDeleted hoặc lỗi
+deactivate S
+C --> U : <b>$step().</b> Trả kết quả
+deactivate C
+alt Thành công
+ U -> C : <b>$step().</b> Tải lại danh sách sản phẩm
+ C --> U : <b>$step().</b> Danh sách mới
+ U --> K : <b>$step().</b> Hiển thị danh sách đã cập nhật
+else Thao tác thất bại
+ U --> K : <b>$step().</b> Hiển thị lý do
+end
+@enduml

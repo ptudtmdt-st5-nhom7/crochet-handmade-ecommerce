@@ -172,7 +172,7 @@ Khi bàn giao, ghi file/commit, dữ liệu/hàm đã có, cách chạy, một c
 
 ## Bản nền và lưu trữ đã bàn giao 08/11/2026
 
-- Xem [hướng dẫn bàn giao](../handover/history/ban-giao-ban-nen-buoi3.md) để đối chiếu cơ chế lưu dữ liệu. Thử giỏ và chọn quà trên các trang của bản M5.
+- Xem [hướng dẫn bàn giao](../archive/handover/ban-giao-ban-nen-buoi3.md) để đối chiếu cơ chế lưu dữ liệu. Thử giỏ và chọn quà trên các trang của bản M5.
 - `loadCart`, `saveCart`, `loadGiftDraft`, `saveGiftDraft`, `clearGiftDraft` đã có mã. Lưu/xóa trả `{ok, message}`; phải kiểm tra `ok` trước khi xác nhận thao tác.
 - Bản đang chỉnh có đủ trường như ví dụ; cho phép `budget: null`, `sourceGiftSetId: null`, `copiedFromLineId: null`, tên trống và `items: []`. Khi thêm vào giỏ thì bộ phải hợp lệ/không rỗng, ngân sách nguyên dương, đủ lượng demo; module giỏ chịu trách nhiệm kiểm tra.
 - `storage.js` kiểm tra cấu trúc và tạo dữ liệu độc lập; không lưu giá/tổng tiền, không kiểm tra mã trong catalog hoặc lượng tồn. Đọc lỗi trả mặc định và cảnh báo; ghi lỗi không báo thành công. Bảo tính lại giá/tổng và kiểm tra lượng từ dữ liệu Nam.
@@ -195,4 +195,4 @@ Dữ liệu mới lưu qua `loadGiftWorkspace()` / `saveGiftWorkspace()` tại `
 
 `cart-page.js` gọi `appendGiftWorkspaceDraft()` để bổ sung bản sao từ giỏ, giữ các khung đã soạn. Khóa `lenly.giftDraft.v1` và API cũ vẫn tương thích. `gift-builder.js` chuyển bản soạn cũ một lần khi mở trang. Trên bản hiện tại, mỗi khung ở bước 3 có nút thêm riêng và hiển thị thành tiền theo số bộ. Sau khi thêm, khung vẫn có thể chỉnh tiếp. Giỏ giữ cấu hình được chọn tại thời điểm thêm.
 
-Xem [hướng dẫn và kết quả kiểm tra](../architecture/history/chon-nhieu-bo-qua.md). Các mô tả một bản soạn ở trên là hợp đồng giai đoạn trước; API cũ vẫn hoạt động, giao diện hiện hành dùng nhiều bản soạn.
+Xem [hướng dẫn và kết quả kiểm tra](../archive/architecture/chon-nhieu-bo-qua.md). Các mô tả một bản soạn ở trên là hợp đồng giai đoạn trước; API cũ vẫn hoạt động, giao diện hiện hành dùng nhiều bản soạn.

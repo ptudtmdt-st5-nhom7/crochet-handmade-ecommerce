@@ -1,0 +1,64 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Đăng ký và đăng nhập
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Khách hàng" as K
+boundary "Tài khoản" as U
+control "AccountController" as C
+control "accounts.js" as S
+database "PostgreSQL" as D
+
+K -> U : <b>$step().</b> Gửi thông tin tài khoản
+U -> C : <b>$step().</b> POST /account/register hoặc /account/login
+activate C
+C -> S : <b>$step().</b> Gọi register hoặc login theo yêu cầu
+activate S
+alt Đăng ký
+ S -> S : <b>$step().</b> Kiểm tra dữ liệu và\nbăm mật khẩu hợp lệ
+ S -> D : <b>$step().</b> Thêm tài khoản nếu chưa tồn tại
+activate D
+D --> S : <b>$step().</b> Tài khoản hoặc xung đột
+deactivate D
+else Đăng nhập
+ S -> D : <b>$step().</b> Tìm tài khoản
+activate D
+D --> S : <b>$step().</b> Dữ liệu xác thực
+deactivate D
+ S -> S : <b>$step().</b> Kiểm tra mật khẩu và trạng thái
+end
+alt Email hoặc điện thoại đã dùng khi đăng ký
+ S -> S : <b>$step().</b> ACCOUNT_EXISTS
+else Sai thông tin đăng nhập
+ S -> S : <b>$step().</b> LOGIN_FAILED
+else Thành công
+ S -> D : <b>$step().</b> Tạo phiên trong shop_sessions
+activate D
+D --> S : <b>$step().</b> Phiên đã lưu
+deactivate D
+ S -> S : <b>$step().</b> Thiết lập cookie phiên
+end
+S --> C : <b>$step().</b> Tài khoản hoặc mã lỗi
+deactivate S
+C --> U : <b>$step().</b> Tài khoản hoặc mã lỗi
+deactivate C
+U --> K : <b>$step().</b> Hiển thị tài khoản hoặc lỗi
+@enduml

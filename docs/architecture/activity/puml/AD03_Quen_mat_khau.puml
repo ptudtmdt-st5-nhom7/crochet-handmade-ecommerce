@@ -1,0 +1,59 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam ArrowColor #56384A
+skinparam activityBackgroundColor #FFF5F7
+skinparam activityBorderColor #852D50
+skinparam activityDiamondBackgroundColor #FFF0CF
+skinparam activityDiamondBorderColor #976632
+skinparam swimlaneBorderColor #BFA4AF
+skinparam swimlaneTitleBackgroundColor #F8E8EF
+skinparam wrapWidth 215
+skinparam maxMessageSize 220
+title AD03 • Quên mật khẩu bằng OTP
+|Khách hàng|
+start
+repeat
+|Khách hàng|
+:Nhập email hoặc yêu cầu gửi lại mã;
+|Hệ thống Lenly|
+:Kiểm tra tài khoản, giới hạn gửi và thời gian chờ;
+if (Được cấp mã?) then (Có)
+|Hệ thống Lenly|
+:Lưu mã băm OTP và thời điểm cấp;
+|Dịch vụ email|
+:Tiếp nhận yêu cầu gửi thư;
+if (Gửi được thư?) then (Có)
+|Khách hàng|
+repeat
+|Khách hàng|
+:Nhập OTP và mật khẩu mới;
+|Hệ thống Lenly|
+:Kiểm tra mã, thời hạn, lượt thử và mật khẩu;
+if (Hợp lệ?) then (Có)
+|Hệ thống Lenly|
+:Đổi mật khẩu, xóa OTP và phiên cũ;
+else (Không)
+|Hệ thống Lenly|
+:Báo lỗi và tăng lượt thử nếu mã sai;
+endif
+|Khách hàng|
+repeat while (Mã còn hạn, còn\nlượt và muốn thử lại?) is (Có) not (Không)
+else (Không)
+|Hệ thống Lenly|
+:Xóa mã vừa cấp và báo lỗi gửi thư;
+endif
+else (Không)
+|Hệ thống Lenly|
+:Báo lý do từ chối hoặc thời gian chờ;
+endif
+|Khách hàng|
+repeat while (Chưa đổi được\nvà muốn xin mã mới?) is (Có) not (Không)
+if (Đã đổi mật khẩu?) then (Có)
+|Khách hàng|
+:Quay lại đăng nhập;
+endif
+stop
+@enduml

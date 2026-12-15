@@ -1,0 +1,63 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 14
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Giao thất bại và giao lại đơn mua sẵn
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Nhân viên bán hàng" as K
+boundary "Đơn hàng" as U
+control "API quản trị" as C
+control "fulfillment.js" as S
+database "PostgreSQL" as D
+K -> U : <b>$step().</b> Báo giao thất bại và nhập lý do
+U -> C ++ : <b>$step().</b> POST /admin/orders/:code/status
+break Phiên hết hạn hoặc thiếu quyền
+C --> U : <b>$step().</b> 401 hoặc 403
+U --> K : <b>$step().</b> Báo lỗi truy cập
+end
+C -> S ++ : <b>$step().</b> update(action, dữ liệu)
+S -> D ++ : <b>$step().</b> Khóa đơn theo mã FOR UPDATE
+D --> S -- : <b>$step().</b> Đơn và trạng thái hiện tại
+alt Đang giao và lý do hợp lệ
+S -> D : <b>$step().</b> Lưu delivery_failed, tăng số lần lỗi,\nghi lịch sử và COMMIT
+else Không hợp lệ
+S -> D : <b>$step().</b> ROLLBACK
+end
+S --> C -- : <b>$step().</b> Kết quả hoặc lỗi
+C --> U -- : <b>$step().</b> Trạng thái xử lý
+U --> K : <b>$step().</b> Hiển thị kết quả
+opt Đơn đã giao thất bại và nhân viên yêu cầu giao lại
+K -> U : <b>$step().</b> Nhập phí và thời điểm khách đồng ý
+U -> C ++ : <b>$step().</b> POST /admin/orders/:code/status
+C -> S ++ : <b>$step().</b> update(action = shipping)
+S -> D ++ : <b>$step().</b> Khóa và đọc lại đơn
+D --> S -- : <b>$step().</b> Số lần thất bại và dấu xuất, hoàn kho
+S -> S : <b>$step().</b> Kiểm tra phí và xác nhận trong 24 giờ
+alt Thất bại đúng một lần, chưa hoàn kho và dữ liệu hợp lệ
+S -> D : <b>$step().</b> Lưu shipping, phí và lịch sử rồi COMMIT
+note over S,D : Đã xuất kho thì không trừ tồn lần hai.
+else Không đủ điều kiện
+S -> D : <b>$step().</b> ROLLBACK
+end
+S --> C -- : <b>$step().</b> Kết quả hoặc lỗi
+C --> U -- : <b>$step().</b> Trạng thái xử lý
+U --> K : <b>$step().</b> Hiển thị kết quả
+end
+@enduml

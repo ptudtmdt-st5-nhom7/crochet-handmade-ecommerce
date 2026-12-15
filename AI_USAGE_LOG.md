@@ -1678,3 +1678,15 @@ Yêu cầu chính của nhóm là tích hợp Lenly Studio trên main local và 
 - 15/12/2026 — Codex. Kiểm tra tài khoản, chờ SMTP, báo lỗi ngay tại form và kiểm thử quên mật khẩu.
 
 - 15/12/2026 — Codex. Đánh giá từ một nút trong lịch sử đơn, lưu bộ DIY và quà riêng, giữ sản phẩm lẻ và phản hồi admin.
+
+## 15/12/2026 · Rà soát cấu trúc thư mục
+
+- Công cụ: Codex. Nhóm yêu cầu rà soát tệp thừa và thực hiện phương án sắp xếp đã duyệt.
+- Kết quả: tách giao diện quản trị thành các mô-đun, phân loại script, tài liệu cũ và minh chứng, cập nhật hướng dẫn chạy nhánh main.
+- Người kiểm tra và quyết định nghiệm thu của nhóm: chờ ghi nhận.
+
+## 15/12/2026 · Hoàn thiện tài liệu GitHub
+
+- Công cụ: Codex. Yêu cầu: đối chiếu đề xuất nhóm và viết README ngắn gọn, tập trung vào sản phẩm.
+- Kết quả: cập nhật chức năng, cách khởi chạy, liên kết kiến trúc, nguồn dữ liệu mẫu và kết quả kiểm thử local.
+- Nhóm kiểm tra và ghi nhận quyết định nghiệm thu sau khi rà soát.

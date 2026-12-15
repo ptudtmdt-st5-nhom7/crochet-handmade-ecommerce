@@ -1,0 +1,59 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 14
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Cấp hoặc đổi quyền nhân viên
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Quản trị viên" as K
+boundary "Nhân viên" as U
+control "API quản trị" as C
+control "admin.js" as S
+
+database "PostgreSQL" as D
+actor "Nhân viên" as N
+K -> U : <b>$step().</b> Tìm tài khoản theo tên,\nemail, điện thoại hoặc mã
+U -> C ++ : <b>$step().</b> GET /admin/manage/users
+C -> S ++ : <b>$step().</b> Tra cứu tài khoản\ntheo quyền quản trị
+S -> D ++ : <b>$step().</b> Tìm trong shop_accounts
+D --> S -- : <b>$step().</b> Tài khoản khớp
+S --> C -- : <b>$step().</b> Kết quả
+C --> U -- : <b>$step().</b> Danh sách
+alt Chưa tìm thấy
+U --> K : <b>$step().</b> Kiểm tra thông tin\nhoặc yêu cầu đăng ký
+else Chọn được tài khoản
+K -> U : <b>$step().</b> Chọn bán hàng, kho hoặc\nquản lý và xác nhận
+U -> C ++ : <b>$step().</b> POST /admin/manage/users
+C -> S ++ : <b>$step().</b> Lưu role = customer và\nstaffRole tương ứng
+S -> S : <b>$step().</b> Kiểm tra vai trò và\ngiới hạn tự đổi quyền
+alt Không được phép
+S -> S : <b>$step().</b> Từ chối, giữ quyền cũ
+else Hợp lệ
+S -> D ++ : <b>$step().</b> Lưu vai trò, trạng thái và nhật ký
+D --> S -- : <b>$step().</b> Tài khoản đã cập nhật
+end
+S --> C -- : <b>$step().</b> Kết quả
+C --> U -- : <b>$step().</b> Trạng thái cấp quyền
+U --> K : <b>$step().</b> Hiển thị kết quả
+opt Nhân viên có phiên đang hoạt động và được cấp quyền
+N -> C : <b>$step().</b> Kiểm tra lại quyền\nkhi truy cập quản trị
+C --> N : <b>$step().</b> Các phân hệ được phép
+end
+end
+@enduml

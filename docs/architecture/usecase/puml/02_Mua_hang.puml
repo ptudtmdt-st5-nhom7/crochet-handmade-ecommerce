@@ -1,0 +1,42 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam nodesep 28
+skinparam ranksep 60
+skinparam usecaseBackgroundColor #FFF6F8
+skinparam usecaseBorderColor #852D50
+skinparam arrowColor #56384A
+skinparam rectangleBorderColor #BFA4AF
+skinparam actorBorderColor #60223B
+actor "Người mua" as L
+actor "Khách đã đăng nhập" as R
+rectangle "Lenly Crochet • Chọn hàng và thanh toán" {
+usecase "UC08\nTìm và xem sản phẩm" as U0
+usecase "UC09\nTùy chỉnh bộ quà" as U1
+usecase "UC10\nQuản lý giỏ hàng" as U2
+usecase "UC11\nĐặt đơn mua sẵn" as U3
+usecase "UC12\nXem báo giá đơn hàng" as U4
+usecase "UC13\nÁp dụng mã giảm giá" as U5
+usecase "UC14\nThanh toán qua VNPay" as U6
+}
+L -- U0
+L -- U1
+L -- U2
+L <|-right- R
+R -- U3
+R -- U5
+R -- U6
+U0 -[hidden]right- U1
+U1 -[hidden]right- U2
+U2 -[hidden]right- U3
+U3 -[hidden]right- U5
+U5 -[hidden]right- U6
+U3 ..> U4 : <<include>>
+U5 ..> U4 : <<extend>>\n[có mã]
+actor "VNPay Sandbox" as V
+U6 -- V
+
+@enduml

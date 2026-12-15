@@ -2,12 +2,12 @@
 
 ## 1 · Mở đúng dự án
 
-Cài Git, Node.js 24 kèm npm, PostgreSQL 18 kèm pgAdmin 4 và VS Code. Ghi nhớ mật khẩu đã tự đặt cho PostgreSQL. Mở GitHub Desktop → File → Clone repository → chọn repo và thư mục lưu → Clone. Chọn nhánh `refactor/project-structure`, bấm Open in Visual Studio Code. Nếu chỉ tải ZIP, giải nén rồi dùng File → Open Folder. Muốn thực hành pull và push hãy dùng bản clone.
+Cài Git, Node.js 24 kèm npm, PostgreSQL 18 kèm pgAdmin 4 và VS Code. Ghi nhớ mật khẩu đã tự đặt cho PostgreSQL. Mở GitHub Desktop → File → Clone repository → chọn repo và thư mục lưu → Clone. Chọn nhánh `main`, bấm Open in Visual Studio Code. Nếu chỉ tải ZIP, giải nén rồi dùng File → Open Folder. Muốn thực hành pull và push hãy dùng bản clone.
 
 Để tải đúng bản đã kiểm thử bằng Git, mở CMD tại thư mục cha và chạy từng dòng. Nếu đã clone bằng GitHub Desktop, bỏ qua bước này.
 
 ```cmd
-git clone --branch refactor/project-structure --single-branch https://github.com/ptudtmdt-st5-nhom7/crochet-handmade-ecommerce.git
+git clone --branch main --single-branch https://github.com/ptudtmdt-st5-nhom7/crochet-handmade-ecommerce.git
 cd crochet-handmade-ecommerce
 code .
 ```

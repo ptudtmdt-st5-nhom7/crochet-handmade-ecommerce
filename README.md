@@ -1,18 +1,39 @@
-# Lenly Crochet · Nhóm 7
+# Lenly Crochet
 
-Website bán sản phẩm móc len, vật tư và bộ quà. Express phục vụ cả HTML, CSS, JavaScript và API từ cùng một địa chỉ. PostgreSQL lưu dữ liệu nghiệp vụ. Mỗi thành viên dùng một database local riêng.
+**Đồ án Phát triển ứng dụng thương mại điện tử · Nhóm 7**
 
-[Mục lục tài liệu](docs/README.md)
+Lenly Crochet giúp khách hàng mua sản phẩm móc len, tự phối bộ quà theo ngân sách hoặc đặt làm theo mẫu. Cửa hàng quản lý đơn, tồn kho và lợi nhuận trên cùng hệ thống.
 
-## Chạy lần đầu
+[Truy cập cửa hàng](https://lenly-crochet-nhom7.onrender.com/) · [Trang quản trị](https://lenly-crochet-nhom7.onrender.com/admin.html) · [Tài liệu dự án](docs/README.md)
 
-1. Cài Git, Node.js 24 kèm npm, PostgreSQL 18, pgAdmin 4 và VS Code. Clone nhánh `refactor/project-structure` rồi mở thư mục chứa file này.
-2. Trong pgAdmin, tạo database trống `crochet_dev` hoặc tên riêng. Nếu đã có dữ liệu, đọc [hướng dẫn chuyển đổi](database/README.md) trước.
-3. Sao chép `backend/.env.example` thành `backend/.env`, điền tên database, tài khoản và mật khẩu PostgreSQL. Đặt riêng `M3_ADMIN_PASSWORD` dài ít nhất 12 ký tự để demo quản trị. Giữ `M4_PAYMENT_MODE=demo` nếu muốn mô phỏng thanh toán.
-4. Trong Terminal ở thư mục gốc, chạy từng dòng. Dừng khi có lỗi.
+## Chức năng chính
+
+| Nghiệp vụ | Cách hoạt động |
+|---|---|
+| Mua hàng | Tìm sản phẩm, chọn biến thể, áp mã giảm giá, xem phí giao hàng và thanh toán COD hoặc VNPay Sandbox. |
+| Chọn quà | Tùy chỉnh các món trong bộ quà và theo dõi tổng tiền theo ngân sách. |
+| Đặt làm | Trao đổi qua Zalo hoặc gửi yêu cầu trực tuyến khi cửa hàng bật tính năng. Shop báo giá, xác nhận cọc và cập nhật tiến độ. |
+| Sau mua | Theo dõi đơn, hủy khi đủ điều kiện và đánh giá sản phẩm hoặc cả bộ nguyên liệu sau khi nhận hàng. |
+| Quản trị | Phân quyền nhân viên, xử lý đơn và hoàn tiền, quản lý sản phẩm, tồn kho, ưu đãi và báo cáo kinh doanh. |
+
+**Cách ghi nhận số liệu.** Đơn còn hiệu lực giữ hàng trước khi xuất kho. Hệ thống trừ tồn khi chuyển sang đang giao và ghi nhận doanh thu khi đơn hoàn thành. Nếu chưa chốt giá vốn, báo cáo dùng định mức nguyên liệu khi đủ dữ liệu.
+
+## Kiến trúc
+
+Trình duyệt chạy HTML, CSS và JavaScript thuần. Node.js và Express phục vụ giao diện cùng API. Backend truy vấn PostgreSQL qua `pg`. Bản trực tuyến dùng Render và Neon.
+
+[Kiến trúc hệ thống](docs/architecture/system-architecture.md) · [ERD](docs/architecture/ERD.md) · [API](docs/api/API.md) · [Đối chiếu UML với mã nguồn](docs/architecture/Doi_chieu.md)
+
+## Chạy trên máy cá nhân
+
+Dùng Node.js 24, npm và PostgreSQL 18. Chạy các lệnh từ thư mục gốc của nhánh `main`.
+
+1. Tạo database PostgreSQL trống, ví dụ `crochet_dev`.
+2. Sao chép `backend/.env.example` thành `backend/.env`. Điền thông tin kết nối PostgreSQL, đặt `M3_ADMIN_PASSWORD` riêng từ 12 ký tự và giữ `M4_PAYMENT_MODE=demo` để thử thanh toán.
+3. Cài thư viện, tạo cấu trúc dữ liệu và chạy ứng dụng.
 
 ```sh
-npm install
+npm ci
 npm run db:migrate
 npm run db:seed
 npm run db:demo
@@ -20,27 +41,13 @@ npm run check
 npm start
 ```
 
-Mở [trang chủ](http://127.0.0.1:3000/), [sản phẩm](http://127.0.0.1:3000/products.html) hoặc [quản trị](http://127.0.0.1:3000/admin.html). Lần sau bật PostgreSQL rồi chạy `npm start`. Dùng `npm run dev` khi cần tự khởi động lại backend sau khi sửa JS. Dừng bằng Ctrl+C.
+Mở [cửa hàng](http://127.0.0.1:3000/) hoặc [quản trị](http://127.0.0.1:3000/admin.html) trên cổng mặc định 3000. Lần sau chỉ cần bật PostgreSQL và chạy `npm start`.
 
-## Tìm đúng nơi để sửa
+- **Đã có dữ liệu?** Đọc [hướng dẫn database](database/README.md) trước khi nạp lại. Lệnh `db:demo` ghi dữ liệu vào database đang cấu hình.
+- **Trình bày trên cổng 3010?** Xem [cấu hình nguồn mẫu riêng](scripts/README.md) và [cách phân biệt dữ liệu thật với mẫu](docs/architecture/du-lieu-mau.md).
 
-| Đường dẫn | Trách nhiệm |
-|---|---|
-| `frontend/index.html` và `frontend/pages/` | Trang chủ và các trang chức năng |
-| `frontend/css/{base,components,pages}` | Kiểu chung, thành phần và từng trang |
-| `frontend/js/{api,components,data,pages,services,utils}` | Gọi API, hiển thị và tương tác |
-| `frontend/assets/` | Ảnh, banner, logo và biểu tượng |
-| `backend/server.js` và `backend/src/` | Khởi động HTTP, xử lý nghiệp vụ và truy vấn |
-| `backend/tests/` | Kiểm thử đơn vị và tích hợp bằng `npm test` |
-| `database/` | Migration, dữ liệu nền và dữ liệu demo |
-| `backend/src/config/payment.js` | Chọn mô phỏng local hoặc VNPay Sandbox theo cấu hình |
-| `scripts/check-env.js` | Kiểm tra cấu hình, kết nối, bảng, dữ liệu và cổng |
+## Kiểm thử
 
-## Tài liệu thực hành
+Chạy `npm test` với tài khoản PostgreSQL local có quyền `CREATEDB`. Bộ kiểm thử tích hợp tự tạo và dọn database thử. Không dùng kết nối Neon cho bước này.
 
-- [Cài trên Windows và xử lý lỗi](docs/deployment/local.md) · [Bài thực hành vấn đáp và Git](docs/testing/huong-dan-thuc-hanh.md)
-- [Kiến trúc](docs/architecture/system-architecture.md) · [ERD](docs/architecture/ERD.md) · [Luồng đặt hàng](docs/architecture/business-workflow.md)
-- [API](docs/api/API.md) · [Ca kiểm thử](docs/testing/test-cases.md) · [Kết quả và giới hạn](docs/testing/test-results.md)
-- [Yêu cầu](docs/project/REQUIREMENTS.md) · [Kế hoạch](docs/project/PROJECT_PLAN.md) · [Hồ sơ các buổi trước](docs/handover/README.md)
-
-Nhóm dùng GitHub quản lý mã nguồn. Khi triển khai online, Render chạy ứng dụng và Neon cung cấp PostgreSQL. Cấu hình online tách riêng. Trước khi hợp nhất vào nhánh deploy, kiểm tra lại thư mục gốc, lệnh cài đặt và khởi động trên Render vì lockfile nay nằm ở gốc dự án.
+[Hướng dẫn Windows](docs/deployment/local.md) · [Ca kiểm thử](docs/testing/test-cases.md) · [Kết quả và giới hạn](docs/testing/test-results.md)

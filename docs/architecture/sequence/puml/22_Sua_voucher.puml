@@ -1,0 +1,62 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 14
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Cập nhật và tạm dừng mã giảm giá
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Quản lý" as K
+boundary "Mã giảm giá" as U
+control "API quản trị" as C
+control "admin.js" as S
+database "PostgreSQL" as D
+K -> U : <b>$step().</b> Mở danh sách mã
+U -> C ++ : <b>$step().</b> GET /admin/manage/vouchers
+C -> S ++ : <b>$step().</b> Đọc danh sách theo quyền
+S -> D ++ : <b>$step().</b> Đếm lượt sử dụng từ cod_orders
+D --> S -- : <b>$step().</b> Mã và số lượt
+S --> C -- : <b>$step().</b> Danh sách
+C --> U -- : <b>$step().</b> Dữ liệu hiển thị
+alt Tạm dừng
+K -> U : <b>$step().</b> Tắt kích hoạt (isActive = false)
+else Chỉnh sửa
+K -> U : <b>$step().</b> Sửa điều kiện hoặc bật lại mã
+end
+U -> C ++ : <b>$step().</b> POST /admin/manage/vouchers
+break Phiên hết hạn hoặc thiếu quyền
+C --> U : <b>$step().</b> 401 hoặc 403
+U --> K : <b>$step().</b> Báo lỗi truy cập
+end
+C -> S ++ : <b>$step().</b> Lưu điều kiện theo mã
+S -> S : <b>$step().</b> Chuẩn hóa mã, kiểm tra mức giảm,\nthời hạn và số lượt
+opt Có cả danh mục và sản phẩm
+S -> D ++ : <b>$step().</b> Tìm sản phẩm thuộc danh mục
+D --> S -- : <b>$step().</b> Kết quả đối chiếu
+end
+alt Dữ liệu không hợp lệ
+S -> D : <b>$step().</b> ROLLBACK
+else Hợp lệ
+S -> D ++ : <b>$step().</b> Cập nhật theo code, lưu enabled
+D --> S -- : <b>$step().</b> Bản ghi đã lưu
+S -> D : <b>$step().</b> Ghi shop_admin_events và COMMIT
+end
+S --> C -- : <b>$step().</b> Kết quả hoặc lỗi
+C --> U -- : <b>$step().</b> Trạng thái xử lý
+U --> K : <b>$step().</b> Hiển thị kết quả
+@enduml

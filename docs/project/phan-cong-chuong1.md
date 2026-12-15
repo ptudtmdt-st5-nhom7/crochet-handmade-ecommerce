@@ -64,7 +64,7 @@ Các thời hạn dưới đây kế thừa bảng phân công đang dùng; đâ
 
 **PIC và phối hợp:** Khanh
 
-**Kết quả cần đạt:** docs/architecture/history/business-workflow.md khớp vai trò, mã và thanh toán tại T05
+**Kết quả cần đạt:** docs/archive/architecture/business-workflow.md khớp vai trò, mã và thanh toán tại T05
 
 **Thời hạn:** 22:00 20/10/2026
 

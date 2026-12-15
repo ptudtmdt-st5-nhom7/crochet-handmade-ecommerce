@@ -1,0 +1,61 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 14
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Áp dụng mã giảm giá
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Khách hàng" as K
+boundary "Thanh toán" as U
+control "OrderController" as C
+control "pricing.js" as S
+
+database "PostgreSQL" as D
+
+K -> U : <b>$step().</b> Nhập mã giảm giá
+U -> C ++ : <b>$step().</b> POST /cod/quote
+C -> S ++ : <b>$step().</b> Tính ưu đãi qua dịch vụ đơn hàng
+S -> S : <b>$step().</b> Tính khuyến mãi từng dòng
+S -> D ++ : <b>$step().</b> Tìm mã đang bật, còn\nhạn và đếm lượt dùng
+D --> S -- : <b>$step().</b> Điều kiện và lượt đã dùng
+alt Không có mã hợp lệ hoặc hết lượt
+S -> S : <b>$step().</b> Từ chối mã
+else Chưa đạt đơn tối thiểu sau khuyến mãi
+S -> S : <b>$step().</b> Báo chưa đủ giá trị đơn
+else Đạt điều kiện ban đầu
+S -> S : <b>$step().</b> Lọc sản phẩm, danh mục\nvà kiểm tra kết hợp
+alt Không có hàng phù hợp hoặc xung đột ưu đãi
+S -> S : <b>$step().</b> Từ chối mã và nêu lý do
+else Có hàng đủ điều kiện
+S -> S : <b>$step().</b> Tính mức cố định hoặc\nphần trăm, áp trần
+S -> S : <b>$step().</b> Kiểm tra mức giảm dương\nvà tổng ưu đãi ≤ 50%
+end
+end
+S --> C -- : <b>$step().</b> Số tiền giảm hoặc lỗi
+C --> U -- : <b>$step().</b> Báo giá hoặc lý do từ chối
+U --> K : <b>$step().</b> Cập nhật tổng tiền\nhoặc đề nghị đổi mã
+opt Khách xác nhận đặt hàng
+U -> C ++ : <b>$step().</b> POST /cod/orders
+C -> D ++ : <b>$step().</b> Khóa mã trong giao dịch tạo đơn
+D --> C -- : <b>$step().</b> Đã khóa
+C -> S ++ : <b>$step().</b> Kiểm tra lại giá và\nđiều kiện voucher
+S --> C -- : <b>$step().</b> Kết quả tính lại
+C --> U -- : <b>$step().</b> Kết quả tạo đơn theo SD01
+end
+@enduml

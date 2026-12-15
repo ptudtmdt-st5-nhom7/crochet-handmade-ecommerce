@@ -1,0 +1,56 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 14
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Thu hồi quyền nhân viên
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Quản trị viên" as K
+boundary "Nhân viên" as U
+control "API quản trị" as C
+control "admin.js" as S
+
+database "PostgreSQL" as D
+actor "Nhân viên" as N
+K -> U : <b>$step().</b> Chọn nhân viên và đưa\nvề vai trò khách hàng
+U --> K : <b>$step().</b> Yêu cầu xác nhận
+K -> U : <b>$step().</b> Xác nhận và chọn\ntrạng thái tài khoản
+U -> C ++ : <b>$step().</b> POST /admin/manage/users
+C -> S ++ : <b>$step().</b> Lưu role = customer\nvà staffRole = null
+S -> S : <b>$step().</b> Kiểm tra người thao\ntác và tài khoản đích
+alt Tự hạ quyền quản trị đang dùng
+S -> S : <b>$step().</b> Từ chối thay đổi
+else Yêu cầu hợp lệ
+S -> D ++ : <b>$step().</b> Xóa vai trò nhân viên\ntrong shop_accounts
+opt Đồng thời khóa tài khoản
+S -> D : <b>$step().</b> Xóa phiên trong shop_sessions
+end
+S -> D : <b>$step().</b> Ghi nhật ký và xác nhận giao dịch
+D --> S -- : <b>$step().</b> Đã lưu
+end
+S --> C -- : <b>$step().</b> Kết quả cập nhật
+C --> U -- : <b>$step().</b> Trạng thái
+U --> K : <b>$step().</b> Hiển thị kết quả
+opt Thu hồi thành công
+N -> C ++ : <b>$step().</b> Yêu cầu tiếp theo từ phiên nhân viên
+C -> D ++ : <b>$step().</b> Kiểm tra phiên và quyền tài khoản
+D --> C -- : <b>$step().</b> Không còn quyền nhân\nviên hoặc phiên đã hết
+C --> N -- : <b>$step().</b> Không cho truy cập quản trị
+end
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam ArrowColor #56384A
+skinparam activityBackgroundColor #FFF5F7
+skinparam activityBorderColor #852D50
+skinparam activityDiamondBackgroundColor #FFF0CF
+skinparam activityDiamondBorderColor #976632
+skinparam swimlaneBorderColor #BFA4AF
+skinparam swimlaneTitleBackgroundColor #F8E8EF
+skinparam wrapWidth 215
+skinparam maxMessageSize 220
+title AD14 • Quản lý mã giảm giá
+|Quản lý|
+start
+:Chọn tạo mới hoặc mở mã hiện có;
+if (Tạm dừng mã?) then (Có)
+:Giữ thông tin và tắt kích hoạt;
+else (Không)
+:Nhập mã, mức giảm, phạm vi, thời hạn và số lượt;
+endif
+|Hệ thống Lenly|
+if (Có quyền quản lý mã?) then (Có)
+:Kiểm tra hạn mức và thời gian hiệu lực;
+if (Có cả sản phẩm\nvà danh mục?) then (Có)
+:Đối chiếu sản phẩm với danh mục;
+endif
+if (Tất cả điều\nkiện hợp lệ?) then (Có)
+if (Mã đã tồn tại?) then (Có)
+:Cập nhật theo mã;
+else (Không)
+:Tạo mã mới;
+endif
+:Ghi nhật ký và lưu giao dịch;
+else (Không)
+:Từ chối lưu và trả lý do;
+endif
+else (Không)
+:Báo thiếu quyền;
+endif
+|Quản lý|
+:Xem kết quả;
+stop
+@enduml

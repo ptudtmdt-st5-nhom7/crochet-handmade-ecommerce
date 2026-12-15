@@ -1,0 +1,65 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 14
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Xử lý đơn đặt làm sau khi duyệt
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Nhân viên bán hàng" as K
+boundary "Hồ sơ đặt làm" as U
+control "API quản trị" as C
+control "custom.js" as S
+database "PostgreSQL" as D
+note over U,D : Tiếp nối SD06 từ khi đơn đã đủ cọc và vào hàng chờ
+loop Mỗi lần nhân viên cập nhật
+K -> U : <b>$step().</b> Chọn bước tiếp theo
+U -> C ++ : <b>$step().</b> POST /admin/custom/:id/progress
+break Phiên hết hạn hoặc thiếu quyền
+C --> U : <b>$step().</b> 401 hoặc 403
+U --> K : <b>$step().</b> Báo lỗi truy cập
+end
+C -> S ++ : <b>$step().</b> progress(id, action, note)
+S -> D ++ : <b>$step().</b> Đọc yêu cầu, đơn và báo giá
+D --> S -- : <b>$step().</b> Bước hiện tại, cọc và tiền đã trả
+alt Đổi lịch khi đang chờ, làm hoặc đã đóng gói
+S -> D : <b>$step().</b> Lưu ngày hợp lệ, sự kiện và thư chờ gửi
+else Sai bước, thiếu cọc, thiếu lý do thất bại hoặc chưa thu đủ khi hoàn thành
+S -> D : <b>$step().</b> ROLLBACK
+else Giao thất bại
+S -> D : <b>$step().</b> Ghi thất bại kèm lý do
+else Đề nghị giao lại
+S -> D ++ : <b>$step().</b> Tra sự kiện redelivery
+D --> S -- : <b>$step().</b> Lịch sử giao lại
+alt Chưa giao lại và khách đồng ý
+S -> D : <b>$step().</b> Ghi redelivery và chuyển sang đang giao
+else Không đủ điều kiện
+S -> D : <b>$step().</b> ROLLBACK
+end
+else Chuyển bước thông thường
+S -> D : <b>$step().</b> Lưu tiến độ và sự kiện
+note over S,D
+Chờ làm → Đang làm → Đóng gói → Đang giao
+Hoàn thành khi đã đủ tiền hoặc xác nhận thu đủ.
+end note
+end
+S --> C -- : <b>$step().</b> Kết quả hoặc lỗi
+C --> U -- : <b>$step().</b> Trạng thái xử lý
+U --> K : <b>$step().</b> Hiển thị kết quả
+end
+@enduml

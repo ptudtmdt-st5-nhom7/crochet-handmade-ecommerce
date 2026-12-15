@@ -1,0 +1,75 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Thêm sản phẩm
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Quản trị viên" as K
+boundary "Trang sản phẩm" as U
+control "AdminController" as C
+control "admin.js" as S
+database "PostgreSQL" as D
+K -> U : <b>$step().</b> Nhập thông tin, giá\nbán và tồn ban đầu
+K -> U : <b>$step().</b> Lưu sản phẩm
+U -> C : <b>$step().</b> POST /admin/manage/products
+activate C
+C -> C : <b>$step().</b> Kiểm tra phiên và\nquyền qua middleware
+break Không có quyền truy cập
+ C --> U : <b>$step().</b> 401 hoặc 403
+ U --> K : <b>$step().</b> Yêu cầu đăng nhập\nhoặc báo thiếu quyền
+end
+C -> S : <b>$step().</b> save(dữ liệu, người thực hiện)
+activate S
+S -> D : <b>$step().</b> BEGIN
+S -> D : <b>$step().</b> Khóa theo mã và tìm sản phẩm
+activate D
+D --> S : <b>$step().</b> Kết quả tra cứu
+deactivate D
+alt Mã đã tồn tại
+ S -> D : <b>$step().</b> ROLLBACK
+ S -> S : <b>$step().</b> Báo trùng mã sản phẩm
+else Mã mới
+ S -> S : <b>$step().</b> Kiểm tra mã, ảnh và thứ tự hiển thị
+ alt Thông tin không hợp lệ
+ S -> D : <b>$step().</b> ROLLBACK
+ else Thông tin hợp lệ
+ S -> D : <b>$step().</b> Thêm sản phẩm vào products
+ S -> S : <b>$step().</b> Kiểm tra giá và tồn ban đầu
+ alt Giá hoặc tồn không hợp lệ
+ S -> D : <b>$step().</b> ROLLBACK cả sản phẩm vừa thêm
+ else Giá và tồn hợp lệ
+ S -> D : <b>$step().</b> Tạo biến thể mặc định với giá và tồn
+ S -> D : <b>$step().</b> Ghi nhật ký saved và COMMIT
+ D --> S : <b>$step().</b> Đã lưu
+ end
+ end
+end
+S --> C : <b>$step().</b> Sản phẩm đã lưu hoặc lỗi
+deactivate S
+C --> U : <b>$step().</b> Trả kết quả
+deactivate C
+alt Thành công
+ U -> C : <b>$step().</b> Tải lại danh sách sản phẩm
+ C --> U : <b>$step().</b> Danh sách mới
+ U --> K : <b>$step().</b> Hiển thị danh sách đã cập nhật
+else Thao tác thất bại
+ U --> K : <b>$step().</b> Hiển thị lý do
+end
+@enduml

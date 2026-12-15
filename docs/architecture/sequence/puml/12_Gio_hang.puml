@@ -1,0 +1,58 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 14
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Quản lý giỏ hàng
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Khách hàng" as K
+boundary "Cửa hàng" as U
+
+control "cart.js" as S
+
+database "localStorage" as D
+
+loop Mỗi lần khách thay đổi giỏ
+K -> U : <b>$step().</b> Thêm, đổi số lượng hoặc xóa
+U -> S ++ : <b>$step().</b> Đọc giỏ và xử lý thao tác
+alt Thêm sản phẩm
+S -> S : <b>$step().</b> Xác định biến thể và gộp số lượng
+else Đổi số lượng
+S -> S : <b>$step().</b> Cập nhật số lượng sản phẩm hoặc bộ
+else Xóa dòng
+S -> S : <b>$step().</b> Bỏ dòng được chọn
+end
+opt Thêm hoặc thay đổi số lượng
+S -> S : <b>$step().</b> Kiểm tra số lượng và tồn khả dụng
+end
+alt Yêu cầu không hợp lệ
+S -> S : <b>$step().</b> Giữ giỏ hiện tại và\ntạo thông báo lỗi
+else Có thể lưu
+S -> D ++ : <b>$step().</b> saveCart với giỏ mới
+D --> S -- : <b>$step().</b> Kết quả lưu
+alt Lưu thành công
+S -> S : <b>$step().</b> Cập nhật giỏ trong bộ nhớ
+else Không thể lưu
+S -> S : <b>$step().</b> Giữ dữ liệu trước thao tác
+end
+end
+S --> U -- : <b>$step().</b> Kết quả và giỏ hiện hành
+U --> K : <b>$step().</b> Hiển thị số lượng,\ntổng tiền hoặc lỗi
+end
+@enduml

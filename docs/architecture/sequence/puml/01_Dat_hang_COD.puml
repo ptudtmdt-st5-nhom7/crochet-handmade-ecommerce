@@ -1,0 +1,83 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Đặt hàng COD
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Khách hàng" as K
+boundary "Thanh toán" as U
+control "OrderController" as C
+control "orders.js" as S
+database "PostgreSQL" as D
+
+note over K,U : Khách đã đăng nhập tài khoản mua hàng
+K -> U : <b>$step().</b> Chọn hàng, địa chỉ và\nmã giảm giá nếu có
+U -> C : <b>$step().</b> POST /cod/quote
+activate C
+C -> S : <b>$step().</b> Tính báo giá
+activate S
+S -> D : <b>$step().</b> Đọc tồn khả dụng, đơn\ngiá, phí giao và ưu đãi
+activate D
+D --> S : <b>$step().</b> Dữ liệu hiện hành
+deactivate D
+S --> C : <b>$step().</b> Kết quả kiểm tra giỏ
+deactivate S
+C --> U : <b>$step().</b> Báo giá hoặc lý do từ chối
+deactivate C
+alt Thiếu hàng hoặc mã giảm giá không hợp lệ
+ U --> K : <b>$step().</b> Yêu cầu điều chỉnh giỏ hoặc mã
+else Có báo giá hợp lệ
+ U --> K : <b>$step().</b> Hiển thị tổng tiền
+ K -> U : <b>$step().</b> Đặt hàng
+ U -> C : <b>$step().</b> POST /cod/orders
+activate C
+C -> C : <b>$step().</b> Kiểm tra phiên và\ntài khoản thanh toán
+C -> S : <b>$step().</b> Tạo đơn với requestKey\nvà quoteVersion
+activate S
+ S -> D : <b>$step().</b> Khóa theo requestKey, tìm đơn đã lưu
+activate D
+D --> S : <b>$step().</b> Đơn hiện có hoặc rỗng
+deactivate D
+ alt Cùng khóa, cùng nội dung
+ S -> S : <b>$step().</b> Dùng lại đơn cũ
+ else Cùng khóa, khác nội dung
+ S -> S : <b>$step().</b> Từ chối với REQUEST_ALREADY_USED
+ else Khóa mới
+ S -> D : <b>$step().</b> Khóa biến thể và voucher nếu có
+activate D
+D --> S : <b>$step().</b> Dữ liệu mới nhất
+deactivate D
+ S -> S : <b>$step().</b> Tính lại và so sánh\nphiên bản báo giá
+ alt Giá thay đổi hoặc không đủ hàng
+ S -> D : <b>$step().</b> ROLLBACK
+ else Hợp lệ
+ S -> D : <b>$step().</b> Ghi đơn pending, dòng\nhàng và nhóm đánh giá
+activate D
+D --> S : <b>$step().</b> Mã đơn sau khi lưu
+deactivate D
+ end
+ end
+ S --> C : <b>$step().</b> Mã đơn hoặc lỗi
+deactivate S
+C --> U : <b>$step().</b> Mã đơn hoặc lỗi
+deactivate C
+U --> K : <b>$step().</b> Hiển thị đơn hoặc\nyêu cầu kiểm tra lại
+end
+@enduml

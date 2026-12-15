@@ -1,0 +1,62 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Đánh giá đơn đã giao
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Khách hàng" as K
+boundary "Lịch sử đơn" as U
+control "API đánh giá" as C
+
+database "PostgreSQL" as D
+
+K -> U : <b>$step().</b> Chọn Đánh giá đơn hàng
+U --> K : <b>$step().</b> Hiện sản phẩm lẻ và bộ nguyên liệu
+K -> U : <b>$step().</b> Chọn sao và có thể nhập bình luận
+alt Đánh giá cả bộ
+ U -> C : <b>$step().</b> POST /account/orders/:code/review-groups/:id
+else Đánh giá mặt hàng lẻ
+ U -> C : <b>$step().</b> POST /products/:id/reviews
+end
+activate C
+C -> C : <b>$step().</b> Kiểm tra phiên, 1–5 sao\nvà tối đa 500 ký tự
+alt Dữ liệu không hợp lệ
+ C --> U : <b>$step().</b> Báo lỗi nhập liệu
+else Dữ liệu hợp lệ
+ alt Cả bộ
+ C -> D : <b>$step().</b> Cập nhật order_review_groups\nnếu đủ điều kiện
+activate D
+D --> C : <b>$step().</b> Số dòng cập nhật
+deactivate D
+ else Sản phẩm lẻ
+ C -> D : <b>$step().</b> Thêm product_reviews cho\nmặt hàng đủ điều kiện
+activate D
+D --> C : <b>$step().</b> Đánh giá hoặc rỗng
+deactivate D
+ end
+ alt Đã đánh giá hoặc đơn không đủ điều kiện
+ C --> U : <b>$step().</b> 409 REVIEW_NOT_ELIGIBLE
+ else Lưu thành công
+ C --> U : <b>$step().</b> 201 Đã lưu
+ end
+end
+deactivate C
+U --> K : <b>$step().</b> Hiển thị kết quả cho mục đã chọn
+@enduml

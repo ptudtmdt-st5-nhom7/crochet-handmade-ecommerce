@@ -1,0 +1,41 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam ArrowColor #56384A
+skinparam activityBackgroundColor #FFF5F7
+skinparam activityBorderColor #852D50
+skinparam activityDiamondBackgroundColor #FFF0CF
+skinparam activityDiamondBorderColor #976632
+skinparam swimlaneBorderColor #BFA4AF
+skinparam swimlaneTitleBackgroundColor #F8E8EF
+skinparam wrapWidth 215
+skinparam maxMessageSize 220
+title AD15 • Giá vốn, doanh thu và lợi nhuận
+|Quản lý|
+start
+:Chọn kỳ và nguồn dữ liệu;
+|Hệ thống Lenly|
+:Tổng hợp doanh thu hoàn thành và chi phí đã trả trong kỳ;
+if (Chi tiết khớp số đơn\nthiếu giá vốn?) then (Có)
+while (Còn đơn cần tính?) is (Có)
+:Đọc đơn tiếp theo;
+if (Có giá vốn đã chốt?) then (Có)
+:Dùng giá vốn đã chốt;
+else (Không)
+if (Đủ định mức?) then (Có)
+:Ước tính từ lượng vật tư, đơn giá và số lượng bán;
+else (Không)
+:Tách doanh thu chưa tính lãi;
+endif
+endif
+endwhile (Không)
+:Tính lãi bằng doanh thu đủ dữ liệu trừ giá vốn và chi phí;
+else (Không)
+:Để trống giá vốn và lợi nhuận;
+endif
+|Quản lý|
+:Xem chỉ số và biểu đồ;
+stop
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam nodesep 18
+skinparam ranksep 32
+skinparam usecaseBackgroundColor #FFF6F8
+skinparam usecaseBorderColor #852D50
+skinparam arrowColor #56384A
+skinparam rectangleBorderColor #BFA4AF
+skinparam actorBorderColor #60223B
+actor "Người chưa đăng nhập" as L
+actor "Khách đã đăng nhập" as R
+rectangle "Lenly Crochet • Tài khoản và truy cập" {
+usecase "UC01\nĐăng ký tài khoản" as U0
+usecase "UC02\nĐăng nhập" as U1
+usecase "UC03\nKhôi phục mật khẩu" as U2
+usecase "UC04\nCập nhật hồ sơ và avatar" as U3
+usecase "UC05\nQuản lý sổ địa chỉ" as U4
+usecase "UC06\nĐổi mật khẩu" as U5
+usecase "UC07\nĐăng xuất" as U6
+}
+L -- U0
+L -- U1
+L -- U2
+U3 -- R
+U4 -- R
+U5 -- R
+U6 -- R
+actor "Dịch vụ email" as E
+U2 -- E
+@enduml

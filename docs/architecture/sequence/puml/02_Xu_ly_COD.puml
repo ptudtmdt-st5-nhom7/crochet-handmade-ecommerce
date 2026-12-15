@@ -1,0 +1,97 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Giao hàng COD và cập nhật Dashboard
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Nhân viên" as K
+boundary "Đơn hàng" as U
+control "API quản trị" as C
+control "Dịch vụ đơn hàng" as S
+database "PostgreSQL" as D
+boundary "Dashboard" as A
+loop Hai bước liên tiếp khi hợp lệ
+ K -> U : <b>$step().</b> Chọn bước tiếp theo
+ U -> C : <b>$step().</b> POST confirm rồi POST\nstatus ở lượt sau
+activate C
+C -> S : <b>$step().</b> orders.confirm hoặc\nfulfillment.update
+activate S
+ S -> D : <b>$step().</b> Lưu trạng thái hợp lệ và lịch sử
+activate D
+D --> S : <b>$step().</b> Kết quả
+deactivate D
+ S --> C : <b>$step().</b> Trạng thái đơn
+deactivate S
+C --> U : <b>$step().</b> Trạng thái đơn
+deactivate C
+U --> K : <b>$step().</b> Hiển thị tiến độ
+end
+K -> U : <b>$step().</b> Chuyển sang Đang giao
+U -> C : <b>$step().</b> POST /admin/orders/:code/status
+activate C
+C -> S : <b>$step().</b> Chuyển sang shipping
+activate S
+opt Chưa xuất kho
+ S -> D : <b>$step().</b> Kiểm tra hàng giữ, trừ\ntồn và ghi thời điểm xuất
+activate D
+D --> S : <b>$step().</b> Đã xuất kho
+deactivate D
+end
+S -> D : <b>$step().</b> Lưu trạng thái và lịch sử
+S --> C : <b>$step().</b> Đang giao
+deactivate S
+C --> U : <b>$step().</b> Đang giao
+deactivate C
+U --> K : <b>$step().</b> Cập nhật đơn
+K -> U : <b>$step().</b> Xác nhận đã giao
+U -> C : <b>$step().</b> POST /admin/orders/:code/status
+activate C
+C -> S : <b>$step().</b> Yêu cầu completed
+activate S
+alt Chưa xác nhận thu tiền
+ S -> S : <b>$step().</b> Từ chối với PAYMENT_REQUIRED
+else Đã thu đủ
+ S -> D : <b>$step().</b> Ghi completed, paid,\nsố tiền và lịch sử
+activate D
+D --> S : <b>$step().</b> Đã lưu
+deactivate D
+end
+S --> C : <b>$step().</b> Kết quả cập nhật
+deactivate S
+C --> U : <b>$step().</b> Kết quả cập nhật
+deactivate C
+U --> K : <b>$step().</b> Hiển thị kết quả giao hàng
+== Dashboard đang mở ==
+loop Cứ 2,5 giây khi trang hiển thị và rảnh
+ A -> C : <b>$step().</b> GET /admin/revision?access=1
+ C --> A : <b>$step().</b> Phiên bản và quyền
+ opt Phiên bản thay đổi, quyền giữ nguyên
+ A -> C : <b>$step().</b> Tải báo cáo theo kỳ\nvà chế độ dữ liệu
+ activate C
+ C -> D : <b>$step().</b> Truy vấn báo cáo qua\ndịch vụ quản trị
+ activate D
+ D --> C : <b>$step().</b> Số liệu trong kỳ
+ deactivate D
+ C --> A : <b>$step().</b> Dữ liệu báo cáo
+ deactivate C
+ A -> A : <b>$step().</b> Vẽ lại biểu đồ và cập nhật chỉ số
+ end
+end
+@enduml

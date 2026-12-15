@@ -1,0 +1,33 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam nodesep 18
+skinparam ranksep 32
+skinparam usecaseBackgroundColor #FFF6F8
+skinparam usecaseBorderColor #852D50
+skinparam arrowColor #56384A
+skinparam rectangleBorderColor #BFA4AF
+skinparam actorBorderColor #60223B
+actor "Nhân viên bán hàng" as L
+actor "Quản trị viên" as R
+rectangle "Lenly Crochet • Xử lý đơn và hoàn tiền" {
+usecase "UC31\nTạo đơn tại cửa hàng" as U0
+usecase "UC32\nTra cứu và sửa đơn" as U1
+usecase "UC33\nXác nhận và chuẩn bị đơn" as U2
+usecase "UC34\nGiao hàng và xác nhận thu tiền" as U3
+usecase "UC35\nXử lý giao thất bại" as U4
+usecase "UC36\nHủy đơn từ quản trị" as U5
+usecase "UC37\nXử lý hoàn tiền" as U6
+}
+L -- U0
+L -- U1
+L -- U2
+L -- U3
+L -- U4
+L -- U5
+U6 -- R
+
+@enduml

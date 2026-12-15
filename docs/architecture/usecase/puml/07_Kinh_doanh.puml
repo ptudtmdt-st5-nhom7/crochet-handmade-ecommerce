@@ -1,0 +1,44 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam nodesep 18
+skinparam ranksep 32
+skinparam usecaseBackgroundColor #FFF6F8
+skinparam usecaseBorderColor #852D50
+skinparam arrowColor #56384A
+skinparam rectangleBorderColor #BFA4AF
+skinparam actorBorderColor #60223B
+actor "Quản lý" as L
+actor "Quản trị viên" as R
+rectangle "Lenly Crochet • Điều hành cửa hàng" {
+usecase "UC45\nXem Dashboard" as U0
+usecase "UC46\nQuản lý voucher và khuyến mãi" as U1
+usecase "UC47\nQuản lý đánh giá" as U2
+usecase "UC48\nQuản lý phí giao hàng" as U3
+usecase "UC49\nTheo dõi giá vốn" as U4
+usecase "UC50\nQuản lý chi phí và dòng tiền" as U5
+usecase "UC51\nQuản lý khách hàng" as U6
+usecase "UC52\nCấp, đổi và thu hồi quyền" as U7
+usecase "UC53\nXem báo cáo chuyên sâu" as U8
+usecase "UC54\nCài đặt và xem nhật ký" as U9
+usecase "UC55\nĐăng nhập quản trị" as Login
+usecase "UC56\nĐăng xuất quản trị" as Logout
+}
+actor "Người có quyền quản trị" as Staff
+Staff -- Login
+Staff -- Logout
+L -- U0
+L -- U1
+L -- U2
+L -- U3
+L -- U4
+L -- U5
+U6 -- R
+U7 -- R
+U8 -- R
+U9 -- R
+
+@enduml

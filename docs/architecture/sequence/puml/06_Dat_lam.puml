@@ -1,0 +1,90 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Đặt làm theo yêu cầu
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Khách hàng" as K
+boundary "Trang đặt làm" as U
+control "API đặt làm" as C
+control "custom.js" as S
+database "PostgreSQL" as D
+actor "Nhân viên" as N
+control "Thanh toán" as P
+K -> U : <b>$step().</b> Gửi mẫu và yêu cầu
+U -> C : <b>$step().</b> POST /custom/requests
+activate C
+C -> S : <b>$step().</b> Tạo yêu cầu cho tài khoản hiện tại
+activate S
+S -> D : <b>$step().</b> Lưu yêu cầu và tệp đính kèm nếu có
+activate D
+D --> S : <b>$step().</b> Mã yêu cầu
+deactivate D
+S --> C : <b>$step().</b> Mã yêu cầu
+deactivate S
+C --> U : <b>$step().</b> Mã yêu cầu
+deactivate C
+U --> K : <b>$step().</b> Chờ cửa hàng xem xét
+N -> C : <b>$step().</b> Gửi báo giá qua trang quản trị
+activate C
+C -> S : <b>$step().</b> review
+S -> D : <b>$step().</b> Lưu phiên bản báo giá,\ntiền cọc và hạn giao
+activate D
+D --> S : <b>$step().</b> Báo giá đã lưu
+deactivate D
+S --> C : <b>$step().</b> Trạng thái quoted
+C --> N : <b>$step().</b> Đã báo giá
+deactivate C
+K -> U : <b>$step().</b> Xem báo giá và chọn phản hồi
+U -> C : <b>$step().</b> POST /custom/requests/:id/decision
+activate C
+C -> S : <b>$step().</b> decide
+activate S
+S -> D : <b>$step().</b> Kiểm tra chủ yêu cầu,\nphiên bản và hiệu lực
+activate D
+D --> S : <b>$step().</b> Trạng thái báo giá
+deactivate D
+alt Hết hiệu lực hoặc sai phiên bản
+ S -> S : <b>$step().</b> Từ chối quyết định
+else Khách từ chối
+ S -> D : <b>$step().</b> Ghi declined
+else Khách chấp nhận báo giá hợp lệ
+ S -> D : <b>$step().</b> Tạo custom_orders gắn\nphiên bản đã duyệt
+end
+S --> C : <b>$step().</b> Kết quả quyết định
+deactivate S
+C --> U : <b>$step().</b> Kết quả quyết định
+deactivate C
+U --> K : <b>$step().</b> Hiển thị trạng thái
+opt Đơn đã tạo và thanh toán cọc thành công
+ P -> D : <b>$step().</b> Ghi deposited và queued
+activate D
+D --> P : <b>$step().</b> Đã lưu
+deactivate D
+ N -> C : <b>$step().</b> Bắt đầu làm qua trang quản trị
+ C -> S : <b>$step().</b> progress
+ S -> D : <b>$step().</b> Kiểm tra đủ cọc và cập nhật crafting
+activate D
+D --> S : <b>$step().</b> Kết quả
+deactivate D
+ S --> C : <b>$step().</b> Đang làm
+ C --> N : <b>$step().</b> Hiển thị tiến độ
+end
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam ArrowColor #56384A
+skinparam activityBackgroundColor #FFF5F7
+skinparam activityBorderColor #852D50
+skinparam activityDiamondBackgroundColor #FFF0CF
+skinparam activityDiamondBorderColor #976632
+skinparam swimlaneBorderColor #BFA4AF
+skinparam swimlaneTitleBackgroundColor #F8E8EF
+skinparam wrapWidth 215
+skinparam maxMessageSize 220
+title AD02 • Đăng nhập
+|Khách hàng|
+start
+repeat
+|Khách hàng|
+:Nhập thông tin đăng nhập và chọn ghi nhớ nếu cần;
+|Hệ thống Lenly|
+:Tìm tài khoản và đối chiếu mật khẩu;
+if (Tài khoản hoạt động\nvà mật khẩu đúng?) then (Có)
+|Hệ thống Lenly|
+:Lưu phiên theo thời hạn đã chọn và đặt cookie;
+else (Không)
+|Hệ thống Lenly|
+:Thông báo đăng nhập thất bại;
+endif
+|Khách hàng|
+:Xem kết quả đăng nhập;
+repeat while (Đăng nhập lỗi\nvà muốn thử lại?) is (Có) not (Không)
+stop
+@enduml

@@ -1,0 +1,49 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 14
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Hoàn kho sau khi nhận lại hàng
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Nhân viên bán hàng" as K
+boundary "Chi tiết đơn" as U
+control "API quản trị" as C
+control "fulfillment.js" as S
+
+database "PostgreSQL" as D
+
+K -> U : <b>$step().</b> Kiểm hàng trả về và xác\nnhận có thể bán lại
+U -> C ++ : <b>$step().</b> POST /admin/orders/:code/status
+C -> S ++ : <b>$step().</b> return_stock và checked
+S -> D ++ : <b>$step().</b> Khóa và đọc đơn
+D --> S -- : <b>$step().</b> Trạng thái và thời điểm xuất, hoàn
+alt Đơn không phải đã hủy hoặc giao thất bại
+S -> S : <b>$step().</b> Từ chối chuyển trạng thái
+else Chưa xuất, đã hoàn hoặc chưa kiểm hàng
+S -> S : <b>$step().</b> Từ chối cộng tồn
+else Đủ điều kiện hoàn
+S -> D ++ : <b>$step().</b> Cộng số lượng từng\nbiến thể theo dòng đơn
+D --> S -- : <b>$step().</b> Đã cập nhật tồn
+S -> D : <b>$step().</b> Đặt stock_returned_at\nvà ghi sự kiện hoàn
+S -> D : <b>$step().</b> Xác nhận giao dịch
+end
+S --> C -- : <b>$step().</b> Trạng thái đơn hiện có hoặc lỗi
+C --> U -- : <b>$step().</b> Kết quả hoàn kho
+U --> K : <b>$step().</b> Hiển thị kết quả
+@enduml

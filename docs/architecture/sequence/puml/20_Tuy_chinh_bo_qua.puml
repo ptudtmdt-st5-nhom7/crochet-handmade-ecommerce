@@ -1,0 +1,67 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 14
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Tùy chỉnh bộ quà theo ngân sách
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Khách hàng" as K
+boundary "Trang chọn quà" as U
+
+control "gift-builder.js" as S
+control "cart.js" as G
+database "localStorage" as D
+
+K -> U : <b>$step().</b> Nhập ngân sách và yêu cầu gợi ý
+U -> S ++ : <b>$step().</b> Kiểm tra khoảng tiền\nvà danh sách hàng
+S --> U -- : <b>$step().</b> Gợi ý hoặc lỗi
+alt Không đủ điều kiện gợi ý
+U --> K : <b>$step().</b> Hiển thị lý do
+else Có gợi ý phù hợp
+loop Khách điều chỉnh bộ quà
+K -> U : <b>$step().</b> Chọn món, thành phần và số bộ
+U -> S ++ : <b>$step().</b> Tính lại tổng và kiểm tra bản nháp
+S --> U -- : <b>$step().</b> Giá trị và cảnh báo
+U --> K : <b>$step().</b> Hiển thị bộ quà hiện tại
+end
+K -> U : <b>$step().</b> Chọn thêm vào giỏ
+U -> S ++ : <b>$step().</b> Kiểm tra dữ liệu lần cuối
+alt Cấu hình không hợp lệ
+S -> S : <b>$step().</b> Giữ bản nháp và chặn thêm
+else Cấu hình hợp lệ
+opt Tổng tiền ≥ ngân sách tối đa
+S --> U : <b>$step().</b> Yêu cầu xác nhận
+U --> K : <b>$step().</b> Cảnh báo ngân sách
+K -> U : <b>$step().</b> Tiếp tục hoặc quay lại
+U -> S : <b>$step().</b> Kết quả lựa chọn
+end
+opt Trong ngân sách hoặc đã xác nhận
+S -> G ++ : <b>$step().</b> addGiftSet trong khóa giỏ
+G -> G : <b>$step().</b> Kiểm tra số lượng và tồn khả dụng
+opt Giỏ hợp lệ
+G -> D ++ : <b>$step().</b> Lưu cả bộ trong một dòng giỏ
+D --> G -- : <b>$step().</b> Trạng thái lưu
+end
+G --> S -- : <b>$step().</b> Kết quả thêm bộ
+end
+end
+S --> U -- : <b>$step().</b> Trạng thái giỏ
+U --> K : <b>$step().</b> Hiển thị kết quả hoặc giữ bản nháp
+end
+@enduml

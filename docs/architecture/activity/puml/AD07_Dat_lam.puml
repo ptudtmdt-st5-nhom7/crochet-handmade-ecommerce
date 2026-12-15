@@ -1,0 +1,101 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam ArrowColor #56384A
+skinparam activityBackgroundColor #FFF5F7
+skinparam activityBorderColor #852D50
+skinparam activityDiamondBackgroundColor #FFF0CF
+skinparam activityDiamondBorderColor #976632
+skinparam swimlaneBorderColor #BFA4AF
+skinparam swimlaneTitleBackgroundColor #F8E8EF
+skinparam wrapWidth 215
+skinparam maxMessageSize 220
+title AD07 • Đặt làm theo yêu cầu
+|Khách hàng|
+start
+:Mở trang đặt làm;
+|Hệ thống Lenly|
+:Đọc cấu hình nhận yêu cầu;
+if (Chọn gửi trên\nweb khi được bật?) then (Có)
+|Khách hàng|
+repeat
+|Khách hàng|
+:Đăng nhập và gửi thông tin mẫu;
+|Hệ thống Lenly|
+:Kiểm tra yêu cầu rồi lưu hoặc báo lỗi;
+|Khách hàng|
+repeat while (Yêu cầu lỗi và muốn sửa?) is (Có) not (Không)
+else (Không)
+|Khách hàng|
+:Trao đổi mẫu qua Zalo;
+|Nhân viên|
+if (Đã thống nhất\nlập hồ sơ?) then (Có)
+|Nhân viên|
+:Nhập yêu cầu vào trang quản trị;
+else (Không)
+|Nhân viên|
+:Tiếp tục tư vấn ngoài website;
+endif
+endif
+|Nhân viên|
+if (Đã có hồ sơ để\nbáo giá?) then (Có)
+|Nhân viên|
+:Xem xét mẫu và lập báo giá;
+|Hệ thống Lenly|
+:Lưu phiên bản, thời hạn và mức cọc;
+|Khách hàng|
+:Phản hồi báo giá;
+|Hệ thống Lenly|
+:Kiểm tra quyền và hiệu lực;
+if (Khách đồng ý với\nbáo giá còn hiệu lực?) then (Có)
+|Hệ thống Lenly|
+:Tạo đơn chờ đặt cọc;
+|Khách hàng|
+:Thực hiện đặt cọc;
+|Hệ thống Lenly|
+if (Đã ghi nhận đủ cọc?) then (Có)
+|Hệ thống Lenly|
+:Chuyển đơn vào hàng chờ;
+|Nhân viên|
+:Bắt đầu làm khi đủ cọc;
+:Đóng gói và chuyển sang đang giao;
+repeat
+|Nhân viên|
+:Giao hàng và ghi nhận kết quả;
+|Hệ thống Lenly|
+if (Giao thất bại?) then (Có)
+|Nhân viên|
+:Nhập lý do giao thất bại;
+|Hệ thống Lenly|
+:Lưu thất bại và kiểm tra điều kiện giao lại;
+if (Lần đầu và khách đồng ý?) then (Có)
+:Ghi sự kiện giao lại và chuyển sang đang giao;
+endif
+endif
+repeat while (Thất bại, khách đồng ý\nvà chưa giao lại?) is (Có) not (Không)
+if (Giao thành công?) then (Có)
+|Nhân viên|
+:Xác nhận khoản còn phải thu;
+|Hệ thống Lenly|
+if (Đã đủ tiền?) then (Có)
+:Ghi hoàn thành và đã thanh toán;
+else (Không)
+:Từ chối hoàn thành;
+endif
+else (Không)
+|Hệ thống Lenly|
+:Giữ trạng thái giao thất bại;
+endif
+else (Không)
+|Hệ thống Lenly|
+:Chưa cho phép bắt đầu làm;
+endif
+else (Không)
+|Hệ thống Lenly|
+:Ghi từ chối hoặc báo giá không còn hiệu lực;
+endif
+endif
+stop
+@enduml

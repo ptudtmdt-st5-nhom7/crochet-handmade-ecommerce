@@ -1,0 +1,74 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Cập nhật sản phẩm
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Quản trị viên" as K
+boundary "Trang sản phẩm" as U
+control "AdminController" as C
+control "admin.js" as S
+database "PostgreSQL" as D
+K -> U : <b>$step().</b> Chọn Chỉnh sửa trên một sản phẩm
+U --> K : <b>$step().</b> Hiển thị thông tin hiện tại
+K -> U : <b>$step().</b> Chỉnh thông tin và lưu
+U -> C : <b>$step().</b> POST /admin/manage/products
+activate C
+C -> C : <b>$step().</b> Kiểm tra phiên và\nquyền qua middleware
+break Không có quyền truy cập
+ C --> U : <b>$step().</b> 401 hoặc 403
+ U --> K : <b>$step().</b> Yêu cầu đăng nhập\nhoặc báo thiếu quyền
+end
+C -> S : <b>$step().</b> save(dữ liệu, người thực hiện)
+activate S
+S -> D : <b>$step().</b> BEGIN
+opt Có tải ảnh mới
+ S -> S : <b>$step().</b> Kiểm tra định dạng\nWebP và dung lượng
+ opt Ảnh hợp lệ
+ S -> D : <b>$step().</b> Lưu ảnh vào studio_images
+ end
+end
+S -> S : <b>$step().</b> Kiểm tra thông tin sản phẩm
+alt Ảnh hoặc thông tin không hợp lệ
+ S -> D : <b>$step().</b> ROLLBACK
+else Dữ liệu hợp lệ
+ S -> D : <b>$step().</b> Ghi theo mã với ON\nCONFLICT DO UPDATE
+ activate D
+ D --> S : <b>$step().</b> Dòng đã ghi hoặc kết quả lỗi
+ deactivate D
+ alt Sản phẩm đã lưu trữ hoặc tham chiếu sai
+ S -> D : <b>$step().</b> ROLLBACK
+ else Ghi thành công
+ S -> D : <b>$step().</b> Ghi nhật ký saved và COMMIT
+ D --> S : <b>$step().</b> Đã lưu
+ end
+end
+S --> C : <b>$step().</b> Sản phẩm đã lưu hoặc lỗi
+deactivate S
+C --> U : <b>$step().</b> Trả kết quả
+deactivate C
+alt Thành công
+ U -> C : <b>$step().</b> Tải lại danh sách sản phẩm
+ C --> U : <b>$step().</b> Danh sách mới
+ U --> K : <b>$step().</b> Hiển thị danh sách đã cập nhật
+else Thao tác thất bại
+ U --> K : <b>$step().</b> Hiển thị lý do
+end
+@enduml

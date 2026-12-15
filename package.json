@@ -6,10 +6,10 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "presentation": "node scripts/presentation.cjs",
+    "presentation": "node scripts/demo/presentation.cjs",
     "start": "npm start --workspace=backend",
     "dev": "npm run dev --workspace=backend",
-    "check": "node scripts/check-env.js",
+    "check": "node scripts/setup/check-env.js",
     "db:migrate": "node database/migrate.js",
     "db:status": "node database/migrate.js status",
     "db:seed": "node database/seed.js required",

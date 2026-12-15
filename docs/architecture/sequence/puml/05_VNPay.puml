@@ -1,0 +1,85 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 15
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Thanh toán VNPay Sandbox
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Khách hàng" as K
+boundary "Trang thanh toán" as U
+control "API thanh toán" as C
+control "payments.js" as S
+database "PostgreSQL" as D
+participant "VNPay Sandbox" as V
+K -> U : <b>$step().</b> Thanh toán đơn đang chờ trả tiền
+U -> C : <b>$step().</b> POST /payments/start
+activate C
+C -> S : <b>$step().</b> Khởi tạo thanh toán
+activate S
+S -> D : <b>$step().</b> Kiểm tra đơn và tìm\nhoặc tạo giao dịch
+activate D
+D --> S : <b>$step().</b> Mã giao dịch, số tiền\nvà hạn thanh toán
+deactivate D
+S -> S : <b>$step().</b> Ký liên kết thanh toán
+S --> C : <b>$step().</b> URL thanh toán
+deactivate S
+C --> U : <b>$step().</b> URL thanh toán
+deactivate C
+U --> K : <b>$step().</b> Chuyển đến VNPay
+K -> V : <b>$step().</b> Thực hiện thanh toán
+par Thông báo giữa hai máy chủ
+ V -> C : <b>$step().</b> GET /payments/vnpay/ipn
+ activate C
+ C -> S : <b>$step().</b> ipn(query)
+ activate S
+ S -> S : <b>$step().</b> Xác minh chữ ký và mã đơn vị
+ alt Chữ ký sai
+ S -> S : <b>$step().</b> RspCode 97
+ else Chữ ký hợp lệ
+ S -> D : <b>$step().</b> Khóa và đối chiếu giao\ndịch, đơn, số tiền
+activate D
+D --> S : <b>$step().</b> Dữ liệu đã lưu
+deactivate D
+ alt Đã xác nhận trước đó
+ S -> S : <b>$step().</b> RspCode 02, không ghi nhận lần hai
+ else Thanh toán thành công và đơn hợp lệ
+ S -> D : <b>$step().</b> Ghi paid và chuyển đơn\nmua sẵn sang pending
+ else Có tiền về sau khi đơn đã hủy
+ S -> D : <b>$step().</b> Ghi nhận tiền và yêu cầu hoàn
+ else Kết quả không thành công
+ S -> S : <b>$step().</b> Xử lý theo kết quả,\nkhông ghi nhận đã thu
+ end
+ end
+ S --> C : <b>$step().</b> Mã phản hồi IPN
+ deactivate S
+ C --> V : <b>$step().</b> Trả RspCode
+ deactivate C
+else Trình duyệt quay về
+ V --> U : <b>$step().</b> Chuyển hướng về trang kết quả
+ U -> C : <b>$step().</b> GET /payments/result với mã giao dịch
+ C -> S : <b>$step().</b> Tra cứu cho khách đã đăng nhập
+ S -> D : <b>$step().</b> Đọc trạng thái thanh toán
+activate D
+D --> S : <b>$step().</b> Kết quả hiện có
+deactivate D
+ S --> C : <b>$step().</b> Trạng thái
+ C --> U : <b>$step().</b> Kết quả máy chủ đã ghi nhận
+ U --> K : <b>$step().</b> Hiển thị trạng thái hiện tại
+end
+@enduml

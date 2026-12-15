@@ -1,0 +1,58 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 400
+skinparam ParticipantPadding 14
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineThickness 1.5
+    LineStyle 6-5
+  }
+}
+</style>
+hide footbox
+mainframe sd Giá vốn và lợi nhuận trên Dashboard
+!$n = 0
+!function $step()
+!global $n = $n + 1
+!return $n
+!endfunction
+actor "Quản lý" as K
+boundary "Dashboard" as U
+control "API quản trị" as C
+control "admin.js" as S
+
+database "PostgreSQL" as D
+control "studio.js" as T
+K -> U : <b>$step().</b> Chọn kỳ báo cáo và chế độ dữ liệu
+U -> C ++ : <b>$step().</b> GET /admin/manage/dashboard
+C -> S ++ : <b>$step().</b> Đọc số liệu theo kỳ
+S -> D ++ : <b>$step().</b> Tổng hợp đơn mua sẵn,\nđặt làm và chi phí
+D -> D : <b>$step().</b> Cộng từng tích định\nmức × đơn giá vật tư
+D -> D : <b>$step().</b> Tổng hợp theo số lượng\nvà quy cách biến thể
+D -> D : <b>$step().</b> Nhóm đơn hoàn thành\nvà chi phí theo ngày
+D --> S -- : <b>$step().</b> Doanh thu, giá vốn đã chốt,\nchi phí và đơn thiếu giá vốn
+S --> C -- : <b>$step().</b> Chuỗi số liệu ngày
+C --> U -- : <b>$step().</b> Dữ liệu báo cáo
+U -> T ++ : <b>$step().</b> calculate với chế độ tạm tính
+alt Tất cả đơn đã chốt giá vốn
+T -> T : <b>$step().</b> Lãi = doanh thu − giá vốn − chi phí
+else Có đủ chi tiết đơn chưa chốt
+loop Mỗi đơn chưa chốt
+alt Có ước tính đã lưu hoặc đủ định mức
+T -> T : <b>$step().</b> Cộng giá vốn ước tính đúng một lần
+else Thiếu cả hai
+T -> T : <b>$step().</b> Tách riêng doanh thu chưa tính lãi
+end
+end
+T -> T : <b>$step().</b> Lãi tạm = doanh thu đủ dữ\nliệu − tổng giá vốn − chi phí
+else Chi tiết không khớp số đơn thiếu giá vốn
+T -> T : <b>$step().</b> Để trống giá vốn và lợi nhuận
+end
+T --> U -- : <b>$step().</b> Chỉ số và mức độ đầy đủ
+U --> K : <b>$step().</b> Cập nhật thẻ chỉ số và biểu đồ
+@enduml
