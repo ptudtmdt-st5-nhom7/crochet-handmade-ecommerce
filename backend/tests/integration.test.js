@@ -304,6 +304,29 @@ test('Đơn quà lưu 7 món và 3 phụ kiện đúng số lượng', async () 
     Object.fromEntries(items.map(i=>[i.variantId,i.quantity])));
 });
 
+test('Báo giá không làm mới admin, tạo đơn giữ voucher và hủy trả lượt theo cấu hình',async()=>{
+  const a=session(),admin=session();
+  await a('/account/register',{name:'Thử voucher',email:'voucher@example.invalid',password:randomUUID()},201);
+  await admin('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  for(const release of [true,false]){
+    const code=release?'QARETURN':'QAKEEP';
+    await pool.query("INSERT INTO shop_vouchers(code,kind,amount,max_uses,ends_at,return_on_customer_cancel) VALUES($1,'fixed',1000,1,now()+interval '1 day',$2)",[code,release]);
+    const body={items:[{variantId:'KC-002-DEFAULT',quantity:1}],areaId:'province-79',recipient:'Khách thử',
+      phone:'0900000000',address:'Địa chỉ mẫu',paymentMethod:'cod',voucherCode:code};
+    const before=await admin('/admin/revision');
+    const q=await a('/cod/quote',body);
+    assert.equal(q.voucherDiscount,1000);
+    assert.equal(await admin('/admin/revision'),before);
+    const order=await a('/cod/orders',{...body,quoteVersion:q.quoteVersion,requestKey:randomUUID()},201);
+    assert.notEqual(await admin('/admin/revision'),before);
+    await a('/cod/quote',body,422);
+    await a('/account/orders/'+order.code+'/cancel',{reason:'Đổi ý'});
+    await a('/cod/quote',body,release?200:422);
+    const v=(await admin('/admin/manage/vouchers')).find(row=>row.code===code);
+    assert.equal(v.used,release?0:1);
+  }
+});
+
 test('Giữ kho, hủy, giao thất bại, hoàn kho và hoàn tiền một lần',async()=>{
   const a=session(),s=session();
   const user=await a('/account/register',{name:'Khách thử',email:'audit@example.invalid',password:randomUUID()},201);

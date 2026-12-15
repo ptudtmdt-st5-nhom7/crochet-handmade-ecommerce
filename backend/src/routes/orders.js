@@ -14,7 +14,8 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
   const router = express.Router();
   let revision = randomBytes(12).toString('hex');
   router.use((req,res,next)=>{
-    if(['POST','PUT','PATCH','DELETE'].includes(req.method))res.once('finish',()=>{
+    const quote = req.method === 'POST' && ['/cod/quote','/admin/orders/quote'].includes(req.path);
+    if(!quote && ['POST','PUT','PATCH','DELETE'].includes(req.method))res.once('finish',()=>{
       if(res.statusCode<400)revision=randomBytes(12).toString('hex');
     });
     next();
