@@ -65,8 +65,8 @@ function addReviewRoutes(router, pool, orders, accounts, endpoint) {
     const account=await accounts.current(req);
     if(account?.role!=='customer')throw new OrderError(401,'CUSTOMER_REQUIRED','Vui lòng đăng nhập.');
     const rating=req.body?.rating, comment=cleanText(req.body?.comment);
-    if(!Number.isInteger(rating)||rating<1||rating>5||!comment||comment.length>500)
-      throw new OrderError(400,'INVALID_REVIEW','Chọn số sao và nhập nhận xét tối đa 500 ký tự.');
+    if(!Number.isInteger(rating)||rating<1||rating>5||(req.body?.comment != null && typeof req.body.comment !== 'string') || comment.length>500)
+      throw new OrderError(400,'INVALID_REVIEW','Chọn từ 1 đến 5 sao. Nhận xét tối đa 500 ký tự.');
     const result=await pool.query(`UPDATE order_review_groups g SET rating=$4,comment=$5,created_at=now()
       FROM cod_orders o WHERE o.id=g.order_id AND o.account_id=$1 AND o.code=$2 AND o.status='completed'
       AND g.group_key=$3 AND g.rating IS NULL`,[account.id,requestedOrder(req.params.code),req.params.id,rating,comment]);
@@ -77,8 +77,8 @@ function addReviewRoutes(router, pool, orders, accounts, endpoint) {
     const id = productId(req);
     const rating = req.body?.rating;
     const comment = cleanText(req.body?.comment);
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5 || !comment || comment.length > 500) {
-      throw new OrderError(400, "INVALID_REVIEW", "Chọn từ 1 đến 5 sao và nhập nhận xét tối đa 500 ký tự.");
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5 || (req.body?.comment != null && typeof req.body.comment !== 'string') || comment.length > 500) {
+      throw new OrderError(400, "INVALID_REVIEW", "Chọn từ 1 đến 5 sao. Nhận xét tối đa 500 ký tự.");
     }
 
     let accountId = null;

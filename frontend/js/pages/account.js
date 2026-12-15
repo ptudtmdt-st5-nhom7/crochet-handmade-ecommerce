@@ -23,7 +23,8 @@ function orderReviewButton(order,products){
             card.append(label);
             function showSaved(){
                 const stars=node('p','★'.repeat(product.rating)+'☆'.repeat(5-product.rating),{class:'stars'});
-                card.replaceChildren(label,stars,node('p',product.comment));
+                card.replaceChildren(label,stars);
+                if(product.comment)card.append(node('p',product.comment));
                 if(product.reply)card.append(node('p','Lenly phản hồi: '+product.reply));
             }
             if(product.reviewed)showSaved();
@@ -49,7 +50,7 @@ function orderReviewButton(order,products){
                     radio.onchange=()=>Array.from(stars.children).forEach((s,n)=>s.classList.toggle('lit',n<i));
                     star.append(radio,node('span','★'));stars.append(star);
                 }
-                form.append(stars,node('textarea',null,{name:'comment',required:'',maxlength:500,rows:3,'aria-label':'Nhận xét',
+                form.append(stars,node('textarea',null,{name:'comment',maxlength:500,rows:3,'aria-label':'Nhận xét',
                     placeholder:product.grouped?'Bạn thấy cả bộ thế nào?':'Chia sẻ cảm nhận của bạn…'}),error,action('Gửi đánh giá',null,true));
                 let toggle;
                 if(products.length>1){

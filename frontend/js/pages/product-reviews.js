@@ -42,8 +42,8 @@ function reviewItem(review, publicReview = false) {
         class: 'review-stars', 'aria-hidden': 'true',
     });
     item.append(stars, node('strong', publicReview ? `${review.rating}/5 · Khách đã mua` : `${review.rating}/5`),
-        node('time', dateFormat.format(new Date(review.createdAt)), { datetime: review.createdAt }),
-        node('p', review.comment));
+        node('time', dateFormat.format(new Date(review.createdAt)), { datetime: review.createdAt }));
+    if(review.comment)item.append(node('p', review.comment));
     if (review.reply) {
         const response=node('blockquote');
         response.append(node('strong','Lenly phản hồi'),node('p',review.reply));
@@ -86,7 +86,7 @@ async function initializeProductReviews(section) {
             stars.append(label);
         }
         form.append(stars);
-        field(form, 'Nhận xét', 'comment', { type: 'textarea', required: '', maxlength: 500, rows: 3 });
+        field(form, 'Nhận xét', 'comment', { type: 'textarea', maxlength: 500, rows: 3 });
         const button = node('button', 'Gửi đánh giá', { type: 'submit', class: 'button button-primary' });
         form.append(button);
         form.addEventListener('submit', async event => {
