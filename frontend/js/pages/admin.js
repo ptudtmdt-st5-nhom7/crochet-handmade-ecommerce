@@ -12,10 +12,10 @@ function api(path,data){
     return request(path,data);
 }
 async function configurePresentation(){
-    if(!['127.0.0.1','localhost'].includes(location.hostname))return;
+    const local=['127.0.0.1','localhost'].includes(location.hostname);
     const res=await fetch('/health',{cache:'no-store'}).catch(()=>null);
     if(res?.headers.get('X-Lenly-Preview')!=='available')return;
-    presentation=localStorage.getItem('studio.presentation')!=='off';
+    presentation=(localStorage.getItem('studio.presentation')??(local?'on':'off'))==='on';
     const choice=node('select',null,{'aria-label':'Nguồn dữ liệu',class:'source-choice'});
     choice.append(new Option('Thật + mẫu','on'),new Option('Chỉ dữ liệu thật','off'));
     choice.value=presentation?'on':'off';
@@ -138,13 +138,13 @@ function dashboardView(rows,previous,recent,stock,refunds,live) {
     const metricItems = [
         ['Đơn hoàn thành trong kỳ',rows.daily.reduce((n,d)=>n+Number(d.completed),0)],
         ['Doanh thu đã giao',formatMoney(calculate(rows.daily).revenue)],
-        ['Giá trị đơn đặt trong kỳ',formatMoney(rows.order_value)],
+        ['Giá trị đơn còn hiệu lực và đã giao',formatMoney(rows.order_value)],
         ['Đã thu từ đơn đặt trong kỳ',formatMoney(rows.revenue)],
         ['Đơn đặt trong kỳ',rows.orders],
         ['Đơn đã hủy',rows.cancelled_orders],
         ['Tài khoản khách mới trong kỳ',rows.customers],
         ['Khách đã mua trong kỳ',rows.buyers],
-        ['Sản phẩm chờ giao',Number(rows.waiting_ready ?? 0) + Number(rows.waiting_custom ?? 0)],
+        ['Sản phẩm đã xác nhận, chờ gửi',Number(rows.waiting_ready ?? 0) + Number(rows.waiting_custom ?? 0)],
     ];
     for(const [title,glyph,indices] of [
         ['Đơn hàng','package',[4,0,5]],
@@ -165,7 +165,11 @@ function dashboardView(rows,previous,recent,stock,refunds,live) {
         metrics.append(group);
     }
     const report=node('details',null,{class:'card live-report'});
-    report.append(node('summary','Chi tiết kinh doanh'),metrics);
+    const summary=node('summary','Chi tiết kinh doanh');
+    summary.append(node('span',presentation?'Thật + mẫu':'Chỉ dữ liệu thật',{class:'business-source'}));
+    report.append(summary,metrics);
+    const outstanding=Number(rows.order_value)-Number(rows.revenue);
+    if(outstanding>0)report.append(node('p','Còn phải thu từ đơn đặt trong kỳ: '+formatMoney(outstanding),{class:'sub'}));
 
     const grid = node('div', null, { class:'admin-dashboard-grid' });
     const statuses=node('div',null,{class:'business-status'});
@@ -1043,7 +1047,7 @@ async function manage(section, view) {
         view.append(...dashboardView(rows,previous,recent,stock,refunds,live));
         const count=live.daily.reduce((n,r)=>n+Number(r.completed),0);
         const revenue=view.querySelectorAll('.focus .stat')[1];
-        const line=node('div',count+' đơn thật hoàn thành'+(presentation?' • '+formatMoney(calculate(live.daily).revenue):''),{class:'real-sales'});
+        const line=node('div',count+(presentation?' đơn thật hoàn thành':' đơn hoàn thành')+(presentation?' • '+formatMoney(calculate(live.daily).revenue):''),{class:'real-sales'});
         line.title='Theo ngày giao thành công, gồm phí vận chuyển';
         revenue.append(line);
 

@@ -1233,3 +1233,5 @@ dialog .role-option input[type=radio]{width:16px;height:16px;min-height:0;margin
 .breakdown-row b{text-align:right}
 .business-guide{border-top:1px solid #eee3e7;margin-top:14px;padding-top:13px;font-size:12px}
 @container(max-width:980px){.business-grid{grid-template-columns:1fr;gap:8px}.business-grid section{padding:12px 16px}.business-grid dl>div{padding:5px 0}}
+
+.live-report .business-source{margin:0 12px 0 auto;font-size:12px;color:#795166;font-weight:500}

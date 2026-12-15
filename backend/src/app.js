@@ -6,8 +6,13 @@ const { createAccounts } = require("./services/accounts");
 const { sendError, isDatabaseUnavailable } = require('./utils/http');
 const handleError = require('./middlewares/error');
 
-function createApp(pool) {
+function createApp(pool,{preview=false}={}) {
   const app = express();
+  if(preview){
+    const {previewPool,previewRequest}=require('./services/preview');
+    pool=previewPool(pool);
+    app.use(previewRequest);
+  }
   const accounts = createAccounts(pool);
   const proxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
   if (Number.isInteger(proxyHops) && proxyHops > 0) {

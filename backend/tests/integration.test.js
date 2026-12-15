@@ -24,7 +24,7 @@ before(async () => {
   created = true;
   pool = new Pool({database:name});
   for (const mode of ['migrate','required','demo']) await run(pool,mode);
-  server = require('../src/app').createApp(pool).listen(0,'127.0.0.1');
+  server = require('../src/app').createApp(pool,{preview:true}).listen(0,'127.0.0.1');
   await once(server,'listening');
   origin = 'http://127.0.0.1:' + server.address().port;
 });
@@ -542,4 +542,17 @@ test('Phân quyền ngay cả khi chưa mua, kiểm tra lại quyền trên phi�
   await employee('/admin/manage/users',null,403);
   await grant(null);
   await employee('/admin/access',null,401);
+});
+
+test('Admin preview adds sample orders only to the selected read',async()=>{
+  const staff=session();
+  await staff('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  const path='/admin/manage/dashboard?from=2026-12-01&to=2026-12-31';
+  const before=await staff(path);
+  const [mixed,real]=await Promise.all([staff(path+'&presentation=1'),staff(path)]);
+  assert.equal(Number(real.orders),Number(before.orders));
+  assert.equal(Number(mixed.orders)-Number(real.orders),99);
+  const total=report=>report.daily.reduce((a,d)=>a+Number(d.revenue),0);
+  assert.equal(total(mixed)-total(real),50000000);
+  assert.equal(total(await staff(path)),total(real));
 });

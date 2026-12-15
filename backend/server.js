@@ -17,7 +17,7 @@ start().catch(async error => {
 });
 
 function listen() {
-  const server = createApp(pool).listen(port, host);
+  const server = createApp(pool,{preview:process.env.RENDER==='true'}).listen(port, host);
   server.once('listening', () => {
     console.log('Lenly http://' + host + ':' + port);
     startOrderMail(pool);

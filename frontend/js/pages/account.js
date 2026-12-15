@@ -61,7 +61,7 @@ function orderReviewButton(order,products){
 import { updateAccountShortcut } from '../components/account-shortcut.js';
 import { customerYarnQuantity } from '../utils/yarn.js';
 import { orderAddress, provinceLabel, provinceChoices, streetAddress } from '../utils/delivery-address.js';
-import { renderAuthCard } from './account-auth.js';
+import { renderAuthCard } from './account-auth.js?v=20261215-2';
 
 const guestPanel = find('[data-account-guest]');
 const dashboard = find('[data-account-dashboard]');

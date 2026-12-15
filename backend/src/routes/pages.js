@@ -7,7 +7,7 @@ module.exports = function mountPages(app, accounts) {
   // Chỉ lưu tài nguyên tĩnh trên Render. Dev local luôn kiểm tra bản mới.
   const onRender = process.env.RENDER === 'true';
   const images = { index: false, maxAge: onRender ? '1h' : 0 };
-  const code = { index: false, maxAge: onRender ? '2m' : 0 };
+  const code = { index: false, maxAge: 0 };
   for (const directory of ['css', 'assets', 'js']) {
     app.use('/' + directory, express.static(path.join(storeRoot, directory), directory === 'assets' ? images : code));
   }
