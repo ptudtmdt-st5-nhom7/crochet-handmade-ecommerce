@@ -20,3 +20,5 @@
 - [Mẫu HTML cũ](archive/templates/)
 
 Các thư mục `history/` lưu hồ sơ theo từng giai đoạn. Đường dẫn và lệnh trong ví dụ cũ có thể đã thay đổi. Khi chạy bản hiện tại, dùng hướng dẫn cài đặt ở đầu trang.
+
+- [Dữ liệu mẫu trên Render và Neon](architecture/du-lieu-mau.md)
