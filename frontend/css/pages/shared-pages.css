@@ -922,3 +922,9 @@ dialog.order-feedback{box-sizing:border-box;margin:auto;width:min(490px,94vw);ma
 .order-feedback [role=alert]{color:#a12043}
 .order-feedback [role=alert]:empty{display:none}
 .order-feedback-open.button{font-size:14px;min-height:40px;padding:8px 18px}
+
+.order-feedback form[hidden]{display:none}
+.order-feedback .review-progress{display:block;margin-top:6px;color:#875268}
+.order-feedback section>div>button{margin-left:auto;flex:none;background:#faedf1;color:#922148;border:0;border-radius:9px;padding:8px 12px;font-size:14px;cursor:pointer;width:auto}
+.order-feedback section>div>button:hover{background:#f5dce5}
+.order-feedback section>p.stars{font-size:20px}

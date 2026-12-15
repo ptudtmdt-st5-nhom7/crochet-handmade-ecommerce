@@ -10,6 +10,10 @@ function orderReviewButton(order,products){
         close.setAttribute('aria-label','Đóng');
         top.append(node('h2','Đánh giá đơn hàng',{id:'feedback-title'}),close);
         dialog.append(top,node('small',order.code));
+        let collapse;
+        const progress=node('small',null,{class:'review-progress'});
+        const updateCount=()=>progress.textContent='Đã đánh giá '+products.filter(p=>p.reviewed).length+'/'+products.length;
+        if(products.length>1){updateCount();dialog.append(progress)}
         for(const product of products){
             const card=node('section');
             const label=node('div');
@@ -32,6 +36,8 @@ function orderReviewButton(order,products){
                     try{
                         await api(path,{orderCode:order.code,rating:Number(rating),comment:comment.trim()});
                         Object.assign(product,{reviewed:true,rating:Number(rating),comment:comment.trim()});
+                        toggle?.remove();
+                        updateCount();
                         showSaved();
                         card.append(node('small','Đã gửi đánh giá',{role:'status'}));
                     }catch(e){error.textContent=e.message}
@@ -45,6 +51,23 @@ function orderReviewButton(order,products){
                 }
                 form.append(stars,node('textarea',null,{name:'comment',required:'',maxlength:500,rows:3,'aria-label':'Nhận xét',
                     placeholder:product.grouped?'Bạn thấy cả bộ thế nào?':'Chia sẻ cảm nhận của bạn…'}),error,action('Gửi đánh giá',null,true));
+                let toggle;
+                if(products.length>1){
+                    function expand(open){
+                        form.hidden=!open;
+                        toggle.textContent=open?'Thu gọn':'Đánh giá';
+                        toggle.setAttribute('aria-expanded',String(open));
+                        toggle.setAttribute('aria-label',toggle.textContent+' '+product.name);
+                    }
+                    toggle=action('Đánh giá',()=>{
+                        const open=form.hidden;
+                        collapse?.();
+                        expand(open);
+                        collapse=open?()=>expand(false):null;
+                    });
+                    expand(false);
+                    label.append(toggle);
+                }
                 card.append(form);
             }
             dialog.append(card);
