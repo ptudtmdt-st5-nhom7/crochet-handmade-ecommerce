@@ -219,10 +219,15 @@ function plot(root,key,current,previous,range,prior){
     const a=series(current,range.from,end),b=series(previous,prior.from,prior.to);
     const show=compareState.mode!=='off';if(!show)b.forEach(p=>p.n=null);
     const vals=[...a,...b].map(x=>x.n).filter(n=>n!==null);
-    const scale=Math.max(...vals.map(Math.abs))>=1000000?1000000:1000;
-    const high=Math.max(0,...vals)||scale,low=Math.min(0,...vals);
+    const max=Math.max(0,...vals), min=Math.min(0,...vals);
+    const raw=(max-min||1000)/4;
+    const power=10**Math.floor(Math.log10(raw));
+    const interval=[1,2,5,10].find(n=>n*power>=raw)*power;
+    const low=Math.floor(min/interval)*interval;
+    const high=Math.ceil(max/interval)*interval||(min<0?0:interval*4);
+    const scale=interval>=1000000?1000000:interval>=1000?1000:1;
     const legend=node('div',null,{class:'st-legend'});
-    legend.append(node('span',(scale===1000?'Nghìn':'Triệu')+' đồng'+(step>1?' / '+step+' ngày':'')),node('span',short(range.from)+' – '+short(end)),node('span',short(prior.from)+' – '+short(prior.to)));
+    legend.append(node('span',(scale===1?'Đồng':scale===1000?'Nghìn đồng':'Triệu đồng')+(step>1?' / '+step+' ngày':'')),node('span',short(range.from)+' – '+short(end)),node('span',short(prior.from)+' – '+short(prior.to)));
     if(!show)legend.lastChild.remove();
     const frame=node('div',null,{class:'st-frame'});
     const canvas=node('canvas',null,{'aria-label':metrics[key]});
@@ -238,8 +243,8 @@ function plot(root,key,current,previous,range,prior){
         c.scale(ratio,ratio);
         const y=n=>14+(high-n)/(high-low)*(h-48);
         c.font='14px Be,sans-serif';
-        const labels=Array.from({length:5},(_,i)=>{
-            const n=low+(high-low)*i/4;
+        const labels=Array.from({length:Math.round((high-low)/interval)+1},(_,i)=>{
+            const n=low+interval*i;
             return {n,text:(n/scale).toLocaleString('vi-VN',{maximumFractionDigits:2})};
         });
         // Keep the full label inside the canvas, including after the web font loads.
