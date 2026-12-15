@@ -1,8 +1,6 @@
-# Lenly Crochet
+# Lenly Crochet - Cửa hàng đồ len online, phối quà theo ngân sách và nhận đặt làm
 
 ### Môn Phát triển ứng dụng thương mại điện tử · Nhóm 7
-
-## Cửa hàng đồ len online, phối quà theo ngân sách và nhận đặt làm
 
 Lenly bán thành phẩm móc len và bộ nguyên liệu theo mẫu để khách tự làm với chi phí thấp hơn. Khách có thể phối bộ quà theo ngân sách hoặc đặt móc theo yêu cầu qua Zalo. Cửa hàng dùng **Lenly Studio** để xử lý đơn, quản lý kho và ưu đãi, theo dõi doanh thu.
 
