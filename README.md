@@ -1,8 +1,8 @@
-# Lenly Crochet - Cửa hàng đồ len online, phối quà theo ngân sách và nhận đặt làm
+# Lenly Crochet - Cửa hàng đồ len online
 
 ### Môn Phát triển ứng dụng thương mại điện tử · Nhóm 7
 
-Lenly bán thành phẩm móc len và bộ nguyên liệu theo mẫu để khách tự làm với chi phí thấp hơn. Khách có thể phối bộ quà theo ngân sách hoặc đặt móc theo yêu cầu qua Zalo. Cửa hàng dùng **Lenly Studio** để xử lý đơn, quản lý kho và ưu đãi, theo dõi doanh thu.
+Lenly bán đồ len làm sẵn và bộ nguyên liệu để tự móc. Khách có thể phối quà theo ngân sách hoặc đặt móc theo yêu cầu qua Zalo. Cửa hàng quản lý đơn, kho và doanh thu trên **Lenly Studio**.
 
 [Xem cửa hàng](https://lenly-crochet-nhom7.onrender.com/) · [Lenly Studio](https://lenly-crochet-nhom7.onrender.com/admin.html) · [Chạy dự án trên máy](#chạy-dự-án-trên-máy)
 
@@ -79,9 +79,9 @@ npm start
 
 ### 4. Chạy thử một đơn COD
 
-1. Mở [cửa hàng local](http://127.0.0.1:3000/) và đăng ký tài khoản thử. Phối một bộ quà theo ngân sách, thêm vào giỏ rồi đặt đơn COD và lưu mã đơn.
-2. Mở [Lenly Studio local](http://127.0.0.1:3000/admin.html) và đăng nhập bằng `M3_ADMIN_NAME` và `M3_ADMIN_PASSWORD` đã đặt ở bước 2. Tìm đơn theo mã và cập nhật đến trạng thái hoàn thành.
-3. Vào lịch sử đơn để kiểm tra trạng thái và nút đánh giá. Mở Dashboard để đối chiếu doanh thu đơn hoàn thành.
+1. Vào [cửa hàng local](http://127.0.0.1:3000/), đăng ký tài khoản thử, đặt một đơn COD và lưu mã đơn.
+2. Vào [Lenly Studio local](http://127.0.0.1:3000/admin.html) bằng tài khoản quản trị đặt ở bước 2. Tìm đơn theo mã và cập nhật đến khi hoàn thành.
+3. Kiểm tra trạng thái đơn trong lịch sử mua hàng và doanh thu trên Dashboard.
 
 Lần sau, bật PostgreSQL và chạy `npm start` tại thư mục gốc dự án. Nếu đổi `PORT`, mở cửa hàng và Lenly Studio bằng cổng mới.
 
