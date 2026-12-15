@@ -179,3 +179,14 @@ body.lenly-page { background:#fdfaf7; font-family:"Segoe UI",Arial,sans-serif; }
 .lenly-page .history-items li + li { border-top:1px solid #eedde1; }
 .lenly-page .history-items img { flex:none; width:56px; height:56px; object-fit:cover; border-radius:10px; background:white; }
 .lenly-page .history-items small { display:block; margin-top:3px; font-size:13px; color:#715762; }
+
+#thong-tin .animal-picker { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; border:0; padding:0; margin:0; min-width:0; }
+.animal-picker legend { font-weight:600; margin-bottom:10px; padding:0; }
+#thong-tin .animal-picker label { display:block; position:relative; margin:auto; width:min(100%,72px); cursor:pointer; }
+#thong-tin .animal-picker input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0; }
+.animal-picker span { display:block; border-radius:50%; padding:3px; border:2px solid transparent; }
+.animal-picker svg { display:block; width:100%; }
+.animal-picker label:hover span { border-color:#eab7c6; }
+.animal-picker input:checked + span { border-color:#942a51; }
+.animal-picker input:checked + span::after { content:'✓'; position:absolute; right:0; bottom:0; background:#942a51; color:white; border-radius:50%; width:21px; text-align:center; line-height:21px; font-size:14px; }
+.animal-picker input:focus-visible + span { outline:2px solid #542638; outline-offset:2px; }

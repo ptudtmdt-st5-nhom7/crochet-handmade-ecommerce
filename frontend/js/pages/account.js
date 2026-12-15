@@ -1,4 +1,4 @@
-import { pet } from '../components/pets.js';
+import { pet, pets } from '../components/pets.js';
 import { action, api, createForm, field, find, formatMoney, formatTime, getFields, goToPayment, labelFor, node, notice } from '../api/order-api.js';
 import { switchShopper } from '../utils/shopper.js';
 import { readViewedProductIds, renderRecentlyViewed } from '../components/product-shelf.js';
@@ -329,14 +329,28 @@ async function reload() {
     greeting.innerHTML = pet(current.avatar);
     greeting.append('Xin chào, ' + current.name);
     const edit = createForm(async form => {
-        await api('/account/profile',getFields(form));
+        const { name, avatar } = getFields(form);
+        await api('/account/profile',{ name, avatar:Number(avatar) });
+        try { localStorage.setItem('lenly-profile-updated',String(Date.now())); } catch {}
         notice('Đã lưu hồ sơ.');
         await reload();
     });
+    const picker = node('fieldset', null, { class:'animal-picker' });
+    picker.append(node('legend','Ảnh đại diện'));
+    pets.forEach((title,index)=>{
+        const option = node('label',null,{title});
+        const radio = node('input',null,{type:'radio',name:'avatar',value:index,'aria-label':title});
+        radio.checked = index === (current.avatar ?? 0);
+        const icon = node('span',null,{'aria-hidden':'true'});
+        icon.innerHTML = pet(index);
+        option.append(radio,icon);
+        picker.append(option);
+    });
+    edit.append(picker);
     field(edit,'Họ tên','name',{ value:current.name,required:'',maxlength:100 });
     field(edit, 'Email đăng ký', 'emailDisplay', { value: current.email, type: 'email', readonly: '' });
     if (current.phone) field(edit, 'Số điện thoại', 'phoneDisplay', { value: current.phone, type: 'tel', disabled: '' });
-    edit.append(action('Lưu tên',null,true));
+    edit.append(action('Lưu thay đổi',null,true));
     profile.replaceChildren(edit);
     renderPasswordForm();
     showAccountPanel();

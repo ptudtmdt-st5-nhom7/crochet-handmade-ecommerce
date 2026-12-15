@@ -22,19 +22,43 @@ export function showProductReviewLink(productId) {
     const list = section.querySelector('[data-review-list]');
     section.querySelector('[data-write-review]').href = productReviewUrl(productId);
     link.href = '#danh-gia';
+    section.refreshReviews?.abort();
+    const controller = new AbortController();
+    section.refreshReviews = controller;
+    const { signal } = controller;
     const request = Symbol();
     section.reviewRequest = request;
     link.textContent = 'Xem đánh giá';
     summary.textContent = '';
     list.replaceChildren();
-    api(reviewsPath(productId)).then(result => {
+    let latest = 0;
+    let snapshot;
+    function refresh(initial = false) {
+        if (document.hidden && !initial) return;
+        const version = ++latest;
+        api(reviewsPath(productId)).then(result => {
+        if (version !== latest || snapshot === JSON.stringify(result)) return;
+        snapshot = JSON.stringify(result);
         if (section.reviewRequest !== request) return;
         summary.textContent = result.count ? scoreText(result) : 'Sản phẩm chưa có đánh giá.';
         if (result.count) link.textContent = scoreText(result);
         list.replaceChildren(...result.reviews.map(review => reviewItem(review,true)));
         section.hidden = link.hidden = false;
-        if (location.hash === '#danh-gia') section.scrollIntoView();
-    }).catch(() => {});
+        if (initial && location.hash === '#danh-gia') section.scrollIntoView();
+        }).catch(() => {});
+    }
+    refresh(true);
+    window.addEventListener('storage', event => {
+        if (event.key === 'lenly-profile-updated') refresh();
+    }, { signal });
+    document.addEventListener('visibilitychange', () => refresh(), { signal });
+    window.addEventListener('pageshow', e => { if (e.persisted) refresh(); }, { signal });
+    const timer = setInterval(() => { if (resultInView()) refresh(); }, 15000);
+    function resultInView() {
+        const rect = section.getBoundingClientRect();
+        return !document.hidden && rect.top < innerHeight && rect.bottom > 0;
+    }
+    signal.addEventListener('abort', () => clearInterval(timer));
 }
 
 function reviewItem(review, publicReview = false) {

@@ -36,7 +36,7 @@ import { initializeDiyPurchase } from '../services/diy-purchase.js';
 import { groupRetailYarn, isYarn, yarnRollGrams } from '../utils/yarn.js';
 import { isGiftPackaging } from '../services/gift-packaging.js';
 import { recordProductView, renderRecentlyViewed, renderProductShelf } from '../components/product-shelf.js';
-import { showProductReviewLink } from './product-reviews.js?v=20261215-5';
+import { showProductReviewLink } from './product-reviews.js?v=20261215-6';
 import { buyNowUrl } from '../services/buy-now.js';
 import { renderPrice } from '../services/promotion-price.js';
 

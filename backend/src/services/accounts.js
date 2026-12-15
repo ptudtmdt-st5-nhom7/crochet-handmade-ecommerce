@@ -97,10 +97,14 @@ function createAccounts(pool) {
   }
 
   async function profile(account, body) {
+    const avatar = body?.avatar;
+    if (avatar !== undefined && (!Number.isInteger(avatar) || avatar < 0 || avatar > 7)) {
+      throw new OrderError(400, "INVALID_AVATAR", "Vui lòng chọn một ảnh đại diện trong danh sách.");
+    }
     const name = cleanText(body?.name);
     if (name.length < 2 || name.length > 100) throw new OrderError(400, "INVALID_NAME", "Tên không hợp lệ.");
     const { rows: [row] } = await pool.query(
-      "UPDATE shop_accounts SET display_name = $2 WHERE id = $1 RETURNING *", [account.id, name],
+      "UPDATE shop_accounts SET display_name = $2, studio_avatar = COALESCE($3, studio_avatar) WHERE id = $1 RETURNING *", [account.id, name, avatar ?? null],
     );
     return publicAccount(row);
   }
