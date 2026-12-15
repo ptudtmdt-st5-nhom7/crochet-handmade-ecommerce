@@ -1,92 +1,143 @@
 # Lenly Crochet
 
-**Website bán đồ móc len handmade và công cụ vận hành cửa hàng.**
-
-Khách có thể mua thành phẩm, vật tư và bộ nguyên liệu, phối quà theo ngân sách hoặc liên hệ đặt làm. **Lenly Studio** là trang dành cho cửa hàng, dùng để xử lý đơn, quản lý tồn kho và theo dõi doanh thu.
-
-[Website demo](https://lenly-crochet-nhom7.onrender.com/) · [Lenly Studio](https://lenly-crochet-nhom7.onrender.com/admin.html) · [Chạy trên máy cá nhân](#chạy-trên-máy-cá-nhân)
-
 <p align="center">
-  <img src="frontend/assets/images/banners/lenly-hero-tho-va-hoa.png" alt="Ảnh minh họa thỏ len và bó hoa móc len của Lenly Crochet" width="360">
+  <img src="frontend/assets/images/banners/lenly-hero-tho-va-hoa.png" width="280" alt="Thỏ len và bó hoa móc len của Lenly Crochet">
 </p>
 
-## Chức năng
+**Cửa hàng đồ len online, phối quà và nhận đặt làm**
 
-| Khu vực | Nghiệp vụ |
-|---|---|
-| **Mua hàng** | Tìm và lọc sản phẩm, chọn biến thể, quản lý giỏ, nhận báo giá và đặt hàng bằng COD hoặc VNPay Sandbox. Khách theo dõi đơn và có thể đánh giá sau khi nhận hàng. |
-| **Chọn quà** | Nhập ngân sách và số món, xem bộ gợi ý, đổi thành phần, chọn cách gói và thêm bộ vào giỏ. |
-| **Đặt làm** | Xem hướng dẫn và liên hệ cửa hàng qua Zalo. Luồng gửi yêu cầu trực tuyến phụ thuộc cấu hình của cửa hàng. |
-| **Lenly Studio** | Xử lý đơn và hoàn tiền, quản lý sản phẩm, biến thể, tồn kho, voucher và quyền nhân viên. Dashboard tổng hợp doanh thu, giá vốn và chi phí. |
+Lenly bán thành phẩm móc len và bộ nguyên liệu theo mẫu để khách tự làm với chi phí thấp hơn. Khách có thể phối bộ quà theo ngân sách hoặc đặt móc theo yêu cầu qua Zalo. Cửa hàng dùng **Lenly Studio** để xử lý đơn, quản lý kho và ưu đãi, theo dõi doanh thu.
 
-Máy chủ tính lại tiền và kiểm tra tồn trước khi lưu đơn. Đơn còn hiệu lực giữ hàng, tồn vật lý giảm khi xuất giao, doanh thu được ghi nhận khi đơn hoàn thành. Trạng thái thanh toán được lưu riêng với trạng thái giao hàng.
+[Xem cửa hàng](https://lenly-crochet-nhom7.onrender.com/) · [Lenly Studio](https://lenly-crochet-nhom7.onrender.com/admin.html) · [Chạy dự án trên máy](#chạy-dự-án-trên-máy)
 
-## Chạy trên máy cá nhân
+## Chọn quà theo ngân sách
 
-Cần **Node.js ≥ 22.13**, npm và PostgreSQL đang chạy. Nhóm dùng PostgreSQL 18 cho môi trường thực hành.
+Nhập ngân sách và số món để xem các bộ quà gợi ý. Khách có thể đổi món, chọn hộp, nơ và thiệp rồi xem tổng tiền trước khi thêm vào giỏ.
 
-1. Tạo database PostgreSQL local trống, ví dụ `crochet_dev`.
-2. Sao chép `backend/.env.example` thành `backend/.env` nếu chưa có file. Điền `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` và `PGPASSWORD` theo PostgreSQL của bạn. Đặt `M3_ADMIN_NAME` và mật khẩu `M3_ADMIN_PASSWORD` dài từ 12 đến 256 ký tự. Giữ `M4_PAYMENT_MODE=demo` để thử thanh toán local.
-3. Từ thư mục gốc repo, chạy:
+<p align="center">
+  <img src="docs/images/readme-bo-qua.png" width="730" alt="Ba bộ quà gợi ý và số tiền còn lại trong ngân sách">
+</p>
+
+## Chức năng và luồng nghiệp vụ
+
+| Công việc | Khách hàng trên website | Nhân viên cửa hàng trên Lenly Studio |
+| --- | --- | --- |
+| **Chọn sản phẩm** | Tìm, lọc và chọn biến thể. Với mẫu có bộ nguyên liệu, chọn mua thành phẩm hoặc nguyên liệu để tự móc. | Sắp xếp danh mục, cập nhật giá, biến thể và tồn kho. |
+| **Chọn quà và đặt làm** | Phối quà theo ngân sách hoặc liên hệ qua Zalo để trao đổi mẫu đặt làm. | Cập nhật các món dùng để phối quà. Ghi lại yêu cầu đặt làm, báo giá và theo dõi tiến độ. |
+| **Đặt hàng** | Sửa giỏ, nhập mã giảm giá, chọn địa chỉ và đặt COD hoặc VNPay Sandbox. | Cài mã giảm giá, khuyến mãi và phí giao. Xem đơn mới và tình trạng thanh toán. |
+| **Giao hàng, hủy và hoàn tiền** | Theo dõi đơn và hủy khi đủ điều kiện. | Xác nhận đơn, cập nhật trạng thái giao hàng và xử lý hủy hoặc hoàn tiền. |
+| **Đánh giá sau mua** | Gửi đánh giá từ lịch sử đơn khi đủ điều kiện. | Xem số sao, phản hồi hoặc ẩn đánh giá khi cần. |
+| **Tài khoản và quyền truy cập** | Quản lý hồ sơ, địa chỉ và khôi phục mật khẩu. | Quản lý tài khoản khách và gán vai trò cho nhân viên. |
+
+**Dashboard của Lenly Studio** tổng hợp doanh thu từ đơn hoàn thành, giá vốn và chi phí vận hành.
+
+### Luồng đặt hàng thành công
+
+**Chọn hàng → Đặt hàng → Xử lý và giao → Nhận hàng và đánh giá**
+
+1. **Chọn hàng · Khách hàng** — Chọn thành phẩm, bộ nguyên liệu hoặc bộ quà rồi thêm vào giỏ.
+2. **Đặt hàng · Khách hàng và hệ thống** — Khách chọn địa chỉ và phương thức thanh toán. Hệ thống kiểm tra giá, phí và tồn kho trước khi lưu đơn.
+3. **Xử lý và giao · Cửa hàng** — Xác nhận, chuẩn bị hàng và cập nhật trạng thái trong Lenly Studio.
+4. **Nhận hàng và đánh giá · Khách hàng** — Theo dõi trong lịch sử đơn và gửi đánh giá khi đủ điều kiện.
+
+## Chạy dự án trên máy
+
+### 1. Tải dự án và kiểm tra môi trường
+
+Cài Git, Node.js từ **22.13** trở lên kèm npm, PostgreSQL và VS Code. Nhóm sử dụng PostgreSQL 18 và pgAdmin để quản lý database. Bật dịch vụ PostgreSQL trước khi khởi tạo dữ liệu.
+
+Mở **Terminal** ở thư mục bạn muốn lưu dự án và chạy lần lượt:
+
+```sh
+git clone https://github.com/ptudtmdt-st5-nhom7/crochet-handmade-ecommerce.git
+cd crochet-handmade-ecommerce
+node -v
+npm -v
+```
+
+Nếu đã tải mã nguồn, dùng `cd "đường-dẫn-đến/crochet-handmade-ecommerce"` với đường dẫn trên máy. Chạy các lệnh tiếp theo từ thư mục chứa `package.json`, `backend/` và `frontend/`. Nếu PowerShell chặn `npm.ps1`, dùng `npm.cmd` thay cho `npm`.
+
+### 2. Tạo database và cấu hình kết nối
+
+1. Trong pgAdmin, kết nối đến PostgreSQL local và chọn **Databases → Create → Database**. Đặt tên tùy ý, ví dụ `crochet_dev`.
+2. Mở dự án trong VS Code. Trong Explorer, tạo file `backend/.env` nếu chưa có, rồi sao chép toàn bộ nội dung từ `backend/.env.example` vào file mới.
+3. Điền và lưu cấu hình sau trong `backend/.env`.
+
+| Biến | Giá trị |
+| --- | --- |
+| `PGHOST`, `PGPORT` | Địa chỉ và cổng PostgreSQL local, ví dụ `127.0.0.1` và `5432`. |
+| `PGDATABASE` | Tên database vừa tạo trong pgAdmin. |
+| `PGUSER`, `PGPASSWORD` | Tài khoản và mật khẩu PostgreSQL trên máy. |
+| `M3_ADMIN_NAME`, `M3_ADMIN_PASSWORD` | Tự đặt tên và mật khẩu đăng nhập Lenly Studio. Mật khẩu dài 12–256 ký tự. |
+| `M4_PAYMENT_MODE` | Giữ `demo` để thực hành trên máy. |
+
+Giữ file `backend/.env` ở máy cá nhân. Cấu hình local dùng các biến `PG*` ở trên và cần để trống hoặc gỡ `DATABASE_URL` khỏi file và Terminal.
+
+### 3. Cài thư viện, nạp dữ liệu và bật máy chủ
+
+Chạy từng lệnh trong **Terminal tại thư mục gốc dự án**:
 
 ```sh
 npm ci
 npm run db:migrate
 npm run db:seed
+npm run db:demo
 npm run check
 npm start
 ```
 
-Mở cửa hàng tại `http://127.0.0.1:3000/` và Lenly Studio tại `http://127.0.0.1:3000/admin.html`. Lần sau chỉ cần bật PostgreSQL và chạy `npm start`.
+`db:migrate` tạo bảng. `db:seed` nạp dữ liệu khởi tạo. `db:demo` nạp sản phẩm và dữ liệu mẫu cho kịch bản bên dưới, vì vậy hãy chạy lệnh này trên database thử. Khi máy chủ đã bật, giữ Terminal mở.
 
-| Muốn làm gì | Lệnh hoặc địa chỉ |
-|---|---|
-| Chạy với chế độ theo dõi mã | `npm run dev` |
-| Kiểm tra web và kết nối database | `GET /health` và `GET /health/db` trên server local |
-| Nạp dữ liệu trình bày | `npm run db:demo` trên **database thử**. Lệnh ghi vào database đang cấu hình. |
-| Kiểm tra migration đã áp dụng | `npm run db:status` |
+> **VNPay Sandbox** được nhóm trình diễn trên [bản triển khai Render](https://lenly-crochet-nhom7.onrender.com/). Kịch bản local bên dưới dùng COD.
 
-Giữ `backend/.env`, mật khẩu và khóa dịch vụ ngoài Git. Bản demo trực tuyến chạy ứng dụng trên **Render**, dùng **Neon** cho PostgreSQL. Thanh toán Sandbox và dữ liệu mẫu dùng để kiểm thử.
+### 4. Chạy thử một đơn COD
 
-## Kiến trúc
+1. Mở [cửa hàng local](http://127.0.0.1:3000/) và đăng ký tài khoản thử. Vào **Chọn quà**, nhập ngân sách và đổi thử một món để xem tổng tiền cập nhật.
+2. Thêm bộ quà vào giỏ, đặt đơn COD rồi lưu mã đơn.
+3. Mở [Lenly Studio local](http://127.0.0.1:3000/admin.html). Đăng nhập bằng `M3_ADMIN_NAME` và `M3_ADMIN_PASSWORD` do bạn đặt ở bước 2. Tìm đơn theo mã và cập nhật đến trạng thái hoàn thành.
+4. Kiểm tra trạng thái và nút đánh giá trong lịch sử đơn. Mở Dashboard để đối chiếu doanh thu đơn hoàn thành.
 
-Giao diện dùng HTML, CSS và JavaScript. Node.js và Express phục vụ giao diện cùng API. PostgreSQL lưu sản phẩm, tài khoản, đơn và giao dịch. Backend truy cập PostgreSQL qua `pg`.
+Lần sau, bật PostgreSQL và chạy `npm start` tại thư mục gốc dự án. Nếu đổi `PORT`, mở cửa hàng và Lenly Studio bằng cổng mới.
 
-```text
-frontend/   Giao diện cửa hàng, checkout và Lenly Studio
-backend/    Máy chủ Express, nghiệp vụ và kiểm thử tích hợp
-database/   Migration SQL, dữ liệu nền và dữ liệu trình bày
-scripts/    Kiểm tra môi trường và công cụ vận hành local
-docs/       Đặc tả, kiến trúc, sơ đồ và minh chứng
-```
+## Kiến trúc và dữ liệu
 
-| Luồng | Điểm bắt đầu trong mã nguồn |
-|---|---|
-| Product | `frontend/js/pages/products-page.js` → `GET /api/products` → `backend/src/repositories/product.repository.js` |
-| Cart | `frontend/js/pages/cart-page.js` → `frontend/js/services/cart.js` → `frontend/js/utils/storage.js` |
-| Checkout | `frontend/js/pages/order-flow.js` → `backend/src/controllers/order.controller.js` → `backend/src/services/orders.js` và `backend/src/services/pricing.js` |
-| Lenly Studio | `frontend/pages/admin.html` → `frontend/js/admin/` → `backend/src/services/admin.js` |
+**HTML, CSS, JavaScript → Node.js và Express → PostgreSQL.** Bản triển khai dùng Render để chạy ứng dụng và Neon để lưu dữ liệu PostgreSQL.
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `frontend/` | Giao diện cửa hàng và Lenly Studio |
+| `backend/` | API, nghiệp vụ, truy cập dữ liệu và kiểm thử tự động |
+| `database/` | Migration và dữ liệu khởi tạo |
+| `scripts/` | Công cụ kiểm tra môi trường và trình diễn |
+| `docs/` | Yêu cầu, sơ đồ, kết quả kiểm thử và hồ sơ nhóm |
 
 ## Kiểm thử
 
-Chạy `npm test` với PostgreSQL local và tài khoản có quyền `CREATEDB`. Bộ kiểm thử tự tạo và dọn database thử. Dùng một môi trường local riêng với dữ liệu có thể tạo lại.
+Ngày 15/12/2026, nhóm ghi nhận **34/34 ca tự động đạt**. Nhóm cũng kiểm tra giao diện và danh mục trên Render, đối chiếu trạng thái thanh toán VNPay Sandbox và kiểm tra phân quyền. Chạy lại bằng `npm test` từ thư mục gốc với PostgreSQL local và tài khoản có quyền `CREATEDB`. Bộ kiểm thử tạo và dọn database thử riêng.
 
-Đợt kiểm thử local ngày **15/12/2026** ghi nhận **34/34 ca đạt**, bao gồm sản phẩm, giỏ hàng, đặt đơn, tồn kho và phân quyền. Kết quả này thuộc đợt kiểm thử đã ghi nhận, với thanh toán và các dịch vụ ngoài được kiểm tra theo phạm vi riêng của từng ca.
+## Thành viên và đóng góp
 
-## Nhóm thực hiện
+| Thành viên | Phần phụ trách | Commit minh chứng |
+| --- | --- | --- |
+| Nguyễn Quang Đức | Trưởng nhóm, điều phối nghiệp vụ, bộ quà và tổng hợp báo cáo | `0b6978b` |
+| Đặng Đình Quyến | UI/UX, trang chủ, danh mục, bộ lọc và chi tiết sản phẩm | `d7a46c3` |
+| Trần Quốc Bảo | Giỏ hàng, checkout, phí giao, voucher và đơn mua sẵn | `9455eb7` |
+| Nguyễn Anh Tuấn | Đặt theo mẫu, báo giá và trang liên hệ | `286bd7f` |
+| Đỗ Trọng Khanh | Tài khoản, phân quyền và thanh toán thử | `cf6f681` |
+| Nguyễn Thanh Nam | Schema, dữ liệu mẫu, biến thể, API sản phẩm và tích hợp | `0ca1d54` |
+| Nguyễn Đình Châu | Lenly Studio, voucher, thống kê, kiểm thử và tổng hợp AI | `5fdc91f` |
 
-**Nhóm 07 · Học phần Phát triển ứng dụng thương mại điện tử**
+### Sử dụng AI
 
-Mỗi mã commit bên dưới minh họa một phần đóng góp đã ghi trong báo cáo.
+Gemini hỗ trợ phân tích yêu cầu, ChatGPT hỗ trợ phản biện và tạo nội dung minh họa, Codex hỗ trợ triển khai và kiểm thử. Nhóm đối chiếu đầu ra với hiện trạng và ghi quyết định trong [nhật ký AI](AI_USAGE_LOG.md).
 
-| Thành viên | Phần phụ trách | Minh chứng |
-|---|---|---|
-| Nguyễn Quang Đức | Trưởng nhóm, điều phối nghiệp vụ, bộ quà và tổng hợp báo cáo. | `0b6978b` · Quản lý bộ quà mẫu |
-| Đặng Đình Quyến | UI/UX khách hàng, trang chủ, danh mục, bộ lọc và chi tiết sản phẩm. | `d7a46c3` · CSS và bàn giao giao diện |
-| Trần Quốc Bảo | Giỏ hàng, checkout, phí vận chuyển, voucher và đơn mua sẵn. | `9455eb7` · Giao diện và thao tác giỏ hàng |
-| Nguyễn Anh Tuấn | Luồng đặt theo mẫu, báo giá và trang liên hệ. | `286bd7f` · Trang đặt làm và giới thiệu |
-| Đỗ Trọng Khanh | Tài khoản, phân quyền và thanh toán thử. | `cf6f681` · Kết nối PostgreSQL và máy chủ |
-| Nguyễn Thanh Nam | Schema, dữ liệu mẫu, biến thể, API sản phẩm và tích hợp. | `0ca1d54` · Nhận diện Admin và ảnh mua kèm |
-| Nguyễn Đình Châu | Quản trị, voucher, Dashboard, kiểm thử và tổng hợp nhật ký AI. | `5fdc91f` · Kiểm tra danh mục qua API |
+## Hồ sơ bàn giao
 
-**Sử dụng AI:** Gemini hỗ trợ phân tích yêu cầu, ChatGPT hỗ trợ phản biện và tạo ảnh minh họa, Codex hỗ trợ triển khai và kiểm thử. Thành viên phụ trách đối chiếu đầu ra với yêu cầu, mã nguồn và kết quả thử. [Nhật ký AI và minh chứng](AI_USAGE_LOG.md)
+Báo cáo, ảnh minh chứng, bộ sơ đồ và hướng dẫn vận hành nằm trong [hồ sơ nộp trên Drive](https://drive.google.com/drive/folders/1O4hHNKB57bf3d_5XRH3pwYJPYkZvbMpm).
+
+## Tài liệu chi tiết
+
+| Yêu cầu và nghiệp vụ | Thiết kế hệ thống | Kiểm thử |
+| --- | --- | --- |
+| [Yêu cầu chức năng và phạm vi](docs/project/REQUIREMENTS.md) | [Sơ đồ Use Case](docs/architecture/UseCase.md) | [Ca kiểm thử](docs/testing/test-cases.md) |
+| [Luồng nghiệp vụ chi tiết](docs/architecture/business-workflow.md) | [Sơ đồ dữ liệu ERD](docs/architecture/ERD.md) | [Kết quả kiểm thử](docs/testing/test-results.md) |
