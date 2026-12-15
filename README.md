@@ -79,12 +79,9 @@ npm start
 
 > **VNPay Sandbox** được nhóm trình diễn trên [bản triển khai Render](https://lenly-crochet-nhom7.onrender.com/). Kịch bản local bên dưới dùng COD.
 
-### 4. Chạy thử một đơn COD
-
-1. Mở [cửa hàng local](http://127.0.0.1:3000/) và đăng ký tài khoản thử. Vào **Chọn quà**, nhập ngân sách và đổi thử một món để xem tổng tiền cập nhật.
-2. Thêm bộ quà vào giỏ, đặt đơn COD rồi lưu mã đơn.
-3. Mở [Lenly Studio local](http://127.0.0.1:3000/admin.html). Đăng nhập bằng `M3_ADMIN_NAME` và `M3_ADMIN_PASSWORD` do bạn đặt ở bước 2. Tìm đơn theo mã và cập nhật đến trạng thái hoàn thành.
-4. Kiểm tra trạng thái và nút đánh giá trong lịch sử đơn. Mở Dashboard để đối chiếu doanh thu đơn hoàn thành.
+$11. Mở [cửa hàng local](http://127.0.0.1:3000/) và đăng ký tài khoản thử. Phối một bộ quà theo ngân sách, thêm vào giỏ rồi đặt đơn COD và lưu mã đơn.
+2. Mở [Lenly Studio local](http://127.0.0.1:3000/admin.html) và đăng nhập bằng `M3_ADMIN_NAME` và `M3_ADMIN_PASSWORD` đã đặt ở bước 2. Tìm đơn theo mã và cập nhật đến trạng thái hoàn thành.
+3. Vào lịch sử đơn để kiểm tra trạng thái và nút đánh giá. Mở Dashboard để đối chiếu doanh thu đơn hoàn thành.
 
 Lần sau, bật PostgreSQL và chạy `npm start` tại thư mục gốc dự án. Nếu đổi `PORT`, mở cửa hàng và Lenly Studio bằng cổng mới.
 
@@ -120,10 +117,6 @@ Ngày 15/12/2026, nhóm ghi nhận **34/34 ca tự động đạt**. Nhóm cũng
 
 Gemini hỗ trợ phân tích yêu cầu, ChatGPT hỗ trợ phản biện và tạo nội dung minh họa, Codex hỗ trợ triển khai và kiểm thử. Nhóm đối chiếu đầu ra với hiện trạng và ghi quyết định trong [nhật ký AI](AI_USAGE_LOG.md).
 
-## Hồ sơ bàn giao
-
-Báo cáo, ảnh minh chứng, bộ sơ đồ và hướng dẫn vận hành nằm trong [hồ sơ nộp trên Drive](https://drive.google.com/drive/folders/1O4hHNKB57bf3d_5XRH3pwYJPYkZvbMpm).
-
 ## Tài liệu chi tiết
 
 | Yêu cầu và nghiệp vụ | Thiết kế hệ thống | Kiểm thử |
@@ -133,9 +126,7 @@ Báo cáo, ảnh minh chứng, bộ sơ đồ và hướng dẫn vận hành n�
 
 ### Tra cứu sơ đồ theo nghiệp vụ
 
-Đọc từ trái sang phải. UC mô tả mục tiêu của người dùng, AD mô tả các bước xử lý và SD mô tả cách các thành phần trao đổi.
-
-| Nghiệp vụ | UC · Use Case | AD · Sơ đồ hoạt động | SD · Sơ đồ tuần tự |
+| Nghiệp vụ | Use Case (UC) | Sơ đồ hoạt động (AD) | Sơ đồ tuần tự (SD) |
 | --- | --- | --- | --- |
 | Đăng ký tài khoản | [UC01](docs/architecture/UseCase.md#uc01) | [AD01](docs/architecture/Activity.md#ad01) | [SD03](docs/architecture/Sequence.md#sd3) |
 | Đăng nhập | [UC02](docs/architecture/UseCase.md#uc02) | [AD02](docs/architecture/Activity.md#ad02) | [SD03](docs/architecture/Sequence.md#sd3) |
