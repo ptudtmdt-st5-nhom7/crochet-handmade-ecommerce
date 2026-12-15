@@ -35,8 +35,8 @@ Dấu &#42; đánh dấu phần chỉ được minh họa một phần. Dấu �
 
 | Mã | Mục tiêu | Sequence | Điều kiện và kết quả |
 |---|---|---|---|
-| UC01 | Đăng ký tài khoản | [SD03](Sequence.md#sd3) | Email hoặc số điện thoại trùng bị từ chối. Đăng ký thành công tạo phiên. |
-| UC02 | Đăng nhập | [SD03](Sequence.md#sd3) | Xác thực thông tin, mở phiên và áp dụng lựa chọn ghi nhớ. |
+| <a id="uc01"></a>UC01 | Đăng ký tài khoản | [SD03](Sequence.md#sd3) | Email hoặc số điện thoại trùng bị từ chối. Đăng ký thành công tạo phiên. |
+| <a id="uc02"></a>UC02 | Đăng nhập | [SD03](Sequence.md#sd3) | Xác thực thông tin, mở phiên và áp dụng lựa chọn ghi nhớ. |
 | UC03 | Khôi phục mật khẩu | [SD04](Sequence.md#sd4) | Cần email đã đăng ký và đang hoạt động. OTP hợp lệ cho phép đổi mật khẩu và hủy phiên cũ. |
 | UC04 | Cập nhật hồ sơ và avatar | — | Chọn ảnh trong danh sách có sẵn. Thông tin hiển thị cùng tài khoản được cập nhật. |
 | UC05 | Quản lý sổ địa chỉ | — | Thêm, sửa, xóa hoặc chọn địa chỉ mặc định của mình. |
@@ -52,12 +52,12 @@ Dấu &#42; đánh dấu phần chỉ được minh họa một phần. Dấu �
 | Mã | Mục tiêu | Sequence | Điều kiện và kết quả |
 |---|---|---|---|
 | UC08 | Tìm và xem sản phẩm | — | Tìm kiếm, lọc và xem chi tiết, biến thể và đánh giá. |
-| UC09 | Tùy chỉnh bộ quà | [SD20](Sequence.md#sd20) | Chọn thành phần theo cấu hình bộ quà và ngân sách. |
+| <a id="uc09"></a>UC09 | Tùy chỉnh bộ quà | [SD20](Sequence.md#sd20) | Chọn thành phần theo cấu hình bộ quà và ngân sách. |
 | UC10 | Quản lý giỏ hàng | [SD12](Sequence.md#sd12), [SD20](Sequence.md#sd20)&#42; | Thêm, đổi số lượng hoặc bỏ hàng. Giỏ lưu trên trình duyệt. |
-| UC11 | Đặt đơn mua sẵn | [SD01](Sequence.md#sd1), [SD05](Sequence.md#sd5)&#42; | Cần tài khoản khách. Đơn COD chờ xác nhận. Đơn trực tuyến chờ thanh toán. |
+| <a id="uc11"></a>UC11 | Đặt đơn mua sẵn | [SD01](Sequence.md#sd1), [SD05](Sequence.md#sd5)&#42; | Cần tài khoản khách. Đơn COD chờ xác nhận. Đơn trực tuyến chờ thanh toán. |
 | UC12 | Xem báo giá đơn hàng | [SD01](Sequence.md#sd1), [SD13](Sequence.md#sd13)&#42; | Tính lại giá, tồn khả dụng, ưu đãi và phí giao trước khi lưu đơn. |
 | UC13 | Áp dụng mã giảm giá | [SD13](Sequence.md#sd13) | Chỉ xét khi có mã. Kiểm tra điều kiện, hiệu lực và lượt dùng khi tính giá. |
-| UC14 | Thanh toán qua VNPay | [SD05](Sequence.md#sd5) | Áp dụng khi chọn thanh toán trực tuyến và cổng được cấu hình. Backend xác minh giao dịch. |
+| <a id="uc14"></a>UC14 | Thanh toán qua VNPay | [SD05](Sequence.md#sd5) | Áp dụng khi chọn thanh toán trực tuyến và cổng được cấu hình. Backend xác minh giao dịch. |
 
 ## 3. Theo dõi đơn và đánh giá
 
@@ -69,7 +69,7 @@ Dấu &#42; đánh dấu phần chỉ được minh họa một phần. Dấu �
 |---|---|---|---|
 | UC15 | Xem lịch sử và chi tiết đơn | — | Chỉ xem đơn của tài khoản hiện tại. |
 | UC16 | Hủy đơn của mình | [SD08](Sequence.md#sd8) | Cần lý do. Khách chỉ hủy khi chờ thanh toán hoặc chờ xác nhận. |
-| UC17 | Đánh giá sản phẩm lẻ | [SD07](Sequence.md#sd7) | Đơn đã giao, mỗi sản phẩm một lần mỗi đơn. Chọn 1–5 sao, có thể bỏ trống lời nhận xét. |
+| <a id="uc17"></a>UC17 | Đánh giá sản phẩm lẻ | [SD07](Sequence.md#sd7) | Đơn đã giao, mỗi sản phẩm một lần mỗi đơn. Chọn 1–5 sao, có thể bỏ trống lời nhận xét. |
 | UC18 | Đánh giá bộ nguyên liệu | [SD07](Sequence.md#sd7) | Mỗi nhóm trong đơn đủ điều kiện nhận một đánh giá chung. |
 | UC19 | Tra cứu đơn vãng lai | — | Phải cung cấp thông tin khớp đơn vãng lai đã có. |
 | UC20 | Hủy đơn vãng lai | — | Xác minh đơn và kiểm tra trạng thái trước khi hủy. |
@@ -84,7 +84,7 @@ Dấu &#42; đánh dấu phần chỉ được minh họa một phần. Dấu �
 | Mã | Mục tiêu | Sequence | Điều kiện và kết quả |
 |---|---|---|---|
 | UC22 | Liên hệ đặt làm qua Zalo | — | Mở liên kết liên hệ. Trao đổi ngoài website không tự tạo bản ghi. |
-| UC23 | Gửi yêu cầu trực tuyến | [SD06](Sequence.md#sd6) | Cần đăng nhập và bật M4_CUSTOM_ORDERS_ONLINE=1. Khi tắt, API tạo yêu cầu của khách trả 403. |
+| <a id="uc23"></a>UC23 | Gửi yêu cầu trực tuyến | [SD06](Sequence.md#sd6) | Cần đăng nhập và bật M4_CUSTOM_ORDERS_ONLINE=1. Khi tắt, API tạo yêu cầu của khách trả 403. |
 | UC24 | Theo dõi và bổ sung yêu cầu | — | Khách đăng nhập xem hồ sơ của mình và bổ sung khi được phép. |
 | UC25 | Phản hồi báo giá | [SD06](Sequence.md#sd6) | Kiểm tra phiên bản và thời hạn. Chấp nhận tạo đơn chờ cọc, từ chối không tạo đơn. |
 | UC26 | Thanh toán tiền cọc | [SD06](Sequence.md#sd6)&#42; | Khi thanh toán cọc thành công, đơn vào hàng chờ làm. |

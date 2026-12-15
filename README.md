@@ -1,8 +1,8 @@
 # Lenly Crochet
 
-*Môn Phát triển ứng dụng thương mại điện tử · Nhóm 7*
+**Môn Phát triển ứng dụng thương mại điện tử · Nhóm 7**
 
-**Cửa hàng đồ len online, phối quà và nhận đặt làm**
+> **Cửa hàng đồ len online, phối quà và nhận đặt làm**
 
 Lenly bán thành phẩm móc len và bộ nguyên liệu theo mẫu để khách tự làm với chi phí thấp hơn. Khách có thể phối bộ quà theo ngân sách hoặc đặt móc theo yêu cầu qua Zalo. Cửa hàng dùng **Lenly Studio** để xử lý đơn, quản lý kho và ưu đãi, theo dõi doanh thu.
 
@@ -20,7 +20,7 @@ Nhập ngân sách và số món để xem các bộ quà gợi ý. Khách có t
 
 | Công việc | Khách hàng trên website | Nhân viên cửa hàng trên Lenly Studio |
 | --- | --- | --- |
-| **Chọn sản phẩm** | Tìm, lọc và chọn biến thể. Với mẫu có bộ nguyên liệu, chọn mua thành phẩm hoặc nguyên liệu để tự móc. | Sắp xếp danh mục, cập nhật giá, biến thể và tồn kho. |
+| **Chọn sản phẩm** | Tìm, lọc và chọn màu hoặc kích cỡ tùy sản phẩm. Với mẫu có bộ nguyên liệu, chọn mua thành phẩm hoặc nguyên liệu để tự móc. | Sắp xếp danh mục, cập nhật giá và tồn kho theo từng màu, kích cỡ hoặc quy cách. |
 | **Chọn quà và đặt làm** | Phối quà theo ngân sách hoặc liên hệ qua Zalo để trao đổi mẫu đặt làm. | Cập nhật các món dùng để phối quà. Ghi lại yêu cầu đặt làm, báo giá và theo dõi tiến độ. |
 | **Đặt hàng** | Sửa giỏ, nhập mã giảm giá, chọn địa chỉ và đặt COD hoặc VNPay Sandbox. | Cài mã giảm giá, khuyến mãi và phí giao. Xem đơn mới và tình trạng thanh toán. |
 | **Giao hàng, hủy và hoàn tiền** | Theo dõi đơn và hủy khi đủ điều kiện. | Xác nhận đơn, cập nhật trạng thái giao hàng và xử lý hủy hoặc hoàn tiền. |
@@ -113,7 +113,7 @@ Ngày 15/12/2026, nhóm ghi nhận **34/34 ca tự động đạt**. Nhóm cũng
 | Trần Quốc Bảo | Giỏ hàng, checkout, phí giao, voucher và đơn mua sẵn | `9455eb7` |
 | Nguyễn Anh Tuấn | Đặt theo mẫu, báo giá và trang liên hệ | `286bd7f` |
 | Đỗ Trọng Khanh | Tài khoản, phân quyền và thanh toán thử | `cf6f681` |
-| Nguyễn Thanh Nam | Schema, dữ liệu mẫu, biến thể, API sản phẩm và tích hợp | `0ca1d54` |
+| Nguyễn Thanh Nam | Schema, dữ liệu mẫu, tùy chọn sản phẩm, API và tích hợp | `0ca1d54` |
 | Nguyễn Đình Châu | Lenly Studio, voucher, thống kê, kiểm thử và tổng hợp AI | `5fdc91f` |
 
 ### Sử dụng AI
@@ -128,5 +128,21 @@ Báo cáo, ảnh minh chứng, bộ sơ đồ và hướng dẫn vận hành n�
 
 | Yêu cầu và nghiệp vụ | Thiết kế hệ thống | Kiểm thử |
 | --- | --- | --- |
-| [Yêu cầu chức năng và phạm vi](docs/project/REQUIREMENTS.md) | [Sơ đồ Use Case](docs/architecture/UseCase.md) | [Ca kiểm thử](docs/testing/test-cases.md) |
+| [Yêu cầu chức năng và phạm vi](docs/project/REQUIREMENTS.md) | [Tra cứu sơ đồ theo nghiệp vụ](#tra-cứu-sơ-đồ-theo-nghiệp-vụ) | [Ca kiểm thử](docs/testing/test-cases.md) |
 | [Luồng nghiệp vụ chi tiết](docs/architecture/business-workflow.md) | [Sơ đồ dữ liệu ERD](docs/architecture/ERD.md) | [Kết quả kiểm thử](docs/testing/test-results.md) |
+
+### Tra cứu sơ đồ theo nghiệp vụ
+
+Đọc từ trái sang phải. UC mô tả mục tiêu của người dùng, AD mô tả các bước xử lý và SD mô tả cách các thành phần trao đổi.
+
+| Nghiệp vụ | UC · Use Case | AD · Sơ đồ hoạt động | SD · Sơ đồ tuần tự |
+| --- | --- | --- | --- |
+| Đăng ký tài khoản | [UC01](docs/architecture/UseCase.md#uc01) | [AD01](docs/architecture/Activity.md#ad01) | [SD03](docs/architecture/Sequence.md#sd3) |
+| Đăng nhập | [UC02](docs/architecture/UseCase.md#uc02) | [AD02](docs/architecture/Activity.md#ad02) | [SD03](docs/architecture/Sequence.md#sd3) |
+| Tùy chỉnh bộ quà | [UC09](docs/architecture/UseCase.md#uc09) | [AD06](docs/architecture/Activity.md#ad06) | [SD20](docs/architecture/Sequence.md#sd20) |
+| Đặt đơn COD | [UC11](docs/architecture/UseCase.md#uc11) | [AD04](docs/architecture/Activity.md#ad04) | [SD01](docs/architecture/Sequence.md#sd1) |
+| Thanh toán VNPay Sandbox | [UC14](docs/architecture/UseCase.md#uc14) | [AD05](docs/architecture/Activity.md#ad05) | [SD05](docs/architecture/Sequence.md#sd5) |
+| Đánh giá sản phẩm sau khi nhận | [UC17](docs/architecture/UseCase.md#uc17) | [AD10](docs/architecture/Activity.md#ad10) | [SD07](docs/architecture/Sequence.md#sd7) |
+| Gửi yêu cầu đặt làm trực tuyến | [UC23](docs/architecture/UseCase.md#uc23) | [AD07](docs/architecture/Activity.md#ad07) | [SD06](docs/architecture/Sequence.md#sd6) |
+
+[Xem bảng đối chiếu đầy đủ theo mã UC](docs/architecture/Doi_chieu.md#theo-mục-tiêu-của-người-dùng).
