@@ -229,26 +229,33 @@ function plot(root,key,current,previous,range,prior){
     const tip=node('div',null,{class:'st-tip',hidden:''});
     frame.append(canvas,tip);
     root.replaceChildren(legend,frame);
-    let index=-1;
+    let index=-1, left=0, span=1;
     function draw(){
         const w=frame.clientWidth,h=frame.clientHeight;
         const ratio=window.devicePixelRatio||1;
         canvas.width=w*ratio;canvas.height=h*ratio;
         const c=canvas.getContext('2d');
         c.scale(ratio,ratio);
-        const x=i=>a.length===1?w/2:54+(w-78)*i/(a.length-1);
         const y=n=>14+(high-n)/(high-low)*(h-48);
         c.font='14px Be,sans-serif';
+        const labels=Array.from({length:5},(_,i)=>{
+            const n=low+(high-low)*i/4;
+            return {n,text:(n/scale).toLocaleString('vi-VN',{maximumFractionDigits:2})};
+        });
+        // Keep the full label inside the canvas, including after the web font loads.
+        left=Math.max(54,16+Math.ceil(Math.max(...labels.map(t=>c.measureText(t.text).width))));
+        const right=Math.max(24,6+Math.ceil(c.measureText(short(end)).width/2));
+        span=Math.max(1,w-left-right);
+        const x=i=>left+(a.length===1?span/2:span*i/(a.length-1));
         c.fillStyle='#675761';
         c.textAlign='right';
-        for(let i=0;i<=4;i++){
-            const n=low+(high-low)*i/4;
-            c.fillText((n/scale).toLocaleString('vi-VN',{maximumFractionDigits:2}),46,y(n)+4);
+        for(const {n,text} of labels){
+            c.fillText(text,left-8,y(n)+4);
 
-            c.strokeStyle='#efe6e9';c.beginPath();c.moveTo(54,y(n));c.lineTo(w-24,y(n));c.stroke();
+            c.strokeStyle='#efe6e9';c.beginPath();c.moveTo(left,y(n));c.lineTo(left+span,y(n));c.stroke();
         }
         c.textAlign='center';
-        const ticks=Math.max(1,Math.min(a.length,Math.floor((w-78)/66)+1));
+        const ticks=Math.max(1,Math.min(a.length,Math.floor(span/66)+1));
         for(let j=0;j<ticks;j++){
             const i=Math.round(j*(a.length-1)/Math.max(1,ticks-1));
             c.fillText(short(a[i].d),x(i),h-8);
@@ -290,12 +297,13 @@ function plot(root,key,current,previous,range,prior){
         }
     }
     canvas.onpointermove=e=>{
-        index=Math.max(0,Math.min(a.length-1,Math.round((e.offsetX-54)/(frame.clientWidth-78)*(a.length-1))));
+        index=Math.max(0,Math.min(a.length-1,Math.round((e.offsetX-left)/span*(a.length-1))));
         draw();
     };
     frame.onpointerleave=()=>{index=-1;tip.hidden=true;draw()};
     const observer=new ResizeObserver(draw);
     observer.observe(frame);
+    document.fonts.ready.then(()=>{if(frame.isConnected)draw()});
     const cleanup=new MutationObserver(()=>{if(!frame.isConnected){observer.disconnect();cleanup.disconnect()}});
     cleanup.observe(document.body,{subtree:true,childList:true});
 }

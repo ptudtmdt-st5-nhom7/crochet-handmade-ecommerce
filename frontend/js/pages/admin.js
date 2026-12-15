@@ -1,6 +1,6 @@
 import { pets, pet } from '../components/pets.js';
 import { icon } from './studio-icons.js';
-import {overview,ledger,month,comparison,picker,compareState,calculate} from './studio.js';
+import {overview,ledger,month,comparison,picker,compareState,calculate} from './studio.js?v=20261215-9';
 import { action, api as request, createForm, field, find, formatMoney, formatTime, getFields, labelFor, node, notice } from '../api/order-api.js';
 import { formatOrderYarn } from '../utils/yarn.js';
 import { fetchPurchaseData, purchaseProductImage } from '../services/purchase-catalog.js';
