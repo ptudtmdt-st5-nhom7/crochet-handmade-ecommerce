@@ -1570,7 +1570,7 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 - Kết quả: chuẩn hóa đường dẫn, gom phần cập nhật Admin và bộ quà, thêm kiểm thử và hướng dẫn. Xem [bằng chứng kiểm thử](docs/testing/test-results.md).
 - Cần nhóm kiểm tra màn hình, dữ liệu cũ trên bản sao và thay đổi từ các nhánh khác trước khi hợp nhất. Người phản biện và quyết định cuối của nhóm chưa ghi nhận.
 
-## 2026-12-14 · Ghép M5 và kiểm thử Local
+## 14/12/2026 · Ghép M5 và kiểm thử Local
 
 - Công cụ OpenAI Codex. Nam yêu cầu đối chiếu bản của các thành viên, ghép luồng hoạt động và kiểm thử trước/sau.
 - Giữ API hiện tại, lấy giao diện tài khoản, đánh giá và thanh toán của Khanh, khôi phục lọc tất cả và liên kết ảnh theo biến thể. Tách số phụ kiện trong bộ quà khỏi số món, giữ giá và tồn kho.
@@ -1603,21 +1603,21 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
 
 - 14/12/2026 · OpenAI Codex · Nam chỉ ra hàng thẻ vật tư không đều. Kéo đều chiều cao từng hàng và neo giá cùng nút mua ở đáy. Chờ kiểm tra trực quan.
 
-## 2026-12-14 – Kiểm thử khách vãng lai
+## 14/12/2026 – Kiểm thử khách vãng lai
 - Công cụ Codex, Chrome, Node.js và PostgreSQL thử nghiệm.
 - Yêu cầu kiểm thử luồng mua hàng. Tìm VT-003 từ trang chủ trả 0 dù vật tư còn hàng.
 - Dùng bộ lọc hiện có để chuyển nhóm khi chỉ nhóm kia có kết quả. Đã thử VT-003, KC-001, Len Milk Cotton, từ khóa sai, giỏ hai tab và bộ quà trên localhost.
 - Nhóm cần duyệt lại cách tìm khi từ khóa khớp cả hai nhóm (ưu tiên nhóm đang mở).
 
-## 2026-12-14 – Kiểm tra tài khoản và COD
+## 14/12/2026 – Kiểm tra tài khoản và COD
 - Codex, Chrome, PostgreSQL thử nghiệm. Theo yêu cầu kiểm thử, đã chuẩn hóa tên miền quốc tế ở ô đăng nhập để khớp với email lúc đăng ký trên Chrome.
 - Đã đăng nhập lại tài khoản thử, giỏ 7 gấu đặt 4 còn 3, PostgreSQL ghi nhận 4. Nhóm cần kiểm tra thêm trên các trình duyệt khác.
 
-## 2026-12-14 – Đồng bộ đơn hàng và đăng xuất quản trị
+## 14/12/2026 – Đồng bộ đơn hàng và đăng xuất quản trị
 - Codex, Chrome và Node test. Yêu cầu cập nhật đơn khi quay lại tab và giữ phiên khách khi thoát quản trị riêng. Đã tách thao tác xóa phiên theo vai trò và tải lại lịch sử khi tab hoạt động.
 - Đơn QA tự chuyển sang Đang giao, phiên khách còn sau F5. 17 bài kiểm thử đạt, gồm đổi mật khẩu biết mật khẩu cũ. Quên mật khẩu hiện chỉ dẫn tới liên hệ. Nhóm kiểm tra thêm trường hợp đăng nhập bằng tài khoản có vai trò admin.
 
-## 2026-12-14 – Danh sách sản phẩm và khôi phục bằng email
+## 14/12/2026 – Danh sách sản phẩm và khôi phục bằng email
 - Codex, Chrome, Node.js, PostgreSQL. Theo yêu cầu, làm mới danh sách khi quay lại tab, giữ bộ lọc và thêm OTP cho khách qua Nodemailer. Có công cụ cấu hình Gmail cá nhân trong scripts/setup-gmail.js.
 - Chrome xác nhận thêm, sửa, xóa ZZ-928 không cần F5. Kiểm thử OTP gồm hết hạn, nhập sai, dùng lại và thu hồi phiên. Cần chủ tài khoản cấu hình gửi thư thật để xác minh Gmail.
 Điều chỉnh scripts/setup-gmail.js để báo độ dài và cho nhập lại khi sai định dạng, giữ kín mật khẩu.
@@ -1668,11 +1668,11 @@ Theo yêu cầu dọn file trùng và kiểm thử trước khi push, gom tài l
 
 - 15/12/2026 · Codex · Hiển thị len cân theo tổng gram của một dòng, giữ số cuộn thực tế ở lịch sử và xác nhận đơn.
 
-## 2026-12-15 — Lenly Studio local
+## 15/12/2026 — Lenly Studio local
 Codex hỗ trợ migration 012, phân quyền nhân viên, thống kê theo tài khoản và kiểm thử trên PostgreSQL riêng. Chưa triển khai lên máy chủ.
 Yêu cầu chính của nhóm là tích hợp Lenly Studio trên main local và đối chiếu dữ liệu khách hàng với quản trị. Codex đã nối báo cáo, kho, đơn hàng, đánh giá và phân quyền với PostgreSQL qua API, thêm migration 013–014. Đã thử luồng mua hàng và phân quyền bằng ba phiên Chrome trên database riêng. Thanh toán dùng môi trường thử. Chờ nhóm duyệt giao diện và quy tắc báo cáo.
 
-### 2026-12-15 — Codex / Lenly Studio
+### 15/12/2026 — Codex / Lenly Studio
 - Yêu cầu đồng bộ giao diện quản trị trên main local theo Lenly-Studio.html. Áp dụng bố cục, biểu tượng, bảng, dashboard, chi tiết đơn và màn hình phân quyền với API và PostgreSQL hiện có. Không đưa số liệu mẫu vào báo cáo.
 - Kiểm tra 31/31 bài test, so ảnh Chrome với mẫu, đối chiếu PostgreSQL và thử luồng mua hàng, xử lý đơn, tồn kho, cấp và thu hồi quyền trên CSDL tạm. Chưa push hay deploy.
 
