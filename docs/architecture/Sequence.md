@@ -1,6 +1,6 @@
 # Sơ đồ tuần tự Lenly Crochet
 
-[Bảng đối chiếu 25 Sequence, 56 Use Case và 15 Activity](Doi_chieu.md)
+[Bảng đối chiếu 25 Sequence, 56 Use Case và 17 Activity](Doi_chieu.md)
 
 Mỗi hình mô tả một tình huống nghiệp vụ. Đọc từ trên xuống. Nét đứt dọc là đường sống. Thanh chữ nhật biểu diễn thời gian xử lý. Mũi tên nét đứt biểu diễn phản hồi. Các nhánh dùng điều kiện trong ngoặc vuông. API được lược tiền tố /api/order-flow. Tài khoản khách phải đăng nhập khi đặt hàng. Các bước đọc ghi đơn giản có thể gộp phản hồi.
 

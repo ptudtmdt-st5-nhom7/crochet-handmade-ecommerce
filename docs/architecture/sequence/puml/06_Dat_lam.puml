@@ -61,7 +61,10 @@ S -> D : <b>$step().</b> Kiểm tra chủ yêu cầu,\nphiên bản và hiệu l
 activate D
 D --> S : <b>$step().</b> Trạng thái báo giá
 deactivate D
-alt Hết hiệu lực hoặc sai phiên bản
+alt Lặp lại thao tác chấp nhận cùng phiên bản đã duyệt
+ S -> D : <b>$step().</b> Đọc đơn đã tạo cho yêu cầu
+ D --> S : <b>$step().</b> Đơn hiện có, không tạo thêm
+else Hết hiệu lực hoặc sai phiên bản
  S -> S : <b>$step().</b> Từ chối quyết định
 else Khách từ chối
  S -> D : <b>$step().</b> Ghi declined
@@ -73,7 +76,11 @@ deactivate S
 C --> U : <b>$step().</b> Kết quả quyết định
 deactivate C
 U --> K : <b>$step().</b> Hiển thị trạng thái
-opt Đơn đã tạo và thanh toán cọc thành công
+opt Đơn chờ cọc
+ K -> U : <b>$step().</b> Chọn thanh toán tiền cọc
+ U -> P : <b>$step().</b> POST /payments/start
+ P --> U : <b>$step().</b> Thông tin giao dịch
+ alt Đã xác minh cọc thành công và đơn còn hiệu lực
  P -> D : <b>$step().</b> Ghi deposited và queued
 activate D
 D --> P : <b>$step().</b> Đã lưu
@@ -86,5 +93,10 @@ D --> S : <b>$step().</b> Kết quả
 deactivate D
  S --> C : <b>$step().</b> Đang làm
  C --> N : <b>$step().</b> Hiển thị tiến độ
+ else Chưa ghi nhận đủ cọc
+ U -> P : <b>$step().</b> Tra cứu kết quả giao dịch
+ P --> U : <b>$step().</b> Trạng thái hiện tại
+ U --> K : <b>$step().</b> Hiển thị kết quả, chưa bắt đầu làm
+ end
 end
 @enduml

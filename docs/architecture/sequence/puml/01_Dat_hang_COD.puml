@@ -72,6 +72,7 @@ deactivate D
 activate D
 D --> S : <b>$step().</b> Mã đơn sau khi lưu
 deactivate D
+ S -> D : <b>$step().</b> COMMIT
  end
  end
  S --> C : <b>$step().</b> Mã đơn hoặc lỗi

@@ -32,14 +32,21 @@ U -> C : <b>$step().</b> POST /account/forgot-password
 activate C
 C -> S : <b>$step().</b> Yêu cầu cấp OTP
 activate S
+break Quá giới hạn yêu cầu hoặc email sai định dạng
+ S --> C : <b>$step().</b> OTP_LIMIT hoặc EMAIL_INVALID
+ C --> U : <b>$step().</b> 429 hoặc 400
+ U --> K : <b>$step().</b> Hiển thị thời gian chờ hoặc lỗi email
+end
 S -> D : <b>$step().</b> Tìm tài khoản khách đang hoạt động
 activate D
 D --> S : <b>$step().</b> Kết quả tra cứu
 deactivate D
-alt Không có tài khoản phù hợp
+alt Không có tài khoản khách đang hoạt động
  S -> S : <b>$step().</b> EMAIL_NOT_REGISTERED
+else Dịch vụ email chưa cấu hình
+ S -> S : <b>$step().</b> MAIL_UNAVAILABLE
 else Đủ điều kiện cấp mã
- S -> D : <b>$step().</b> Lưu mã đã băm và hạn dùng
+ S -> D : <b>$step().</b> Thử lưu mã băm và thời điểm cấp
 activate D
 D --> S : <b>$step().</b> Kết quả kiểm tra thời gian gửi lại
 deactivate D
@@ -60,18 +67,27 @@ deactivate S
 C --> U : <b>$step().</b> Kết quả gửi mã
 deactivate C
 U --> K : <b>$step().</b> Báo lỗi hoặc mở bước nhập OTP
-opt Khách đã nhận mã
+opt Khách đã nhận mã (AD03B)
  K -> U : <b>$step().</b> Nhập OTP và mật khẩu mới
  U -> C : <b>$step().</b> POST /account/reset-password
 activate C
 C -> S : <b>$step().</b> Kiểm tra thông tin đặt lại
 activate S
+ break Mật khẩu, email hoặc định dạng OTP không hợp lệ
+ S --> C : <b>$step().</b> Từ chối dữ liệu
+ C --> U : <b>$step().</b> 400
+ U --> K : <b>$step().</b> Yêu cầu kiểm tra thông tin
+ end
  S -> D : <b>$step().</b> Đọc và khóa bản ghi đặt lại
 activate D
 D --> S : <b>$step().</b> Mã băm, hạn dùng và số lần thử
 deactivate D
- alt Mã sai, hết hạn hoặc quá số lần thử
+ alt Không còn mã hợp lệ, đã đủ 5 phút hoặc đã sai 5 lần
  S -> S : <b>$step().</b> Từ chối đặt lại
+ else Mã còn hạn nhưng không khớp
+ S -> D : <b>$step().</b> Tăng attempts thêm 1
+ D --> S : <b>$step().</b> Đã cập nhật
+ S -> S : <b>$step().</b> OTP_INVALID
  else Mã hợp lệ
  S -> D : <b>$step().</b> Đổi mật khẩu đã băm,\nxóa phiên và OTP
 activate D

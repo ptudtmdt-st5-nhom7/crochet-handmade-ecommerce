@@ -10,55 +10,55 @@ skinparam activityDiamondBackgroundColor #FFF0CF
 skinparam activityDiamondBorderColor #976632
 skinparam swimlaneBorderColor #BFA4AF
 skinparam swimlaneTitleBackgroundColor #F8E8EF
-skinparam wrapWidth 215
+skinparam wrapWidth 195
+skinparam ArrowFontSize 13
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor #81244A
 skinparam maxMessageSize 220
 title AD09 • Hủy đơn mua sẵn và hoàn tiền
 |Người yêu cầu|
 start
-repeat
 |Người yêu cầu|
 :Chọn đơn và nhập lý do hủy;
 |Hệ thống Lenly|
-if (Yêu cầu từ quản trị?) then (Có)
+if (Yêu cầu từ quản trị?) then ([Có])
 :Kiểm tra quyền, lý do và trạng thái cho phép hủy;
 :Kiểm tra phí trả hàng nếu đơn đã thu tiền;
-else (Không)
+else ([Không])
 :Kiểm tra chủ đơn và lý do hủy;
 :Chỉ cho hủy khi chờ thanh toán hoặc chờ xác nhận;
 endif
-if (Cho phép hủy?) then (Có)
+if (Cho phép hủy?) then ([Có])
 |Hệ thống Lenly|
 :Hủy đơn, xử lý lượt voucher và ghi lịch sử;
-else (Không)
+else ([Không])
 |Hệ thống Lenly|
 :Báo lý do từ chối và giữ nguyên đơn;
 endif
-|Người yêu cầu|
-repeat while (Lý do chưa hợp\nlệ và muốn sửa?) is (Có) not (Không)
 |Hệ thống Lenly|
-if (Đã hủy và có\ntiền phải hoàn?) then (Có)
+if (Đã hủy và có\ntiền phải hoàn?) then ([Có])
 |Hệ thống Lenly|
 :Tạo yêu cầu hoàn phần đã thu trừ phí hợp lệ;
 |Quản trị viên|
 repeat
-|Quản trị viên|
 :Bắt đầu xử lý yêu cầu;
 |Hệ thống Lenly|
 :Ghi trạng thái đang hoàn;
 |Quản trị viên|
 :Ghi kết quả hoàn tiền thực tế;
 |Hệ thống Lenly|
-if (Hoàn thành công?) then (Có)
+if (Hoàn thành công?) then ([Có])
 |Hệ thống Lenly|
 :Ghi đã hoàn và thông tin đối chiếu;
-else (Không)
+else ([Không])
 |Hệ thống Lenly|
 :Ghi hoàn thất bại;
 endif
 |Hệ thống Lenly|
 :Đồng bộ trạng thái thanh toán của đơn;
 |Quản trị viên|
-repeat while (Hoàn thất bại\nvà chọn xử lý lại?) is (Có) not (Không)
+repeat while (Hoàn lỗi và chọn thử lại?) is ([Có]) not ([Không])
+else ([Không])
 endif
 |Người yêu cầu|
 :Xem trạng thái đơn và khoản hoàn nếu có;

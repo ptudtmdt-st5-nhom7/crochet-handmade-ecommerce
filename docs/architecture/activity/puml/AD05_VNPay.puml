@@ -10,49 +10,34 @@ skinparam activityDiamondBackgroundColor #FFF0CF
 skinparam activityDiamondBorderColor #976632
 skinparam swimlaneBorderColor #BFA4AF
 skinparam swimlaneTitleBackgroundColor #F8E8EF
-skinparam wrapWidth 215
+skinparam wrapWidth 195
+skinparam ArrowFontSize 13
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor #81244A
 skinparam maxMessageSize 220
 title AD05 • Thanh toán VNPay Sandbox
-|Khách hàng|
 start
-:Chọn thanh toán trực tuyến;
-|Hệ thống Lenly|
-:Kiểm tra đơn, tạo hoặc dùng lại giao dịch;
-|Hệ thống Lenly|
-:Ký liên kết và chuyển khách đến VNPay;
-|Khách hàng|
-:Thực hiện thanh toán trên cổng;
-|VNPay Sandbox|
-:Xử lý và gửi thông báo IPN;
-|Hệ thống Lenly|
-:Kiểm tra chữ ký và mã đơn vị;
-if (Thông báo hợp lệ?) then (Có)
-|Hệ thống Lenly|
-:Đối chiếu giao dịch, trạng thái và số tiền;
-if (Được phép ghi nhận mới?) then (Có)
-if (Thanh toán thành công?) then (Có)
-if (Đơn còn đủ điều kiện?) then (Có)
-|Hệ thống Lenly|
-:Ghi đã thanh toán và chờ xác nhận;
-else (Không)
-|Hệ thống Lenly|
-:Ghi tiền về muộn và yêu cầu hoàn nếu cần;
+:Khách chọn VNPay cho đơn chờ thanh toán;
+:Lenly kiểm tra đơn, tạo hoặc dùng lại giao dịch;
+:Lenly ký liên kết và chuyển khách tới VNPay;
+:Khách thực hiện thanh toán;
+fork
+:VNPay gửi IPN tới máy chủ Lenly;
+:Lenly kiểm tra chữ ký, mã đơn vị, giao dịch và số tiền;
+if (IPN hợp lệ và mới?) then ([Có])
+if (Đã thu tiền?) then ([Có])
+:Ghi nhận thanh toán nếu đơn hợp lệ, lập yêu cầu hoàn nếu tiền về muộn sau hủy;
+else ([Không])
+:Ghi nhận giao dịch không thành công;
 endif
-else (Không)
-|Hệ thống Lenly|
-:Ghi nhận kết quả không thành công;
+else ([Không])
+:Giữ dữ liệu cũ, xác định mã lỗi hoặc thông báo trùng;
 endif
-else (Không)
-|Hệ thống Lenly|
-:Trả mã lỗi hoặc báo đã xử lý trước đó;
-endif
-else (Không)
-|Hệ thống Lenly|
-:Từ chối thông báo sai chữ ký hoặc mã đơn vị;
-endif
-|Hệ thống Lenly|
-:Gửi kết quả xác minh;
-|VNPay Sandbox|
-:Nhận phản hồi IPN từ Lenly;
+:Trả mã phản hồi IPN;
+fork again
+:VNPay chuyển trình duyệt về trang kết quả;
+:Lenly tra cứu trạng thái đã lưu;
+:Khách xem kết quả hiện có, có thể còn chờ xác minh;
+end fork
 stop
 @enduml

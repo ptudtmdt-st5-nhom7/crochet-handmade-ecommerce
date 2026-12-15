@@ -22,17 +22,17 @@ usecase "Quản lý tài khoản" as T
 usecase "Chọn hàng và quản lý giỏ" as G
 usecase "Đặt hàng và thanh toán" as O
 usecase "Theo dõi đơn và đánh giá" as R
-usecase "Đặt làm theo yêu cầu" as C
+usecase "Liên hệ và đặt làm" as C
 usecase "Xử lý đơn hàng" as D
 usecase "Quản lý hàng hóa và kho" as I
 usecase "Điều hành kinh doanh" as F
 usecase "Quản trị hệ thống và phân quyền" as P
 }
 K -- T
+K -- C
 K -- G
 L -- O
 L -- R
-L -- C
 L --|> K
 C -- B
 D -- B

@@ -11,7 +11,9 @@ skinparam usecaseBorderColor #852D50
 skinparam arrowColor #56384A
 skinparam rectangleBorderColor #BFA4AF
 skinparam actorBorderColor #60223B
-actor "Khách hàng" as L
+actor "Người mua" as Guest
+actor "Khách đã đăng nhập" as L
+Guest <|-- L
 actor "Nhân viên bán hàng" as R
 rectangle "Lenly Crochet • Đặt làm theo yêu cầu" {
 usecase "UC22\nLiên hệ đặt làm qua Zalo" as U0
@@ -24,7 +26,7 @@ usecase "UC28\nLập hồ sơ đặt làm" as U6
 usecase "UC29\nDuyệt yêu cầu và báo giá" as U7
 usecase "UC30\nCập nhật tiến độ đặt làm" as U8
 }
-L -- U0
+Guest -- U0
 L -- U1
 L -- U2
 L -- U3

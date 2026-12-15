@@ -27,9 +27,11 @@ control "API quản trị" as C
 control "inventory.js / fulfillment.js" as S
 
 database "PostgreSQL" as D
+boundary "Kho hàng" as W
 actor "Nhân viên kho" as H
 ref over U,D : SD01 – Đơn đã được tạo
-H -> C ++ : <b>$step().</b> Đọc tồn khả dụng qua trang kho
+H -> W : <b>$step().</b> Mở trang kho
+W -> C ++ : <b>$step().</b> GET /admin/manage/variants
 C -> S ++ : <b>$step().</b> Tính lượng đang giữ
 S -> D ++ : <b>$step().</b> Tổng hợp dòng hàng chưa\nxuất theo biến thể
 note over D
@@ -39,7 +41,8 @@ Chờ xác nhận hoặc chờ thanh toán phải còn hạn.
 end note
 D --> S -- : <b>$step().</b> Tồn vật lý và lượng đang giữ
 S --> C -- : <b>$step().</b> Tồn khả dụng
-C --> H -- : <b>$step().</b> Tồn vật lý, đang giữ và khả dụng
+C --> W -- : <b>$step().</b> Dữ liệu kho theo biến thể
+W --> H : <b>$step().</b> Tồn vật lý, đang giữ và khả dụng
 K -> U : <b>$step().</b> Chuyển đơn sang Đang giao
 U -> C ++ : <b>$step().</b> POST /admin/orders/:code/status
 C -> S ++ : <b>$step().</b> update với action = shipping

@@ -9,9 +9,9 @@ Dấu &#42; chỉ phần giao nhau giữa hai hình. Dấu — nghĩa là chưa 
 | Sequence | Nghiệp vụ | Use Case | Activity |
 |---|---|---|---|
 | [SD01](Sequence.md#sd1) | Đặt hàng COD | UC11, UC12 | [AD04](Activity.md#ad04) |
-| [SD02](Sequence.md#sd2) | Giao hàng COD và cập nhật Dashboard | UC33, UC34, UC45&#42; | [AD04](Activity.md#ad04), [AD08](Activity.md#ad08)&#42;, [AD11](Activity.md#ad11)&#42; |
+| [SD02](Sequence.md#sd2) | Giao hàng COD và cập nhật Dashboard | UC33, UC34, UC45&#42; | [AD08](Activity.md#ad08)&#42;, [AD11](Activity.md#ad11)&#42; |
 | [SD03](Sequence.md#sd3) | Đăng ký và đăng nhập | UC01, UC02 | [AD01](Activity.md#ad01), [AD02](Activity.md#ad02) |
-| [SD04](Sequence.md#sd4) | Khôi phục mật khẩu qua email | UC03 | [AD03](Activity.md#ad03) |
+| [SD04](Sequence.md#sd4) | Khôi phục mật khẩu qua email | UC03 | [AD03](Activity.md#ad03), [AD03B](Activity.md#ad03b) |
 | [SD05](Sequence.md#sd5) | Thanh toán VNPay Sandbox | UC11&#42;, UC14 | [AD05](Activity.md#ad05) |
 | [SD06](Sequence.md#sd6) | Đặt làm theo yêu cầu | UC23, UC25, UC26&#42;, UC29&#42;, UC30&#42; | [AD07](Activity.md#ad07)&#42; |
 | [SD07](Sequence.md#sd7) | Đánh giá đơn đã giao | UC17, UC18 | [AD10](Activity.md#ad10) |
@@ -30,7 +30,7 @@ Dấu &#42; chỉ phần giao nhau giữa hai hình. Dấu — nghĩa là chưa 
 | [SD20](Sequence.md#sd20) | Tùy chỉnh bộ quà theo ngân sách | UC09, UC10&#42; | [AD06](Activity.md#ad06) |
 | [SD21](Sequence.md#sd21) | Tạo mã giảm giá | UC46&#42; | [AD14](Activity.md#ad14) |
 | [SD22](Sequence.md#sd22) | Cập nhật và tạm dừng mã giảm giá | UC46&#42; | [AD14](Activity.md#ad14) |
-| [SD23](Sequence.md#sd23) | Xử lý đơn đặt làm sau khi duyệt | UC30 | [AD07](Activity.md#ad07) |
+| [SD23](Sequence.md#sd23) | Xử lý đơn đặt làm sau khi duyệt | UC30 | [AD07B](Activity.md#ad07b) |
 | [SD24](Sequence.md#sd24) | Giao thất bại và giao lại đơn mua sẵn | UC35 | [AD08](Activity.md#ad08) |
 | [SD25](Sequence.md#sd25) | Hủy đơn mua sẵn từ quản trị | UC36 | [AD09](Activity.md#ad09) |
 
@@ -44,7 +44,7 @@ Các đường dẫn tương đối dùng tiền tố `/api/order-flow/`. Mỗi 
 |---|---|---|---|---|---|
 | UC01 | Đăng ký tài khoản | [AD01](Activity.md#ad01) | [SD03](Sequence.md#sd3) | `account/register` | `shop_accounts` |
 | UC02 | Đăng nhập | [AD02](Activity.md#ad02) | [SD03](Sequence.md#sd3) | `account/login` | `shop_accounts`<br>`shop_sessions` |
-| UC03 | Khôi phục mật khẩu | [AD03](Activity.md#ad03) | [SD04](Sequence.md#sd4) | `account/forgot-password`<br>`account/reset-password` | `shop_accounts`<br>`shop_password_resets` |
+| UC03 | Khôi phục mật khẩu | [AD03](Activity.md#ad03), [AD03B](Activity.md#ad03b) | [SD04](Sequence.md#sd4) | `account/forgot-password`<br>`account/reset-password` | `shop_accounts`<br>`shop_password_resets` |
 | UC04 | Cập nhật hồ sơ và avatar | — | — | `account/profile` | `shop_accounts` |
 | UC05 | Quản lý sổ địa chỉ | — | — | `account/addresses` | `shop_addresses` |
 | UC06 | Đổi mật khẩu | — | — | `account/password` | `shop_accounts` |
@@ -71,7 +71,7 @@ Các đường dẫn tương đối dùng tiền tố `/api/order-flow/`. Mỗi 
 | UC27 | Hủy yêu cầu đặt làm | — | — | `custom/requests/:id/cancel` | `custom_requests`<br>`custom_orders` |
 | UC28 | Lập hồ sơ đặt làm | [AD07](Activity.md#ad07) | — | `admin/custom/new` | `custom_requests` |
 | UC29 | Duyệt yêu cầu và báo giá | [AD07](Activity.md#ad07) | [SD06](Sequence.md#sd6)&#42; | `admin/custom/:id/review` | `custom_requests`<br>`custom_quotes` |
-| UC30 | Cập nhật tiến độ đặt làm | [AD07](Activity.md#ad07) | [SD06](Sequence.md#sd6)&#42;, [SD23](Sequence.md#sd23) | `admin/custom/:id/progress` | `custom_orders`<br>`custom_events` |
+| UC30 | Cập nhật tiến độ đặt làm | [AD07B](Activity.md#ad07b) | [SD06](Sequence.md#sd6)&#42;, [SD23](Sequence.md#sd23) | `admin/custom/:id/progress` | `custom_orders`<br>`custom_events` |
 | UC31 | Tạo đơn tại cửa hàng | — | — | `admin/orders/new` | `cod_orders`<br>`cod_order_items` |
 | UC32 | Tra cứu và sửa đơn | — | — | `admin/orders`<br>`admin/orders/:code/recipient`<br>`admin/orders/:code/note` | `cod_orders` |
 | UC33 | Xác nhận và chuẩn bị đơn | [AD08](Activity.md#ad08) | [SD02](Sequence.md#sd2) | `admin/orders/:code/confirm`<br>`admin/orders/:code/status` | `cod_orders`<br>`cod_order_events` |

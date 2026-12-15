@@ -34,6 +34,11 @@ C -> S : <b>$step().</b> Gọi register hoặc login theo yêu cầu
 activate S
 alt Đăng ký
  S -> S : <b>$step().</b> Kiểm tra dữ liệu và\nbăm mật khẩu hợp lệ
+ break Thông tin đăng ký không hợp lệ
+ S --> C : <b>$step().</b> Lỗi dữ liệu
+ C --> U : <b>$step().</b> 400
+ U --> K : <b>$step().</b> Yêu cầu sửa thông tin
+ end
  S -> D : <b>$step().</b> Thêm tài khoản nếu chưa tồn tại
 activate D
 D --> S : <b>$step().</b> Tài khoản hoặc xung đột
@@ -50,11 +55,11 @@ alt Email hoặc điện thoại đã dùng khi đăng ký
 else Sai thông tin đăng nhập
  S -> S : <b>$step().</b> LOGIN_FAILED
 else Thành công
- S -> D : <b>$step().</b> Tạo phiên trong shop_sessions
+ S -> D : <b>$step().</b> Tạo phiên 8 giờ hoặc 30 ngày\nnếu chọn ghi nhớ
 activate D
 D --> S : <b>$step().</b> Phiên đã lưu
 deactivate D
- S -> S : <b>$step().</b> Thiết lập cookie phiên
+ S -> S : <b>$step().</b> Đặt cookie lenly_account
 end
 S --> C : <b>$step().</b> Tài khoản hoặc mã lỗi
 deactivate S

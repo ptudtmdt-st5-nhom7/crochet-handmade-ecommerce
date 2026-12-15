@@ -1,0 +1,47 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam ArrowColor #56384A
+skinparam activityBackgroundColor #FFF5F7
+skinparam activityBorderColor #852D50
+skinparam activityDiamondBackgroundColor #FFF0CF
+skinparam activityDiamondBorderColor #976632
+skinparam swimlaneBorderColor #BFA4AF
+skinparam swimlaneTitleBackgroundColor #F8E8EF
+skinparam wrapWidth 195
+skinparam ArrowFontSize 13
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor #81244A
+skinparam maxMessageSize 220
+title AD07B • Sản xuất và giao đơn đặt làm
+|Nhân viên bán hàng|
+start
+:Chọn đơn trong hàng chờ đã đủ cọc theo AD07;
+:Bắt đầu làm, đóng gói và chuyển sang đang giao;
+|Hệ thống Lenly|
+repeat
+:Hiển thị đơn đang giao;
+|Nhân viên bán hàng|
+:Giao hàng và nhập kết quả;
+|Hệ thống Lenly|
+if (Giao thất bại?) then ([Có])
+:Lưu lý do và kiểm tra lịch sử giao lại;
+if (Khách đồng ý và chưa giao lại?) then ([Có])
+:Ghi sự kiện giao lại duy nhất và chuyển sang đang giao;
+else ([Không])
+:Giữ trạng thái giao thất bại;
+endif
+else ([Không])
+if (Đã trả đủ hoặc xác nhận thu đủ?) then ([Có])
+:Ghi hoàn thành và đã thanh toán;
+else ([Không])
+:Từ chối hoàn thành;
+endif
+endif
+repeat while (Vừa duyệt giao lại?) is ([Có]) not ([Không])
+|Nhân viên bán hàng|
+:Xem trạng thái đơn;
+stop
+@enduml

@@ -56,7 +56,9 @@ par Thông báo giữa hai máy chủ
 activate D
 D --> S : <b>$step().</b> Dữ liệu đã lưu
 deactivate D
- alt Đã xác nhận trước đó
+ alt Không tìm thấy giao dịch hoặc sai số tiền
+ S -> S : <b>$step().</b> Trả mã lỗi, không ghi nhận thanh toán
+ else Đã xác nhận trước đó
  S -> S : <b>$step().</b> RspCode 02, không ghi nhận lần hai
  else Thanh toán thành công và đơn hợp lệ
  S -> D : <b>$step().</b> Ghi paid và chuyển đơn\nmua sẵn sang pending

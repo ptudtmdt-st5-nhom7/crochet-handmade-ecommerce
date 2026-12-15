@@ -1,8 +1,8 @@
 # Sơ đồ hoạt động Lenly Crochet
 
-[Bảng đối chiếu 25 Sequence, 56 Use Case và 15 Activity](Doi_chieu.md)
+[Bảng đối chiếu 25 Sequence, 56 Use Case và 17 Activity](Doi_chieu.md)
 
-Mỗi cột thể hiện trách nhiệm của một tác nhân hoặc hệ thống. Đọc theo mũi tên từ chấm bắt đầu đến điểm kết thúc. Mỗi sơ đồ dùng một điểm bắt đầu và một điểm kết thúc. Mũi tên quay lại chỉ bước được lặp khi thỏa điều kiện. Điểm cuối kết thúc lần xử lý, kể cả khi người dùng dừng thử hoặc thao tác bị từ chối.
+Các cột phân theo người thực hiện. AD05 và AD07 ghi trực tiếp tác nhân trong từng bước để tránh đường nối cắt ngang nhiều cột. Đọc theo mũi tên từ chấm bắt đầu đến điểm kết thúc. Mỗi sơ đồ dùng một điểm bắt đầu và một điểm kết thúc. Mũi tên quay lại chỉ bước được lặp khi thỏa điều kiện. Điểm cuối kết thúc lần xử lý, kể cả khi người dùng dừng thử hoặc thao tác bị từ chối.
 
 [Use Case](UseCase.md) · [Sequence Diagram](Sequence.md) · [ERD](ERD.md)
 
@@ -10,11 +10,13 @@ Mỗi cột thể hiện trách nhiệm của một tác nhân hoặc hệ thố
 |---|---|---|---|---|
 | AD01 | [Đăng ký tài khoản](#ad01) | UC01 | [SD03](Sequence.md#sd3) | [SVG](activity/svg/AD01_Dang_ky.svg) · [PUML](activity/puml/AD01_Dang_ky.puml) |
 | AD02 | [Đăng nhập](#ad02) | UC02 | [SD03](Sequence.md#sd3) | [SVG](activity/svg/AD02_Dang_nhap.svg) · [PUML](activity/puml/AD02_Dang_nhap.puml) |
-| AD03 | [Quên mật khẩu bằng OTP](#ad03) | UC03 | [SD04](Sequence.md#sd4) | [SVG](activity/svg/AD03_Quen_mat_khau.svg) · [PUML](activity/puml/AD03_Quen_mat_khau.puml) |
-| AD04 | [Đặt hàng và thanh toán COD](#ad04) | UC10&#42;, UC11, UC12, UC13&#42; | [SD01](Sequence.md#sd1), [SD02](Sequence.md#sd2), [SD12](Sequence.md#sd12)&#42;, [SD13](Sequence.md#sd13)&#42; | [SVG](activity/svg/AD04_Dat_hang_COD.svg) · [PUML](activity/puml/AD04_Dat_hang_COD.puml) |
+| AD03 | [Yêu cầu mã OTP](#ad03) | UC03 | [SD04](Sequence.md#sd4) | [SVG](activity/svg/AD03_Quen_mat_khau.svg) · [PUML](activity/puml/AD03_Quen_mat_khau.puml) |
+| AD03B | [Xác minh OTP và đặt lại mật khẩu](#ad03b) | UC03 | [SD04](Sequence.md#sd4) | [SVG](activity/svg/AD03B_Dat_lai_mat_khau.svg) · [PUML](activity/puml/AD03B_Dat_lai_mat_khau.puml) |
+| AD04 | [Đặt đơn COD](#ad04) | UC10&#42;, UC11, UC12, UC13&#42; | [SD01](Sequence.md#sd1), [SD12](Sequence.md#sd12)&#42;, [SD13](Sequence.md#sd13)&#42; | [SVG](activity/svg/AD04_Dat_hang_COD.svg) · [PUML](activity/puml/AD04_Dat_hang_COD.puml) |
 | AD05 | [Thanh toán VNPay Sandbox](#ad05) | UC11&#42;, UC14 | [SD05](Sequence.md#sd5) | [SVG](activity/svg/AD05_VNPay.svg) · [PUML](activity/puml/AD05_VNPay.puml) |
 | AD06 | [Tùy chỉnh bộ quà](#ad06) | UC09, UC10&#42; | [SD20](Sequence.md#sd20), [SD12](Sequence.md#sd12)&#42; | [SVG](activity/svg/AD06_Bo_qua.svg) · [PUML](activity/puml/AD06_Bo_qua.puml) |
-| AD07 | [Đặt làm theo yêu cầu](#ad07) | UC22, UC23, UC25, UC26&#42;, UC28, UC29, UC30 | [SD06](Sequence.md#sd6)&#42;, [SD23](Sequence.md#sd23) | [SVG](activity/svg/AD07_Dat_lam.svg) · [PUML](activity/puml/AD07_Dat_lam.puml) |
+| AD07 | [Đặt làm theo yêu cầu](#ad07) | UC22, UC23, UC25, UC26&#42;, UC28, UC29 | [SD06](Sequence.md#sd6)&#42; | [SVG](activity/svg/AD07_Dat_lam.svg) · [PUML](activity/puml/AD07_Dat_lam.puml) |
+| AD07B | [Sản xuất và giao đơn đặt làm](#ad07b) | UC30 | [SD23](Sequence.md#sd23) | [SVG](activity/svg/AD07B_San_xuat.svg) · [PUML](activity/puml/AD07B_San_xuat.puml) |
 | AD08 | [Xử lý và giao đơn mua sẵn](#ad08) | UC33, UC34, UC35 | [SD02](Sequence.md#sd2)&#42;, [SD15](Sequence.md#sd15)&#42;, [SD16](Sequence.md#sd16)&#42;, [SD24](Sequence.md#sd24) | [SVG](activity/svg/AD08_Giao_hang.svg) · [PUML](activity/puml/AD08_Giao_hang.puml) |
 | AD09 | [Hủy đơn mua sẵn và hoàn tiền](#ad09) | UC16, UC36, UC37 | [SD08](Sequence.md#sd8), [SD25](Sequence.md#sd25) | [SVG](activity/svg/AD09_Huy_hoan.svg) · [PUML](activity/puml/AD09_Huy_hoan.puml) |
 | AD10 | [Đánh giá sản phẩm và bộ nguyên liệu](#ad10) | UC17, UC18 | [SD07](Sequence.md#sd7) | [SVG](activity/svg/AD10_Danh_gia.svg) · [PUML](activity/puml/AD10_Danh_gia.puml) |
@@ -48,21 +50,29 @@ Luồng đăng nhập tài khoản dùng email, số điện thoại hoặc tên
 
 <a id="ad03"></a>
 
-## AD03 · Quên mật khẩu bằng OTP
+## AD03 · Yêu cầu mã OTP
 
 OTP có hạn 5 phút, tối đa 5 lần thử. Phải đợi ít nhất 60 giây để yêu cầu gửi lại.
 
-[![Sơ đồ Quên mật khẩu bằng OTP](activity/svg/AD03_Quen_mat_khau.svg)](activity/svg/AD03_Quen_mat_khau.svg)
+[![Sơ đồ Yêu cầu mã OTP](activity/svg/AD03_Quen_mat_khau.svg)](activity/svg/AD03_Quen_mat_khau.svg)
 
 [Đối chiếu mã nguồn](../../backend/src/services/recovery.js)
 
+<a id="ad03b"></a>
+
+## AD03B · Xác minh OTP và đặt lại mật khẩu
+
+Chỉ tăng lượt sai khi mã có đúng định dạng và bản ghi còn hiệu lực. Khi đổi thành công, hệ thống xóa mã và các phiên cũ.
+
+[![Xác minh OTP và đặt lại mật khẩu](activity/svg/AD03B_Dat_lai_mat_khau.svg)](activity/svg/AD03B_Dat_lai_mat_khau.svg)
+
 <a id="ad04"></a>
 
-## AD04 · Đặt hàng và thanh toán COD
+## AD04 · Đặt đơn COD
 
-AD04 theo đơn từ giỏ đến lúc thu tiền. AD08 trình bày chi tiết các bước xử lý của nhân viên.
+AD04 kết thúc khi trả mã đơn hoặc lỗi. AD08 trình bày chi tiết các bước xử lý của nhân viên.
 
-[![Sơ đồ Đặt hàng và thanh toán COD](activity/svg/AD04_Dat_hang_COD.svg)](activity/svg/AD04_Dat_hang_COD.svg)
+[![Sơ đồ Đặt đơn COD](activity/svg/AD04_Dat_hang_COD.svg)](activity/svg/AD04_Dat_hang_COD.svg)
 
 [Đối chiếu mã nguồn](../../backend/src/services/orders.js)
 
@@ -70,7 +80,7 @@ AD04 theo đơn từ giỏ đến lúc thu tiền. AD08 trình bày chi tiết c
 
 ## AD05 · Thanh toán VNPay Sandbox
 
-Đơn mua sẵn đã ở trạng thái chờ thanh toán. Sơ đồ kết thúc khi cổng nhận phản hồi IPN. Chuyển hướng trình duyệt có thể đến trước thông báo của cổng.
+Đơn mua sẵn đã ở trạng thái chờ thanh toán. Hai nhánh mô tả thông báo IPN và chuyển hướng trình duyệt độc lập. Chuyển hướng trình duyệt có thể đến trước thông báo của cổng.
 
 [![Sơ đồ Thanh toán VNPay Sandbox](activity/svg/AD05_VNPay.svg)](activity/svg/AD05_VNPay.svg)
 
@@ -90,11 +100,19 @@ Chạm đúng mức tối đa cũng cần xác nhận. Bộ quà chỉ được 
 
 ## AD07 · Đặt làm theo yêu cầu
 
-Khi M4_CUSTOM_ORDERS_ONLINE tắt, liên hệ qua Zalo không tự tạo hồ sơ. Cửa hàng có thể nhập hồ sơ từ quản trị. SD06 mô tả nhánh trực tuyến. SD23 theo dõi sản xuất và giao hàng.
+Khi M4_CUSTOM_ORDERS_ONLINE tắt, liên hệ qua Zalo không tự tạo hồ sơ. Cửa hàng có thể nhập hồ sơ từ quản trị. SD06 mô tả nhánh trực tuyến. Xem AD07B và SD23 để theo dõi sản xuất và giao hàng.
 
 [![Sơ đồ Đặt làm theo yêu cầu](activity/svg/AD07_Dat_lam.svg)](activity/svg/AD07_Dat_lam.svg)
 
 [Đối chiếu mã nguồn](../../backend/src/services/custom.js)
+
+<a id="ad07b"></a>
+
+## AD07B · Sản xuất và giao đơn đặt làm
+
+Đơn đủ cọc mới vào hàng chờ. Chỉ giao lại một lần nếu khách đồng ý. Điều kiện 24 giờ của đơn mua sẵn thuộc AD08.
+
+[![Sản xuất và giao đơn đặt làm](activity/svg/AD07B_San_xuat.svg)](activity/svg/AD07B_San_xuat.svg)
 
 <a id="ad08"></a>
 

@@ -1,0 +1,43 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam ArrowColor #56384A
+skinparam activityBackgroundColor #FFF5F7
+skinparam activityBorderColor #852D50
+skinparam activityDiamondBackgroundColor #FFF0CF
+skinparam activityDiamondBorderColor #976632
+skinparam swimlaneBorderColor #BFA4AF
+skinparam swimlaneTitleBackgroundColor #F8E8EF
+skinparam wrapWidth 195
+skinparam ArrowFontSize 13
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor #81244A
+skinparam maxMessageSize 220
+title AD03B • Xác minh OTP và đặt lại mật khẩu
+|Khách hàng|
+start
+:Nhận mã từ email sau AD03;
+:Nhập OTP 6 chữ số, mật khẩu mới và xác nhận;
+|Hệ thống Lenly|
+:Kiểm tra định dạng, độ dài 10–128 ký tự và xác nhận trùng khớp;
+if (Thông tin hợp lệ?) then ([Có])
+:Khóa bản ghi của khách đang hoạt động;
+if (Mã dưới 5 phút và chưa sai 5 lần?) then ([Có])
+:So sánh mã băm;
+if (Mã khớp?) then ([Có])
+:Đổi mật khẩu, xóa OTP và mọi phiên cũ;
+:Thông báo thành công và mời đăng nhập lại;
+else ([Không])
+:Tăng số lần sai và báo lỗi;
+:Cho nhập lại nếu còn lượt hoặc yêu cầu mã mới theo AD03;
+endif
+else ([Không])
+:Từ chối đặt lại và hướng dẫn xin mã mới theo AD03;
+endif
+else ([Không])
+:Thông báo lỗi nhập liệu;
+endif
+stop
+@enduml

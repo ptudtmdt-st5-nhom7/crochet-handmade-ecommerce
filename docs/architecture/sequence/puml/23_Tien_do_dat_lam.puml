@@ -37,9 +37,13 @@ end
 C -> S ++ : <b>$step().</b> progress(id, action, note)
 S -> D ++ : <b>$step().</b> Đọc yêu cầu, đơn và báo giá
 D --> S -- : <b>$step().</b> Bước hiện tại, cọc và tiền đã trả
-alt Đổi lịch khi đang chờ, làm hoặc đã đóng gói
+alt Đổi lịch hợp lệ trước khi giao
 S -> D : <b>$step().</b> Lưu ngày hợp lệ, sự kiện và thư chờ gửi
-else Sai bước, thiếu cọc, thiếu lý do thất bại hoặc chưa thu đủ khi hoàn thành
+else Không đủ điều kiện chuyển bước
+note over S,D
+Kiểm tra trạng thái, cọc trước khi làm,
+lý do giao lỗi và tiền thu khi hoàn thành.
+end note
 S -> D : <b>$step().</b> ROLLBACK
 else Giao thất bại
 S -> D : <b>$step().</b> Ghi thất bại kèm lý do

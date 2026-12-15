@@ -50,7 +50,7 @@ end
 S --> C -- : <b>$step().</b> Số tiền giảm hoặc lỗi
 C --> U -- : <b>$step().</b> Báo giá hoặc lý do từ chối
 U --> K : <b>$step().</b> Cập nhật tổng tiền\nhoặc đề nghị đổi mã
-opt Khách xác nhận đặt hàng
+opt Báo giá hợp lệ và khách xác nhận đặt hàng
 U -> C ++ : <b>$step().</b> POST /cod/orders
 C -> D ++ : <b>$step().</b> Khóa mã trong giao dịch tạo đơn
 D --> C -- : <b>$step().</b> Đã khóa

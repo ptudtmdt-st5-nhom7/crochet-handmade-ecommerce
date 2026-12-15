@@ -10,50 +10,50 @@ skinparam activityDiamondBackgroundColor #FFF0CF
 skinparam activityDiamondBorderColor #976632
 skinparam swimlaneBorderColor #BFA4AF
 skinparam swimlaneTitleBackgroundColor #F8E8EF
-skinparam wrapWidth 215
+skinparam wrapWidth 195
+skinparam ArrowFontSize 13
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor #81244A
 skinparam maxMessageSize 220
 title AD12 • Cấp, đổi và thu hồi quyền nhân viên
 |Quản trị viên|
 start
-repeat
 |Quản trị viên|
 :Tìm tài khoản theo tên, email, điện thoại hoặc mã;
 |Hệ thống Lenly|
 :Kiểm tra quyền và tra cứu tài khoản;
-if (Có quyền và tìm\nthấy tài khoản?) then (Có)
+if (Có quyền và tìm\nthấy tài khoản?) then ([Có])
 |Quản trị viên|
 :Chọn tài khoản;
-if (Thu hồi quyền nhân viên?) then (Có)
+if (Thu hồi quyền\nnhân viên?) then ([Có])
 |Quản trị viên|
 :Chọn trở về vai trò khách hàng;
-else (Không)
+else ([Không])
 |Quản trị viên|
 :Chọn bán hàng, kho hoặc quản lý;
 endif
 |Hệ thống Lenly|
 :Kiểm tra vai trò và giới hạn tự đổi quyền;
-if (Thay đổi được phép?) then (Có)
+if (Thay đổi được phép?) then ([Có])
 |Hệ thống Lenly|
 :Lưu vai trò và trạng thái tài khoản;
-if (Tài khoản bị khóa?) then (Có)
+if (Tài khoản bị khóa?) then ([Có])
 |Hệ thống Lenly|
 :Xóa phiên của tài khoản;
+else ([Không])
 endif
 |Hệ thống Lenly|
 :Ghi nhật ký thay đổi;
-else (Không)
+:Áp dụng quyền mới ở yêu cầu tiếp theo;
+else ([Không])
 |Hệ thống Lenly|
 :Từ chối và giữ quyền cũ;
 endif
-else (Không)
+else ([Không])
 |Hệ thống Lenly|
 :Báo thiếu quyền hoặc không có kết quả;
 endif
 |Quản trị viên|
-repeat while (Còn quyền và\nmuốn sửa lựa chọn?) is (Có) not (Không)
-|Hệ thống Lenly|
-:Kiểm tra lại quyền ở yêu cầu tiếp theo;
-|Nhân viên|
-:Chỉ truy cập được các mục được phép;
+:Xem kết quả phân quyền;
 stop
 @enduml

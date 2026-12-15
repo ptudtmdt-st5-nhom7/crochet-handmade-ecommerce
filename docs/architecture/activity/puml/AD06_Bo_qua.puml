@@ -10,49 +10,40 @@ skinparam activityDiamondBackgroundColor #FFF0CF
 skinparam activityDiamondBorderColor #976632
 skinparam swimlaneBorderColor #BFA4AF
 skinparam swimlaneTitleBackgroundColor #F8E8EF
-skinparam wrapWidth 215
+skinparam wrapWidth 195
+skinparam ArrowFontSize 13
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor #81244A
 skinparam maxMessageSize 220
 title AD06 • Tùy chỉnh bộ quà
 |Khách hàng|
 start
-repeat
+:Chọn khoảng ngân sách;
+|Hệ thống Lenly|
+:Tìm bộ quà còn hàng phù hợp;
+if (Có gợi ý?) then ([Có])
 |Khách hàng|
-:Nhập hoặc điều chỉnh khoảng ngân sách;
-|Trang chọn quà|
-:Kiểm tra ngân sách và tìm sản phẩm còn hàng;
-if (Có thể gợi ý?) then (Có)
-|Khách hàng|
-repeat
-|Khách hàng|
-:Chọn bộ, chỉnh thành phần và số lượng;
-|Trang chọn quà|
+:Chọn bộ và điều chỉnh thành phần;
+|Hệ thống Lenly|
 :Kiểm tra cấu hình và tính tổng;
-if (Cấu hình hợp lệ?) then (Có)
-if (Chạm hoặc vượt\nmức tối đa?) then (Có)
+if (Cấu hình hợp lệ?) then ([Có])
+if (Chạm hoặc vượt\nmức tối đa?) then ([Có])
 |Khách hàng|
-:Chọn tiếp tục hoặc quay lại khi thấy cảnh báo;
+:Xác nhận tiếp tục hoặc quay lại;
+else ([Không])
 endif
-|Trang chọn quà|
-if (Trong ngân sách\nhoặc đã xác nhận?) then (Có)
-|Trang chọn quà|
-:Khóa thao tác giỏ và thử thêm cả bộ;
-|Trang chọn quà|
-:Báo số bộ đã thêm hoặc nguyên nhân thất bại;
-else (Không)
-|Trang chọn quà|
-:Giữ nguyên giỏ hàng;
+|Hệ thống Lenly|
+if (Dưới mức tối đa\nhoặc đã xác nhận?) then ([Có])
+:Kiểm tra giỏ và thêm cả bộ nếu hợp lệ;
+:Thông báo kết quả thêm bộ;
+else ([Không])
+:Giữ nguyên giỏ để khách chỉnh tiếp;
 endif
-else (Không)
-|Trang chọn quà|
-:Hiển thị lỗi của bộ quà;
+else ([Không])
+:Báo lỗi cấu hình;
 endif
-|Khách hàng|
-repeat while (Chưa thêm và muốn sửa bộ?) is (Có) not (Không)
-else (Không)
-|Trang chọn quà|
-:Nêu lý do chưa có gợi ý;
+else ([Không])
+:Gợi ý đổi ngân sách;
 endif
-|Khách hàng|
-repeat while (Chưa thêm và muốn\nđổi ngân sách?) is (Có) not (Không)
 stop
 @enduml

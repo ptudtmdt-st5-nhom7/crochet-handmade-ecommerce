@@ -1,6 +1,6 @@
 # Use Case của Lenly Crochet
 
-[Bảng đối chiếu 25 Sequence, 56 Use Case và 15 Activity](Doi_chieu.md)
+[Bảng đối chiếu 25 Sequence, 56 Use Case và 17 Activity](Doi_chieu.md)
 
 [Phóng to sơ đồ tổng quan](usecase/svg/00_Tong_quan.svg) · [Mã PlantUML](usecase/puml/00_Tong_quan.puml)
 

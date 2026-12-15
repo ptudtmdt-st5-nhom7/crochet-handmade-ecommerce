@@ -10,7 +10,10 @@ skinparam activityDiamondBackgroundColor #FFF0CF
 skinparam activityDiamondBorderColor #976632
 skinparam swimlaneBorderColor #BFA4AF
 skinparam swimlaneTitleBackgroundColor #F8E8EF
-skinparam wrapWidth 215
+skinparam wrapWidth 195
+skinparam ArrowFontSize 13
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor #81244A
 skinparam maxMessageSize 220
 title AD13 • Quản lý sản phẩm
 |Nhân viên kho|
@@ -19,24 +22,24 @@ start
 :Nhập thông tin hoặc xác nhận xóa;
 |Hệ thống Lenly|
 :Kiểm tra phiên, quyền và dữ liệu;
-if (Yêu cầu hợp lệ?) then (Có)
-if (Xóa sản phẩm?) then (Có)
+if (Yêu cầu hợp lệ?) then ([Có])
+if (Xóa sản phẩm?) then ([Có])
 :Khóa biến thể và sản phẩm;
 :Kiểm tra tham chiếu đặt làm và ràng buộc xóa;
-if (Bị chặn xóa?) then (Có)
+if (Bị chặn xóa?) then ([Có])
 :Tắt bán và đánh dấu đã xóa;
-else (Không)
+else ([Không])
 :Xóa biến thể và sản phẩm;
 endif
-else (Không)
-if (Thêm mới?) then (Có)
+else ([Không])
+if (Thêm mới?) then ([Có])
 :Tạo sản phẩm cùng biến thể mặc định;
-else (Không)
+else ([Không])
 :Cập nhật sản phẩm;
 endif
 endif
 :Ghi nhật ký và lưu giao dịch;
-else (Không)
+else ([Không])
 :Báo lỗi, giữ nguyên dữ liệu;
 endif
 |Nhân viên kho|
