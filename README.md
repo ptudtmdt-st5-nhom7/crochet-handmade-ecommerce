@@ -1,8 +1,5 @@
-# Lenly Crochet
-
-<p align="center">
-  <img src="frontend/assets/images/banners/lenly-hero-tho-va-hoa.png" width="280" alt="Thỏ len và bó hoa móc len của Lenly Crochet">
-</p>
+<h1 align="center">Lenly Crochet</h1>
+<p align="center"><strong>Môn Phát triển ứng dụng thương mại điện tử · Nhóm 7</strong></p>
 
 **Cửa hàng đồ len online, phối quà và nhận đặt làm**
 
