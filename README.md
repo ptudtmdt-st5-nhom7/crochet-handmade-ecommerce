@@ -77,7 +77,9 @@ npm start
 
 > **VNPay Sandbox** được nhóm trình diễn trên [bản triển khai Render](https://lenly-crochet-nhom7.onrender.com/). Kịch bản local bên dưới dùng COD.
 
-$11. Mở [cửa hàng local](http://127.0.0.1:3000/) và đăng ký tài khoản thử. Phối một bộ quà theo ngân sách, thêm vào giỏ rồi đặt đơn COD và lưu mã đơn.
+### 4. Chạy thử một đơn COD
+
+1. Mở [cửa hàng local](http://127.0.0.1:3000/) và đăng ký tài khoản thử. Phối một bộ quà theo ngân sách, thêm vào giỏ rồi đặt đơn COD và lưu mã đơn.
 2. Mở [Lenly Studio local](http://127.0.0.1:3000/admin.html) và đăng nhập bằng `M3_ADMIN_NAME` và `M3_ADMIN_PASSWORD` đã đặt ở bước 2. Tìm đơn theo mã và cập nhật đến trạng thái hoàn thành.
 3. Vào lịch sử đơn để kiểm tra trạng thái và nút đánh giá. Mở Dashboard để đối chiếu doanh thu đơn hoàn thành.
 
