@@ -50,15 +50,16 @@ Nếu đã tải mã nguồn, dùng `cd "đường-dẫn-đến/crochet-handmade
 2. Mở dự án trong VS Code. Trong Explorer, tạo file `backend/.env` nếu chưa có, rồi sao chép toàn bộ nội dung từ `backend/.env.example` vào file mới.
 3. Điền và lưu cấu hình sau trong `backend/.env`.
 
-| Biến | Giá trị |
+| Cấu hình mẫu trong `backend/.env` | Ghi chú |
 | --- | --- |
-| `PGHOST`, `PGPORT` | Địa chỉ và cổng PostgreSQL local, ví dụ `127.0.0.1` và `5432`. |
-| `PGDATABASE` | Tên database vừa tạo trong pgAdmin. |
-| `PGUSER`, `PGPASSWORD` | Tài khoản và mật khẩu PostgreSQL trên máy. |
-| `M3_ADMIN_NAME`, `M3_ADMIN_PASSWORD` | Tự đặt tên và mật khẩu đăng nhập Lenly Studio. Mật khẩu dài 12–256 ký tự. |
-| `M4_PAYMENT_MODE` | Giữ `demo` để thực hành trên máy. |
+| <code>PGHOST=127.0.0.1</code><br><code>PGPORT=5432</code><br><code>PGUSER=postgres</code> | Địa chỉ, cổng và tài khoản PostgreSQL local. Trong pgAdmin, xem **Servers → bấm phải máy chủ → Properties → Connection**. |
+| <code>PGDATABASE=crochet_dev</code><br><code>PGPASSWORD=&lt;mat-khau-postgresql&gt;</code> | Dùng tên database vừa tạo trong pgAdmin và mật khẩu của tài khoản PostgreSQL. |
+| <code>M3_ADMIN_NAME=admin</code><br><code>M3_ADMIN_PASSWORD=&lt;mat-khau-quan-tri&gt;</code> | Tự đặt tên và mật khẩu đăng nhập Lenly Studio. Mật khẩu dài 12–256 ký tự. |
+| <code>M4_PAYMENT_MODE=demo</code> | Giữ `demo` khi thực hành local. |
+| <code>M3_SMTP_HOST=smtp.gmail.com</code><br><code>M3_SMTP_PORT=587</code><br><code>M3_SMTP_SECURE=0</code><br><code>M3_SMTP_USER=&lt;gmail-gui-thu&gt;</code><br><code>M3_SMTP_PASSWORD=&lt;mat-khau-ung-dung&gt;</code><br><code>M3_SMTP_FROM=&lt;gmail-gui-thu&gt;</code> | **Tùy chọn · Email xác nhận đơn.** Dùng cùng Gmail cho `USER` và `FROM`. Dùng mật khẩu ứng dụng của Gmail đó. Sau khi đặt COD bằng tài khoản khách, kiểm tra hộp thư để tìm email có mã đơn. |
+| <code>LENLY_OTP_GMAIL=&lt;gmail-gui-otp&gt;</code><br><code>LENLY_OTP_APP_PASSWORD=&lt;mat-khau-ung-dung&gt;</code> | **Tùy chọn · OTP quên mật khẩu.** Dùng Gmail gửi mã và mật khẩu ứng dụng của Gmail đó. Vào **Quên mật khẩu**, nhập email của khách đã đăng ký rồi kiểm tra hộp thư của khách. |
 
-Giữ file `backend/.env` ở máy cá nhân. Cấu hình local dùng các biến `PG*` ở trên và cần để trống hoặc gỡ `DATABASE_URL` khỏi file và Terminal.
+Giữ `backend/.env` trên máy. Với PostgreSQL local, để trống hoặc gỡ `DATABASE_URL` khỏi file và Terminal. Có thể để trống các biến gửi thư nếu chỉ demo COD. Nếu sửa cấu hình khi server đang chạy, dừng server rồi chạy lại `npm start`.
 
 ### 3. Cài thư viện, nạp dữ liệu và bật máy chủ
 
@@ -84,34 +85,6 @@ npm start
 3. Kiểm tra trạng thái đơn trong lịch sử mua hàng và doanh thu trên Dashboard.
 
 Lần sau, bật PostgreSQL và chạy `npm start` tại thư mục gốc dự án. Nếu đổi `PORT`, mở cửa hàng và Lenly Studio bằng cổng mới.
-
-### 5. Gửi email đơn hàng và OTP
-
-Có thể bỏ qua bước này nếu chỉ cần chạy kịch bản COD. Để thử gửi email, điền cấu hình trong **`backend/.env`** rồi khởi động lại máy chủ bằng `npm start`.
-
-**Email xác nhận đơn qua Gmail SMTP**
-
-```dotenv
-M3_SMTP_HOST=smtp.gmail.com
-M3_SMTP_PORT=587
-M3_SMTP_SECURE=0
-M3_SMTP_USER=<gmail-gui-thu>
-M3_SMTP_PASSWORD=<mat-khau-ung-dung-cua-gmail-gui-thu>
-M3_SMTP_FROM=<gmail-gui-thu>
-```
-
-Tạo một đơn COD với tài khoản khách có email nhận được thư. Kiểm tra hộp thư để tìm email xác nhận chứa mã đơn.
-
-**OTP quên mật khẩu qua Gmail riêng**
-
-```dotenv
-LENLY_OTP_GMAIL=<gmail-gui-otp>
-LENLY_OTP_APP_PASSWORD=<mat-khau-ung-dung-cua-gmail-gui-otp>
-```
-
-Mở **Quên mật khẩu**, nhập email của tài khoản khách đã đăng ký và kiểm tra hộp thư của khách. Gmail trong cấu hình là địa chỉ gửi, còn email nhập trên web là địa chỉ nhận. Khi có cấu hình Gmail OTP riêng và không bật Brevo, OTP dùng Gmail đó. Nếu không cấu hình cả Gmail OTP riêng lẫn Brevo, OTP dùng SMTP chung nếu SMTP đã được thiết lập.
-
-Dùng mật khẩu ứng dụng của đúng tài khoản Gmail gửi. Giữ giá trị thật trong `backend/.env` hoặc biến môi trường của nơi triển khai.
 
 ## Kiến trúc và dữ liệu
 
