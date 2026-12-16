@@ -89,13 +89,81 @@ Lần sau, bật PostgreSQL và chạy `npm start` tại thư mục gốc dự �
 
 **HTML, CSS, JavaScript → Node.js và Express → PostgreSQL.** Bản triển khai dùng Render để chạy ứng dụng và Neon để lưu dữ liệu PostgreSQL.
 
-| Thư mục | Nội dung |
-| --- | --- |
-| `frontend/` | Giao diện cửa hàng và Lenly Studio |
-| `backend/` | API, nghiệp vụ, truy cập dữ liệu và kiểm thử tự động |
-| `database/` | Migration và dữ liệu khởi tạo |
-| `scripts/` | Công cụ kiểm tra môi trường và trình diễn |
-| `docs/` | Yêu cầu, sơ đồ, kết quả kiểm thử và hồ sơ nhóm |
+### Cấu trúc thư mục
+
+```text
+crochet-handmade-ecommerce/
+├── frontend/                         # Giao diện cửa hàng và Lenly Studio
+│   ├── index.html                    # Trang chủ
+│   ├── pages/                        # Các trang HTML của website
+│   │   ├── products.html             # Danh mục sản phẩm
+│   │   ├── product-detail.html       # Chi tiết sản phẩm
+│   │   ├── gift-builder.html         # Chọn quà theo ngân sách
+│   │   ├── cart.html                 # Giỏ hàng
+│   │   ├── checkout.html             # Đặt hàng
+│   │   └── admin.html                # Lenly Studio
+│   ├── css/                          # Bố cục, màu sắc và kiểu chữ
+│   └── js/
+│       ├── pages/                    # Xử lý theo từng trang
+│       │   ├── products-page.js      # Danh mục và bộ lọc
+│       │   ├── product-detail.js     # Trang chi tiết sản phẩm
+│       │   ├── cart-page.js          # Giao diện giỏ hàng
+│       │   └── order-flow.js         # Thao tác đặt hàng
+│       ├── services/                 # Xử lý giỏ hàng và lấy dữ liệu danh mục
+│       ├── components/               # Thành phần giao diện dùng chung
+│       └── utils/                    # Hàm tiện ích và lưu trữ trên trình duyệt
+├── backend/                          # Máy chủ Express
+│   ├── .env.example                  # Mẫu cấu hình môi trường
+│   ├── src/
+│   │   ├── controllers/              # Tiếp nhận và phản hồi yêu cầu API
+│   │   │   └── order.controller.js   # API báo giá và đặt hàng
+│   │   ├── services/                 # Quy tắc nghiệp vụ phía máy chủ
+│   │   │   ├── pricing.js            # Tính giá, ưu đãi và phí giao
+│   │   │   └── orders.js             # Xử lý đơn hàng
+│   │   └── repositories/             # Truy cập dữ liệu PostgreSQL
+│   │       └── product.repository.js # Truy vấn dữ liệu sản phẩm
+│   └── tests/                        # Kiểm thử tự động
+├── database/                         # Migration và dữ liệu khởi tạo
+├── scripts/                          # Công cụ hỗ trợ cài đặt và chạy dự án
+├── docs/
+│   ├── project/                      # Yêu cầu và kế hoạch dự án
+│   ├── architecture/                 # Use Case, Activity, Sequence và ERD
+│   ├── testing/                      # Ca kiểm thử và kết quả
+│   └── evidence/                     # Ảnh và dữ liệu minh chứng
+├── AI_USAGE_LOG.md                   # Nhật ký sử dụng AI
+├── HUONG-DAN-CHAY.txt                 # Hướng dẫn chạy dự án
+├── package.json                      # Lệnh chạy tại thư mục gốc
+└── README.md                         # Giới thiệu và chỉ mục tài liệu
+```
+
+### Một yêu cầu đi qua hệ thống
+
+Ví dụ **khách mở trang Sản phẩm**. Sơ đồ đọc từ trên xuống, theo thứ tự gửi yêu cầu và trả kết quả.
+
+```mermaid
+sequenceDiagram
+    participant KH as Khách hàng
+    participant UI as Trình duyệt
+    participant API as Express API
+    participant REPO as Product Repository
+    participant DB as PostgreSQL
+    KH->>UI: Mở trang Sản phẩm
+    UI->>API: GET /api/products
+    API->>REPO: Yêu cầu dữ liệu danh mục
+    REPO->>DB: Truy vấn sản phẩm và biến thể
+    DB-->>REPO: Trả các dòng dữ liệu
+    REPO-->>API: Trả dữ liệu danh mục
+    API-->>UI: Trả JSON
+    UI-->>KH: Hiển thị thẻ sản phẩm
+```
+
+| Bước | Mã nguồn để mở |
+|---|---|
+| Tải và dựng danh mục | [`products-page.js`](frontend/js/pages/products-page.js) |
+| Nạp dữ liệu danh mục ở trình duyệt | [`purchase-catalog.js`](frontend/js/services/purchase-catalog.js) |
+| Đọc dữ liệu sản phẩm từ PostgreSQL | [`product.repository.js`](backend/src/repositories/product.repository.js) |
+
+Khi trình diễn, mở **Sản phẩm → F12 → Network → Fetch/XHR** rồi tải lại trang. Chọn request danh mục, mở **Response** và đối chiếu một mã sản phẩm trong JSON với thẻ trên giao diện.
 
 ## Kiểm thử
 
