@@ -1,5 +1,4 @@
 import { updateCartBadge } from '../services/cart.js';
-import { initProductMenu } from './product-menu.js';
 import { updateAccountShortcut } from './account-shortcut.js';
 import { api } from '../api/order-api.js';
 import { usesSampleCatalog } from '../services/purchase-catalog.js';
@@ -7,7 +6,6 @@ import { shopZaloUrl } from '../utils/shop-contact.js';
 
 // Mỗi trang dùng cùng giỏ và cùng số món, không tạo thêm trạng thái riêng.
 updateCartBadge();
-initProductMenu();
 const sampleMode = usesSampleCatalog();
 if (sampleMode) {
   for (const page of ['account', 'custom']) {
