@@ -74,7 +74,11 @@ npm run check
 npm start
 ```
 
-`db:migrate` tạo bảng. `db:seed` nạp dữ liệu khởi tạo. `db:demo` nạp sản phẩm và dữ liệu mẫu cho kịch bản bên dưới, vì vậy hãy chạy lệnh này trên database thử. Khi máy chủ đã bật, giữ Terminal mở.
+- **`npm ci`** cài thư viện theo `package-lock.json`. Chạy lần đầu sau khi tải dự án.
+- **`npm run db:migrate`** tạo hoặc cập nhật các bảng trong PostgreSQL.
+- **`npm run db:seed`** nạp dữ liệu khởi tạo. **`npm run db:demo`** nạp thêm sản phẩm và dữ liệu trình diễn vào database thử.
+- **`npm run check`** kiểm tra môi trường và cấu hình trước khi bật web.
+- **`npm start`** bật máy chủ. Giữ Terminal mở rồi vào [cửa hàng local](http://127.0.0.1:3000/) hoặc địa chỉ được in trong Terminal.
 
 > **VNPay Sandbox** được nhóm trình diễn trên [bản triển khai Render](https://lenly-crochet-nhom7.onrender.com/). Kịch bản local bên dưới dùng COD.
 
