@@ -92,7 +92,16 @@ Lần sau, bật PostgreSQL và chạy `npm start` tại thư mục gốc dự �
 
 ## Kiến trúc và dữ liệu
 
-**HTML, CSS, JavaScript → Node.js và Express → PostgreSQL.** Bản triển khai dùng Render để chạy ứng dụng và Neon để lưu dữ liệu PostgreSQL.
+### Công nghệ sử dụng
+
+| Thành phần | Công nghệ | Vai trò trong Lenly |
+| --- | --- | --- |
+| Giao diện | HTML, CSS, JavaScript thuần | Hiển thị cửa hàng và Lenly Studio, xử lý tương tác và gọi API. |
+| Máy chủ | Node.js, Express | Cung cấp API và xử lý các nghiệp vụ như báo giá, đặt hàng, tồn kho và phân quyền. |
+| Cơ sở dữ liệu | PostgreSQL, thư viện `pg` | Lưu sản phẩm, biến thể, tài khoản và đơn hàng. Backend dùng `pg` để truy vấn. |
+| Gửi email | Nodemailer, Gmail SMTP | Gửi email xác nhận đơn và mã OTP đặt lại mật khẩu. |
+| Thanh toán thử | VNPay Sandbox | Trình diễn thanh toán trực tuyến trên Render. Kịch bản local dùng COD. |
+| Triển khai | Render, Neon | Render chạy ứng dụng Express. Neon lưu cơ sở dữ liệu PostgreSQL của bản triển khai. |
 
 ### Cấu trúc thư mục
 
