@@ -103,6 +103,10 @@ Lần sau, bật PostgreSQL và chạy `npm start` tại thư mục gốc dự �
 | Thanh toán thử | VNPay Sandbox | Trình diễn thanh toán trực tuyến trên Render. Kịch bản local dùng COD. |
 | Triển khai | Render, Neon | Render chạy ứng dụng Express. Neon lưu cơ sở dữ liệu PostgreSQL của bản triển khai. |
 
+### Băm mật khẩu tài khoản
+
+Backend dùng `scrypt` từ `node:crypto` để băm mật khẩu với salt ngẫu nhiên và lưu giá trị `salt:hash` trong cột `shop_accounts.password_hash` của PostgreSQL. Khi đăng nhập, backend dùng lại salt đã lưu để băm mật khẩu vừa nhập và đối chiếu bằng `timingSafeEqual`. Xem [mã xử lý tài khoản](backend/src/services/accounts.js).
+
 ### Cấu trúc thư mục
 
 ```text
