@@ -25,7 +25,7 @@ export function createProductsView({
         }
         const grid=listing(view,key,rows,stock?['Sản phẩm','Màu sắc','Đơn vị tính','Tồn kho','Đang giữ','Trạng thái']:['Sản phẩm','Mã SKU','Danh mục','Giá bán','Tồn kho','Đã bán','Trạng thái'],
             r=>stock?[photo({...r,id:r.product_id},r.product_name),node('span',r.color||'—',{class:'variant'}),node('span',stockUnit(r),{title:r.size||r.name}),r.available,r.reserved,badge(status(r))]
-            :[photo(r),r.id,r.category_name,r.min_price==null?'—':(r.min_price===r.max_price?'':'Từ ')+formatMoney(r.min_price),r.available,node('b',r.sold),badge(status(r))],
+            :[photo(r),r.id,r.category_name,r.min_price==null?'—':formatMoney(r.min_price),r.available,node('b',r.sold),badge(status(r))],
             {tab:stock?'tab6':'tab4',states:stock?['Còn hàng','Sắp hết','Hết hàng']:['Đang bán','Tạm ẩn'],status,picker:range,eye:!stock,
             edit:stock?adjust:edit,editLabel:stock?'Nhập kho':'Chỉnh sửa',editIcon:stock?'package-plus':'pencil',
             more:(r,add)=>add('Thao tác khác','ellipsis',()=>{
