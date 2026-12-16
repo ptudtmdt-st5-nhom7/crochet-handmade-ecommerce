@@ -47,6 +47,10 @@ export function initProductMenu() {
   toggle.setAttribute('aria-label', 'Danh mục sản phẩm');
   toggle.setAttribute('aria-controls', panel.id);
   toggle.setAttribute('aria-expanded', 'false');
+  const toggleLabel = document.createElement('span');
+  toggleLabel.className = 'product-menu-toggle-label';
+  toggleLabel.textContent = originalLink.textContent;
+  toggle.append(toggleLabel);
 
   let openBranch = null;
   let pinnedBranch = null;
@@ -119,6 +123,11 @@ export function initProductMenu() {
       if (!close) pinnedBranch = branch;
     });
   }
+
+  const allProducts = document.createElement('li');
+  allProducts.className = 'product-menu-all';
+  allProducts.append(makeLink('Xem tất cả sản phẩm', !currentView && !currentCategory));
+  panel.append(allProducts);
 
   addBranch({ id: 'finished', label: 'Thành phẩm móc len', categories: finishedCategories });
   addBranch({ id: 'materials', label: 'Vật tư và dụng cụ', categories: materialCategories, view: 'materials' });
