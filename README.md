@@ -136,7 +136,7 @@ crochet-handmade-ecommerce/
 │   ├── testing/                      # Ca kiểm thử và kết quả
 │   └── evidence/                     # Ảnh và dữ liệu minh chứng
 ├── AI_USAGE_LOG.md                   # Nhật ký sử dụng AI
-├── HUONG-DAN-CHAY.txt                 # Hướng dẫn chạy dự án
+├── HUONG-DAN-CHAY.txt                # Hướng dẫn chạy dự án
 ├── package.json                      # Lệnh chạy tại thư mục gốc
 └── README.md                         # Giới thiệu và chỉ mục tài liệu
 ```
