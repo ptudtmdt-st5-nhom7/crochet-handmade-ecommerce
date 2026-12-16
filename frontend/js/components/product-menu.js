@@ -30,11 +30,6 @@ export function initProductMenu() {
   dropdown.className = 'product-menu';
   dropdown.classList.toggle('product-menu-current', onCatalog);
 
-  originalLink.classList.add('product-menu-link');
-  originalLink.href = catalog.href;
-  if (onCatalog && !currentView && !currentCategory) originalLink.setAttribute('aria-current', 'page');
-  else originalLink.removeAttribute('aria-current');
-
   const panel = document.createElement('ul');
   panel.className = 'product-menu-panel';
   panel.id = 'product-menu-panel';
@@ -44,13 +39,10 @@ export function initProductMenu() {
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'product-menu-toggle';
-  toggle.setAttribute('aria-label', 'Danh mục sản phẩm');
+  toggle.textContent = originalLink.textContent.trim();
   toggle.setAttribute('aria-controls', panel.id);
   toggle.setAttribute('aria-expanded', 'false');
-  const toggleLabel = document.createElement('span');
-  toggleLabel.className = 'product-menu-toggle-label';
-  toggleLabel.textContent = originalLink.textContent;
-  toggle.append(toggleLabel);
+  if (onCatalog) toggle.setAttribute('aria-current', 'page');
 
   let openBranch = null;
   let pinnedBranch = null;
@@ -124,16 +116,11 @@ export function initProductMenu() {
     });
   }
 
-  const allProducts = document.createElement('li');
-  allProducts.className = 'product-menu-all';
-  allProducts.append(makeLink('Xem tất cả sản phẩm', !currentView && !currentCategory));
-  panel.append(allProducts);
-
   addBranch({ id: 'finished', label: 'Thành phẩm móc len', categories: finishedCategories });
   addBranch({ id: 'materials', label: 'Vật tư và dụng cụ', categories: materialCategories, view: 'materials' });
 
   originalLink.replaceWith(dropdown);
-  dropdown.append(originalLink, toggle, panel);
+  dropdown.append(toggle, panel);
 
   function layoutMenu() {
     const viewport = document.documentElement.clientWidth;
@@ -142,9 +129,8 @@ export function initProductMenu() {
     const width = panel.offsetWidth;
     const left = Math.max(edge, Math.min(triggerLeft, viewport - width - edge));
     panel.style.insetInlineStart = `${left - triggerLeft}px`;
-    if (viewport < 700) panel.dataset.submenuSide = 'inline';
-    else if (viewport - left - width >= width + edge) panel.dataset.submenuSide = 'right';
-    else if (left >= width + edge) panel.dataset.submenuSide = 'left';
+    if (viewport - left - width >= width + edge + 4) panel.dataset.submenuSide = 'right';
+    else if (left >= width + edge + 4) panel.dataset.submenuSide = 'left';
     else panel.dataset.submenuSide = 'inline';
   }
 
@@ -165,7 +151,7 @@ export function initProductMenu() {
     if (event.pointerType === 'mouse' && !panel.querySelector(':focus-visible')) setMenuOpen(false);
   });
   toggle.addEventListener('click', event => {
-    const open = event.detail === 0 ? panel.hidden : !menuPinned;
+    const open = panel.hidden || (event.detail > 0 && !menuPinned);
     setMenuOpen(open);
     menuPinned = open;
   });
