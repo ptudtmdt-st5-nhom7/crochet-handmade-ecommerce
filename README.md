@@ -85,6 +85,34 @@ npm start
 
 Lần sau, bật PostgreSQL và chạy `npm start` tại thư mục gốc dự án. Nếu đổi `PORT`, mở cửa hàng và Lenly Studio bằng cổng mới.
 
+### 5. Gửi email đơn hàng và OTP
+
+Có thể bỏ qua bước này nếu chỉ cần chạy kịch bản COD. Để thử gửi email, điền cấu hình trong **`backend/.env`** rồi khởi động lại máy chủ bằng `npm start`.
+
+**Email xác nhận đơn qua Gmail SMTP**
+
+```dotenv
+M3_SMTP_HOST=smtp.gmail.com
+M3_SMTP_PORT=587
+M3_SMTP_SECURE=0
+M3_SMTP_USER=<gmail-gui-thu>
+M3_SMTP_PASSWORD=<mat-khau-ung-dung-cua-gmail-gui-thu>
+M3_SMTP_FROM=<gmail-gui-thu>
+```
+
+Tạo một đơn COD với tài khoản khách có email nhận được thư. Kiểm tra hộp thư để tìm email xác nhận chứa mã đơn.
+
+**OTP quên mật khẩu qua Gmail riêng**
+
+```dotenv
+LENLY_OTP_GMAIL=<gmail-gui-otp>
+LENLY_OTP_APP_PASSWORD=<mat-khau-ung-dung-cua-gmail-gui-otp>
+```
+
+Mở **Quên mật khẩu**, nhập email của tài khoản khách đã đăng ký và kiểm tra hộp thư của khách. Gmail trong cấu hình là địa chỉ gửi, còn email nhập trên web là địa chỉ nhận. Khi có cấu hình Gmail OTP riêng và không bật Brevo, OTP dùng Gmail đó. Nếu không cấu hình cả Gmail OTP riêng lẫn Brevo, OTP dùng SMTP chung nếu SMTP đã được thiết lập.
+
+Dùng mật khẩu ứng dụng của đúng tài khoản Gmail gửi. Giữ giá trị thật trong `backend/.env` hoặc biến môi trường của nơi triển khai.
+
 ## Kiến trúc và dữ liệu
 
 **HTML, CSS, JavaScript → Node.js và Express → PostgreSQL.** Bản triển khai dùng Render để chạy ứng dụng và Neon để lưu dữ liệu PostgreSQL.
