@@ -37,12 +37,16 @@ after(async () => {
 
 function session() {
   const cookies = new Map();
-  return async (route, body, expected = 200) => {
+  return async (route, body, expected = 200, raw = false) => {
     const cookie = [...cookies.values()].join('; ');
     const res = await fetch(origin + '/api/order-flow' + route, {
       method:body ? 'POST' : 'GET', headers:{'Content-Type':'application/json',cookie},
       body:body && JSON.stringify(body)
     });
+    if (raw) {
+      assert.equal(res.status,expected,route);
+      return res;
+    }
     const data = await res.json();
     assert.equal(res.status,expected,route + ' ' + JSON.stringify(data.error));
     for (const header of res.headers.getSetCookie()) {
@@ -617,4 +621,84 @@ test('Đặt làm từ admin, duyệt báo giá, cọc, giao và ghi nhận mộ
   assert.equal(order.paid_amount,quote.subtotal+quote.shipping_fee);
   const {rows:[row]}=await pool.query("SELECT estimated_cost FROM custom_orders WHERE request_id=$1",[id]);
   assert.ok(row.estimated_cost>0);
+});
+
+test('Chat lưu hội thoại, cô lập tài khoản và yêu cầu xác nhận cập nhật đơn', async () => {
+  const guest = session(), customer = session(), other = session(), staff = session();
+  await guest('/support', undefined, 401);
+  const user = {name:'Khách chat',email:'chat@example.invalid',password:randomUUID()};
+  await customer('/account/register',user,201);
+  await other('/account/register',{...user,email:'chat-other@example.invalid'},201);
+  await other('/admin/support',undefined,401);
+  await staff('/admin/login',{password:process.env.M3_ADMIN_PASSWORD});
+  const cart = {items:[{variantId:'KC-002-DEFAULT',quantity:1}],areaId:'province-79',
+    recipient:user.name,phone:'0900000000',address:'Địa chỉ mẫu',paymentMethod:'cod'};
+  const quote = await customer('/cod/quote',cart);
+  const order = await customer('/cod/orders',{...cart,quoteVersion:quote.quoteVersion,requestKey:randomUUID()},201);
+  const thread = randomUUID();
+  const body = {body:'Xin đổi địa chỉ nhận hàng',requestId:randomUUID(),productId:'KC-002',orderCode:order.code};
+  await other('/support/'+randomUUID(), body, 404);
+  await customer('/support/'+thread, body);
+  await customer('/support/'+thread, body);
+  await other('/support/'+thread, undefined, 404);
+  assert.equal((await customer('/support')).threads[0].orderCode,order.code);
+  const salesperson = session(), warehouse = session();
+  async function grantRole(client, role) {
+    const email = 'chat-' + role + '@example.invalid';
+    await client('/account/register',{name:'Nhân viên thử',email,password:randomUUID()},201);
+    const [account] = await staff('/admin/manage/users?q='+encodeURIComponent(email));
+    await staff('/admin/manage/users',{id:account.id,role:'customer',staffRole:role,isActive:true});
+  }
+  await grantRole(salesperson,'sales');
+  await grantRole(warehouse,'stock');
+  assert.ok((await salesperson('/admin/access')).sections.includes('support'));
+  assert.ok(!(await warehouse('/admin/access')).sections.includes('support'));
+  await warehouse('/admin/support',undefined,403);
+  const path = '/admin/support/'+thread;
+  const view = await salesperson(path);
+  assert.equal(view.messages.length,1);
+  assert.equal(view.customerEmail,user.email);
+  assert.equal(view.orderStatus,'pending');
+  assert.equal(view.orderItems.length,1);
+  const first = (await salesperson('/admin/support')).find(row=>row.id===thread);
+  assert.equal(first.productId,'KC-002');
+  assert.equal(first.unread,true);
+  await warehouse(path+'/read',{messageId:view.messages[0].id},403);
+  await salesperson(path+'/read',{messageId:view.messages[0].id});
+  assert.equal((await salesperson('/admin/support')).find(row=>row.id===thread).unread,false);
+  assert.equal((await staff('/admin/support')).find(row=>row.id===thread).unread,true);
+  await customer('/support/'+thread,{body:'Thông tin bổ sung',requestId:randomUUID()});
+  assert.equal((await salesperson('/admin/support')).find(row=>row.id===thread).unread,true);
+  await staff(path,{body:'Shop đã nhận được yêu cầu',requestId:randomUUID()});
+  const update = {...cart,address:'123 Nguyễn Huệ'};
+  await staff(path+'/recipient',update,400);
+  assert.equal((await staff(path)).address,cart.address);
+  await warehouse(path+'/recipient',{...update,confirmed:true},403);
+  await salesperson(path+'/recipient',{...update,confirmed:true});
+  assert.equal((await staff(path)).address,update.address);
+  const reloaded = await customer('/support/'+thread);
+  assert.deepEqual(reloaded.messages.map(message=>message.role),['customer','customer','staff','system']);
+  assert.equal('address' in reloaded,false);
+  await pool.query("UPDATE cod_orders SET status='shipping' WHERE code=$1",[order.code]);
+  await staff(path+'/recipient',{...cart,confirmed:true},409);
+
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aNvsAAAAASUVORK5CYII=';
+  const image = { mime:'image/png', data:png };
+  const photo = { requestId:randomUUID(), image };
+  await customer('/support/'+thread,{...photo,image:{...image,mime:'image/jpeg'}},400);
+  await customer('/support/'+thread,photo);
+  await customer('/support/'+thread,photo);
+  await customer('/support/'+thread,{...photo,body:'Thay nội dung cùng mã gửi'},409);
+  const withImage = (await customer('/support/'+thread)).messages.filter(message=>message.hasImage);
+  assert.equal(withImage.length,1);
+  const imagePath = '/images/'+withImage[0].id;
+  await other('/support/'+thread+imagePath,undefined,404);
+  await guest('/support/'+thread+imagePath,undefined,401);
+  await warehouse(path+imagePath,undefined,403);
+  for (const [read, url] of [[customer,'/support/'+thread+imagePath],[salesperson,path+imagePath]]) {
+    const response = await read(url,undefined,200,true);
+    assert.equal(response.headers.get('content-type'),'image/png');
+    assert.equal(Buffer.from(await response.arrayBuffer()).toString('base64'),png);
+  }
+  assert.equal((await salesperson('/admin/support')).find(row=>row.id===thread).preview,'Ảnh đính kèm');
 });

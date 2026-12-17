@@ -293,7 +293,7 @@ function createOrdersService(pool) {
       return result.rows;
     },
 
-    async changeRecipient(code,body,actor) {
+    async changeRecipient(code,body,actor,supportThreadId = null) {
       return transaction(pool,async db=>{
         const {rows:[order]}=await db.query("SELECT id,email FROM cod_orders WHERE code=$1 AND status IN ('pending','confirmed','preparing') AND (status<>'pending' OR expires_at>now()) FOR UPDATE",[code]);
         if(!order)throw new OrderError(409,"ORDER_LOCKED","Đơn đã chuyển trạng thái, không thể sửa người nhận.");
@@ -301,6 +301,13 @@ function createOrdersService(pool) {
         if(body.note!==undefined&&(typeof body.note!=='string'||body.note.length>1000))throw new OrderError(400,'NOTE_INVALID','Ghi chú tối đa 1.000 ký tự.');
         await db.query("UPDATE cod_orders SET recipient=$2,phone=$3,address=$4,internal_note=coalesce($5,internal_note) WHERE id=$1",[order.id,recipient,phone,address,body.note?.trim()]);
         await db.query("INSERT INTO cod_order_events(order_id,event,actor) VALUES($1,'recipient_updated',$2)",[order.id,actor]);
+        if (supportThreadId) {
+          await db.query(`
+            INSERT INTO support_messages(thread_id,sender_role,sender_actor,body)
+            VALUES ($1,'system',$2,'Lenly đã xác nhận và cập nhật thông tin người nhận.')
+          `, [supportThreadId, actor]);
+          await db.query('UPDATE support_threads SET updated_at=now() WHERE id=$1', [supportThreadId]);
+        }
         return {code};
       });
     },

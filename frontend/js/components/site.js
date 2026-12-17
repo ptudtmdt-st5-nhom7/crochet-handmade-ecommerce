@@ -2,7 +2,7 @@ import { updateCartBadge } from '../services/cart.js';
 import { updateAccountShortcut } from './account-shortcut.js';
 import { api } from '../api/order-api.js';
 import { usesSampleCatalog } from '../services/purchase-catalog.js';
-import { shopZaloUrl } from '../utils/shop-contact.js';
+import { installSupportChat } from './support-chat.js';
 
 // Mỗi trang dùng cùng giỏ và cùng số món, không tạo thêm trạng thái riêng.
 updateCartBadge();
@@ -19,23 +19,7 @@ if (!sampleMode && updateAccountShortcut() && !document.querySelector('[data-acc
   api('/account').then(updateAccountShortcut).catch(() => {});
 }
 
-if (document.querySelector('.site-header') && !document.querySelector('[data-cart-lines]')) {
-  const contact = document.createElement('a');
-  contact.className = 'shop-contact-shortcut';
-  contact.href = shopZaloUrl;
-  contact.target = '_blank';
-  contact.rel = 'noopener noreferrer';
-  contact.setAttribute('aria-label', 'Nhắn Zalo đặt làm');
-  contact.title = 'Nhắn Zalo đặt làm';
-
-  const icon = document.createElement('span');
-  icon.className = 'shop-contact-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = 'Zalo';
-  contact.append(icon);
-  document.body.append(contact);
-}
-for (const link of document.querySelectorAll('[data-shop-zalo]')) link.href = shopZaloUrl;
+if (!sampleMode && document.querySelector('.site-header')) installSupportChat();
 
 // products-page.js xử lý tìm trực tiếp tại danh sách. Các trang khác chuyển
 // từ khóa sang danh sách bằng tham số q, không giữ nút tìm minh họa bị khóa.

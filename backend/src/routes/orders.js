@@ -6,6 +6,7 @@ const { OrderError, orderCodePattern } = require("../validators/order");
 const { addStoreRoutes } = require("../routes/store");
 const { createFulfillment } = require("../services/fulfillment");
 const { addReviewRoutes } = require("../routes/reviews");
+const { addSupportRoutes } = require("./support");
 
 const sessionAge = 8 * 60 * 60 * 1000;
 const passwordHash = value => createHash("sha256").update(value).digest();
@@ -15,7 +16,8 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
   let revision = randomBytes(12).toString('hex');
   router.use((req,res,next)=>{
     const quote = req.method === 'POST' && ['/cod/quote','/admin/orders/quote'].includes(req.path);
-    if(!quote && ['POST','PUT','PATCH','DELETE'].includes(req.method))res.once('finish',()=>{
+    const readReceipt = /^\/admin\/support\/[^/]+\/read$/.test(req.path);
+    if(!quote && !readReceipt && ['POST','PUT','PATCH','DELETE'].includes(req.method))res.once('finish',()=>{
       if(res.statusCode<400)revision=randomBytes(12).toString('hex');
     });
     next();
@@ -36,7 +38,7 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
     return { token, session: sessions.get(token) };
   }
 
-  const sales = ["orders","custom"];
+  const sales = ["orders","custom","support"];
   const stock = ["products","variants","categories","gifts"];
   const permissions = { sales, stock, manager: ["dashboard","reviews","costs","expenses","cash", ...sales, ...stock, "vouchers", "promotions", "shipping"] };
 
@@ -57,6 +59,7 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
             if (!permitted) return sendError(res,403,"ADMIN_FORBIDDEN","Bạn chưa có quyền thực hiện thao tác này.");
             req.allowedSections = allowed;
           }
+          req.adminAccountId = account.id;
           req.adminName = "account:" + account.id;
           return next();
         }
@@ -204,6 +207,7 @@ function createOrderRouter(pool, { accounts, sendError, isDatabaseUnavailable })
     res.json({ data: await orders.confirm(req.params.code, req.adminName) });
   }));
 
+  addSupportRoutes(router, pool, { accounts, requireAdmin, endpoint, orders });
   const maintainCustom = addStoreRoutes(router, pool, accounts, requireAdmin, endpoint);
   addReviewRoutes(router, pool, orders, accounts, endpoint);
   const maintenanceTimer = setInterval(() => {

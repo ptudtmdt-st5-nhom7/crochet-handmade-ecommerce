@@ -216,7 +216,9 @@ function renderOrderDetails(order) {
         }
     }).catch(() => {}); // Vẫn đọc được đơn cũ nếu danh mục tạm thời không tải được.
     const cell = node('td', null, { colspan: orderColumns.length, role: 'cell' });
-    cell.append(list);
+    cell.append(list, node('a', 'Hỏi về đơn này', {
+        class: 'button button-secondary', href: '/account.html', 'data-support-chat': '', 'data-order-code': order.code,
+    }));
     if (order.status === 'awaiting_payment' && order.paymentMethod === 'sandbox' && Date.parse(order.expiresAt) > Date.now()) {
         cell.append(action('Tiếp tục thanh toán',()=>goToPayment({kind:'ready',code:order.code},'./account.html#don-' + order.code)));
     }

@@ -3,7 +3,6 @@ import { getDefaultMaterials } from '../services/diy-purchase.js';
 import { buyNowUrl } from '../services/buy-now.js';
 import { groupRetailYarn, isYarn, yarnPackSizes, yarnRollGrams } from '../utils/yarn.js';
 import { renderPrice, saleAmount } from '../services/promotion-price.js';
-import { shopZaloUrl } from '../utils/shop-contact.js';
 import { materialImagePath } from '../services/purchase-catalog.js';
 
 function updateMaterialPhoto(image, product) {
@@ -24,16 +23,16 @@ function productMetadata(caption) {
   return { meta, stock };
 }
 
-function updateAvailability(stock, available, productName) {
+function updateAvailability(stock, available, product) {
   const badge = document.createElement(available ? 'span' : 'a');
   badge.className = 'product-availability';
   badge.dataset.availability = available ? 'available' : 'contact';
   badge.textContent = available ? 'Còn hàng' : 'Liên hệ';
   if (!available) {
-    badge.href = shopZaloUrl;
-    badge.target = '_blank';
-    badge.rel = 'noopener noreferrer';
-    badge.setAttribute('aria-label', 'Liên hệ qua Zalo về ' + productName);
+    badge.href = '/account.html';
+    badge.dataset.supportChat = '';
+    badge.dataset.productId = product.id;
+    badge.setAttribute('aria-label', 'Chat với Lenly về ' + product.name);
   }
   stock.replaceChildren(badge);
 }
@@ -142,7 +141,7 @@ export function renderProducts(list, {
     content.className = 'product-card-content';
     const { meta, stock } = productMetadata(product.id);
     const available = product.stockDemo > 0 || product.hasAvailableVariant;
-    updateAvailability(stock, available, product.name);
+    updateAvailability(stock, available, product);
     const name = document.createElement('h2');
     name.className = 'product-name';
     const price = document.createElement('p');
@@ -255,7 +254,7 @@ function yarnCard(name, colors, cartReady, sampleMode) {
     const available = variant.stockQuantity > 0;
     renderPrice(price, variant.price, product.promotionPercent);
     price.append(' / cuộn');
-    updateAvailability(stock, available, product.name);
+    updateAvailability(stock, available, product);
     button.dataset.addProduct = product.id;
     button.dataset.variantId = variant.id;
     imageLink.href = detail.href = materialDetailLink(product.id, variant.id, sampleMode);
@@ -305,7 +304,7 @@ export function renderMaterials(list, { cartReady = false, sort = 'default', sam
     unit.textContent = product.saleUnit;
     renderPrice(price, product.price, product.promotionPercent);
     const available = product.stockDemo > 0;
-    updateAvailability(stock, available, product.name);
+    updateAvailability(stock, available, product);
     content.append(unit, price);
     if (available) content.append(makeAddButton(product, cartReady));
     cards.push({ element: card, price: product.salePrice ?? product.price, name: product.name });

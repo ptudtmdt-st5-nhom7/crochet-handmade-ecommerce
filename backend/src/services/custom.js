@@ -17,29 +17,14 @@ function requireDate(value, minimum) {
   return value;
 }
 
+const { decodeImageAttachment } = require('../utils/image-attachment');
+
 function imagesFrom(body, kind) {
   const images = body?.images ?? [];
   if (!Array.isArray(images) || images.length > (kind === "F13" ? 3 : 0)) {
     throw new OrderError(400, "INVALID_ATTACHMENTS", "F13 cho phép tối đa 3 ảnh tham khảo.");
   }
-  return images.map(image => {
-    const encoded = image?.data;
-    const mime = image?.mime;
-    const max = 5 * 1024 * 1024;
-    if (typeof encoded !== "string" || encoded.length > 4 * Math.ceil(max / 3)
-      || !["image/jpeg", "image/png", "image/webp"].includes(mime)) {
-      throw new OrderError(400, "INVALID_ATTACHMENT", "Chỉ nhận JPG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh.");
-    }
-    const content = Buffer.from(encoded, "base64");
-    const header = content.subarray(0, 12);
-    const valid = mime === "image/jpeg" ? header.subarray(0, 3).equals(Buffer.from([255,216,255]))
-      : mime === "image/png" ? header.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
-        : header.toString("ascii", 0, 4) === "RIFF" && header.toString("ascii", 8, 12) === "WEBP";
-    if (!valid || content.length > max || content.toString("base64") !== encoded) {
-      throw new OrderError(400, "INVALID_ATTACHMENT", "Nội dung ảnh không hợp lệ.");
-    }
-    return { mime, content };
-  });
+  return images.map(image => decodeImageAttachment(image, 5));
 }
 
 async function fields(db, body, kind, account, requestedMinimum) {

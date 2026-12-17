@@ -28,10 +28,14 @@ function createApp(pool,{preview=false}={}) {
     }catch(error){next(error)}
   });
   const parseJson = express.json();
+  const parseChatUpload = express.json({ limit: '3mb' });
   app.use((req,res,next) => {
     const customUpload = req.method === "POST"
       && /^\/api\/order-flow\/custom\/requests(?:\/[0-9a-f-]+\/revise)?\/?$/i.test(req.path);
     if (customUpload) return next();
+    if (req.method === 'POST' && /^\/api\/order-flow\/support\/[0-9a-f-]{36}\/?$/i.test(req.path)) {
+      return parseChatUpload(req, res, next);
+    }
     parseJson(req,res,next);
   });
 

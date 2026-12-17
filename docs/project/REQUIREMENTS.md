@@ -49,6 +49,12 @@ và nhập địa chỉ chi tiết. Đơn đã đặt lưu mức phí tại th�
 
 ---
 
+### 2.4. Chat hỗ trợ trên cửa hàng (thử local)
+
+- Khách đăng nhập để nhắn với nhân viên và xem lại lịch sử. Hội thoại lưu ở PostgreSQL cùng liên kết đến tài khoản và sản phẩm hoặc đơn nếu có.
+- Lenly Studio có mục Tin nhắn cho quản trị và nhân viên được phân quyền bán hàng. Chỉ cho xác nhận cập nhật người nhận ở đơn liên kết còn cho phép sửa. Lưu nhật ký đơn và thông báo trong hội thoại.
+- Bản thử dùng cập nhật định kỳ. Khách gửi văn bản hoặc một ảnh JPG, PNG, WebP tối đa 2 MB mỗi tin. Ảnh được lưu trong PostgreSQL và chỉ tải được bởi khách của hội thoại hoặc nhân viên có quyền. Có thể gắn đơn từ dữ liệu có sẵn.
+
 ## 3. Người dùng
 ### 3. Vai trò người dùng và Phân quyền (User Roles)
 

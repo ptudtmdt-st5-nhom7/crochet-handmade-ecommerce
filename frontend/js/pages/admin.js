@@ -9,6 +9,7 @@ import { createOrdersView } from '../admin/orders.js';
 import { createCustomView } from '../admin/custom.js';
 import { createFinanceView } from '../admin/finance.js';
 import { createDashboardView } from '../admin/dashboard.js';
+import { installStaffChatDock, supportView } from '../components/support-chat.js';
 
 const adminState = {
     presentation: false,
@@ -40,17 +41,18 @@ const login = find('[data-admin-login]');
 const menu = find('[data-admin-sections]');
 const panel = find('[data-admin-work]');
 const layout = find('[data-admin-layout]');
+const showStaffChatDock = installStaffChatDock(layout, id => browse('support', id));
 const menuToggle = find('[data-admin-menu-toggle]');
 const signout = find('[data-admin-signout]');
 const extraPages={materials:'Định mức nguyên liệu',profitReport:'Doanh thu & lợi nhuận',salesReport:'Báo cáo bán hàng',stockReport:'Báo cáo tồn kho',buyerReport:'Báo cáo khách hàng',financeReport:'Báo cáo tài chính',settings:'Cài đặt cửa hàng',history:'Nhật ký hoạt động'};
 const sections = {...extraPages,
-    expenses:'Chi phí',costs:'Giá vốn',cash:'Dòng tiền',dashboard:'Tổng quan kinh doanh', orders:'Đơn hàng', custom:'Đặt làm theo yêu cầu', categories:'Danh mục',
+    expenses:'Chi phí',costs:'Giá vốn',cash:'Dòng tiền',dashboard:'Tổng quan kinh doanh', orders:'Đơn hàng', support:'Tin nhắn', custom:'Đặt làm theo yêu cầu', categories:'Danh mục',
     products:'Sản phẩm', variants:'Quản lý kho', gifts:'Bộ quà', vouchers:'Voucher',
     promotions:'Khuyến mãi', shipping:'Phí giao hàng', reviews:'Đánh giá sản phẩm',users:'Khách hàng', staff:'Nhân viên & phân quyền', refunds:'Hoàn tiền',
 };
 let allowedSections = null;
 const menuGroups = [
-    ['Bán hàng',['orders','custom','refunds']],
+    ['Bán hàng',['orders','support','custom','refunds']],
     ['Hàng hóa',['products','categories','variants','materials','gifts']],
     ['Khách hàng',['users','reviews']],
     ['Marketing',['vouchers','promotions']],
@@ -105,12 +107,13 @@ function fill(container, content) {
 
 find('[data-store]').onclick=()=>window.open('/','_blank','noopener');
 function loginView() {
+    showStaffChatDock(false);
     layout.hidden = signout.hidden = true;
     menuToggle.setAttribute('aria-expanded','false');
     const form = createForm(async instance=>{
         await api('/admin/login',getFields(instance));
         allowedSections = null;
-        await browse('dashboard');
+        await browse(new URLSearchParams(location.search).get('view') === 'support' ? 'support' : 'dashboard');
     });
     field(form,'Mật khẩu quản trị','password',{ type:'password',required:'',autocomplete:'current-password' });
     form.append(action('Đăng nhập quản trị',null,true));
@@ -332,9 +335,9 @@ async function manage(section, view) {
     otherTable(view,section,rows,catalog);
 }
 
-const glyphs={materials:'layers',salesReport:'file-chart-column',stockReport:'file-box',financeReport:'file-spreadsheet',buyerReport:'contact-round',profitReport:'chart-no-axes-combined',settings:'settings',history:'history',dashboard:'layout-dashboard',orders:'shopping-bag',products:'package',variants:'warehouse',custom:'scissors',users:'users',reviews:'star',vouchers:'ticket-percent',expenses:'receipt-text',cash:'wallet',staff:'user-cog',categories:'shapes',gifts:'gift',shipping:'truck',promotions:'badge-percent',costs:'calculator',refunds:'undo-2'};
+const glyphs={materials:'layers',salesReport:'file-chart-column',stockReport:'file-box',financeReport:'file-spreadsheet',buyerReport:'contact-round',profitReport:'chart-no-axes-combined',settings:'settings',history:'history',dashboard:'layout-dashboard',orders:'shopping-bag',support:'message-circle',products:'package',variants:'warehouse',custom:'scissors',users:'users',reviews:'star',vouchers:'ticket-percent',expenses:'receipt-text',cash:'wallet',staff:'user-cog',categories:'shapes',gifts:'gift',shipping:'truck',promotions:'badge-percent',costs:'calculator',refunds:'undo-2'};
 const navTitles={dashboard:'Dashboard',custom:'Đặt làm',reviews:'Đánh giá',variants:'Kho hàng',vouchers:'Mã giảm giá',staff:'Nhân viên'};
-const primary=['dashboard','orders','products','variants'];
+const primary=['dashboard','orders','support','products','variants'];
 const shortcuts=['custom','users','reviews','vouchers','expenses','cash','staff'];
 const allowed=k=>!allowedSections||allowedSections.includes(k);
 const { tool, popForm, toolbar, savedFilters, listing, stockUnit, photo, badge, cashMethod } = createTablesView({
@@ -468,7 +471,7 @@ function renderMenu(active){
 
 let activeSection,revision,checking=false;
 async function syncAdmin(){
-    const idle=()=>!document.hidden&&!layout.hidden&&activeSection&&!document.querySelector('dialog[open]')&&
+    const idle=()=>!document.hidden&&!layout.hidden&&activeSection&&!document.querySelector('dialog[open]:not(.staff-support-dock)')&&
         !panel.querySelector('details[open]:not(.live-report),form :focus,input:focus,select:focus,textarea:focus')&&!panel.hasAttribute('aria-busy');
     if(checking||!idle())return;
     checking=true;
@@ -478,11 +481,12 @@ async function syncAdmin(){
         if(!idle()||version!==browseVersion)return;
         if(JSON.stringify(sections)!==JSON.stringify(allowedSections)){
             allowedSections=sections;
+            showStaffChatDock(allowed('support') && activeSection !== 'support');
             await browse(allowed(activeSection)?activeSection:sections[0]);
             if(version+1===browseVersion)revision=next;
             return;
         }
-        if(next===revision)return;
+        if(next===revision || activeSection==='support')return;
         const reportOpen=panel.querySelector('.live-report')?.open;
         const metric=panel.querySelector('[aria-label="Chỉ tiêu"]')?.value;
         const search=panel.querySelector('.live-list input[type=search]')?.value;
@@ -530,6 +534,8 @@ async function browse(section,id) {
                 const close=tool('Đóng','x',()=>dialog.close(),'outline');
                 dialog.append(close,await customDetail(id));view.append(dialog);
             }
+        } else if (section === 'support') {
+            view.append(supportView({ staff: true, threadId: id }));
         } else await manage(section,view);
         if (version !== browseVersion) return;
         const heading=view.querySelector('h1');
@@ -553,6 +559,7 @@ async function browse(section,id) {
         renderMenu(section);
         login.hidden = true;
         layout.hidden = signout.hidden = false;
+        showStaffChatDock(section !== 'support' && allowed('support'));
     } catch (error) {
         if (version !== browseVersion) return;
         if (error.status === 401) loginView();
@@ -576,6 +583,7 @@ signout.addEventListener('click',async ()=>{
             switchShopper(null);
         }
         ++browseVersion;
+        showStaffChatDock(false);
         layout.hidden = signout.hidden = true;
         panel.replaceChildren();
         location.reload();
@@ -590,7 +598,8 @@ configurePresentation().then(()=>api('/custom/config')).then(({ acceptsNewReques
     return api('/admin/access').then(({sections:access})=>{
         allowedSections = access;
         showCustomHistory = true;
-        return browse(access?.[0] || 'dashboard');
+        const requested = new URLSearchParams(location.search).get('view');
+        return browse(requested === 'support' && allowed('support') ? 'support' : access?.[0] || 'dashboard');
     }).catch(error=>{
         if (error.status === 401) loginView();
         else throw error;

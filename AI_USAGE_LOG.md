@@ -11,6 +11,11 @@ README tóm tắt những nội dung cần cho buổi bảo vệ. Trang này lư
 | M3–M4 | Codex hỗ trợ backend, PostgreSQL, checkout và ghép các chức năng. | Kiểm tra lần lượt giao diện, phản hồi API và dữ liệu lưu trong môi trường thử. |
 | M5 và bàn giao | Codex hỗ trợ ghép giao diện, rà mã, kiểm thử và tài liệu. | Đối chiếu kết quả theo bản chạy local hoặc Render. Giữ nguyên trạng thái chờ ghi nhận ở các mục chưa có người xác nhận. |
 
+## Bổ sung sau buổi vấn đáp
+
+- Codex hỗ trợ triển khai thử chat trực tiếp giữa khách và Lenly Studio theo yêu cầu bổ sung của giảng viên. Đầu vào là thay nút Zalo, lưu tin nhắn bằng PostgreSQL, liên kết khách/sản phẩm/đơn và yêu cầu nhân viên xác nhận trước khi sửa đơn.
+- Kết quả là bản chạy local với migration và kiểm thử tích hợp quyền truy cập, lưu lịch sử và cập nhật đơn. Chờ nhóm chạy thử và xác nhận.
+
 ## Quy trình và trách nhiệm
 
 1. Thành viên sử dụng AI ghi công cụ, mục đích, đầu vào và kết quả.
